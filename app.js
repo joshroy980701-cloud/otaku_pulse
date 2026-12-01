@@ -10,6 +10,7 @@ class NativeRefreshRateController {
     this.currentHz = 60;
     this.frameCount = 0;
     this.lastFpsCheck = performance.now();
+    this.topBtnVisible = false;
 
     this.bindEvents();
     this.monitorVSync();
@@ -17,7 +18,11 @@ class NativeRefreshRateController {
 
   bindEvents() {
     this.viewport.addEventListener("scroll", () => {
-      this.topBtn.classList.toggle("hidden", this.viewport.scrollTop < 320);
+      const shouldShow = this.viewport.scrollTop >= 320;
+      if (shouldShow !== this.topBtnVisible) {
+        this.topBtnVisible = shouldShow;
+        this.topBtn.classList.toggle("hidden", !shouldShow);
+      }
     }, { passive: true });
   }
 
@@ -34,10 +39,13 @@ class NativeRefreshRateController {
       if (now - this.lastFpsCheck >= 500) {
         const rawHz = Math.round((this.frameCount * 1000) / (now - this.lastFpsCheck));
         const snapRates = [60, 90, 120, 144];
-        this.currentHz = snapRates.reduce((prev, curr) =>
+        const snapped = snapRates.reduce((prev, curr) =>
           Math.abs(curr - rawHz) < Math.abs(prev - rawHz) ? curr : prev
         );
-        this.hzBadge.textContent = `${this.currentHz} Hz`;
+        if (snapped !== this.currentHz) {
+          this.currentHz = snapped;
+          this.hzBadge.textContent = `${this.currentHz} Hz`;
+        }
         this.frameCount = 0;
         this.lastFpsCheck = now;
       }
@@ -48,7 +56,8 @@ class NativeRefreshRateController {
 }
 
 /**
- * 2. 120Hz 零卡頓「下拉重新整理 (Pull-to-Refresh)」手勢控制器
+ * 2. 120Hz VSync 同步「下拉重新整理 (Pull-to-Refresh)」手勢控制器
+ * 透過 rAF 合併高採樣率觸控事件，確保下拉動畫零掉幀
  */
 class PullToRefreshController {
   constructor(viewportEl, contentEl, onRefresh) {
@@ -57,12 +66,13 @@ class PullToRefreshController {
     this.onRefresh = onRefresh;
 
     this.threshold = 68;
-    this.maxPull = 115;
+    this.maxPull = 112;
     this.startY = 0;
     this.pullDistance = 0;
     this.isPulling = false;
     this.isRefreshing = false;
     this.hasVibrated = false;
+    this.rafPending = false;
 
     this.createIndicator();
     this.bindTouchEvents();
@@ -107,23 +117,14 @@ class PullToRefreshController {
       }
 
       this.pullDistance = Math.min(this.maxPull, rawDelta * 0.48);
-      const progress = Math.min(1, this.pullDistance / this.threshold);
 
-      this.content.style.transform = `translate3d(0, ${this.pullDistance}px, 0)`;
-      this.indicator.style.transform = `translate3d(0, ${this.pullDistance - 48}px, 0)`;
-      this.indicator.style.opacity = `${progress}`;
-
-      if (this.pullDistance >= this.threshold) {
-        this.indicator.classList.add("ready");
-        this.textEl.textContent = "放開立即同步 RSS";
-        if (!this.hasVibrated && navigator.vibrate) {
-          navigator.vibrate(12);
-          this.hasVibrated = true;
-        }
-      } else {
-        this.indicator.classList.remove("ready");
-        this.textEl.textContent = "下拉更新最新情報";
-        this.hasVibrated = false;
+      if (!this.rafPending) {
+        this.rafPending = true;
+        requestAnimationFrame(() => {
+          this.rafPending = false;
+          if (!this.isPulling || this.isRefreshing) return;
+          this.applyPullVisuals();
+        });
       }
     }, { passive: true });
 
@@ -139,6 +140,26 @@ class PullToRefreshController {
     }, { passive: true });
   }
 
+  applyPullVisuals() {
+    const progress = Math.min(1, this.pullDistance / this.threshold);
+    this.content.style.transform = `translate3d(0, ${this.pullDistance}px, 0)`;
+    this.indicator.style.transform = `translate3d(0, ${this.pullDistance - 48}px, 0)`;
+    this.indicator.style.opacity = `${progress}`;
+
+    if (this.pullDistance >= this.threshold) {
+      this.indicator.classList.add("ready");
+      this.textEl.textContent = "放開立即同步 RSS";
+      if (!this.hasVibrated && navigator.vibrate) {
+        navigator.vibrate(12);
+        this.hasVibrated = true;
+      }
+    } else {
+      this.indicator.classList.remove("ready");
+      this.textEl.textContent = "下拉更新最新情報";
+      this.hasVibrated = false;
+    }
+  }
+
   async triggerRefresh() {
     this.isRefreshing = true;
     this.content.classList.add("is-snapping");
@@ -151,7 +172,7 @@ class PullToRefreshController {
     this.spinnerEl.textContent = "↻";
     this.textEl.textContent = "正在同步並清理舊來源...";
 
-    const minDelay = new Promise((resolve) => setTimeout(resolve, 450));
+    const minDelay = new Promise((resolve) => setTimeout(resolve, 420));
     try {
       await Promise.all([this.onRefresh(), minDelay]);
     } finally {
@@ -161,7 +182,7 @@ class PullToRefreshController {
         this.spinnerEl.textContent = "↓";
         this.resetPosition(true);
         this.isRefreshing = false;
-      }, 250);
+      }, 220);
     }
   }
 
@@ -190,7 +211,7 @@ const DEFAULT_SOURCES = [
 ];
 
 /**
- * 4. 雙軌同步 RSS 聚合器（下拉同步自動清理未訂閱舊條目）
+ * 4. 雙軌同步 RSS 聚合器（防抖篩選 + 骨架屏 + 逾時保護 + 來源連動清理）
  */
 class NewsPlatformApp {
   constructor() {
@@ -199,6 +220,8 @@ class NewsPlatformApp {
     this.activeCategory = "all";
     this.searchQuery = "";
     this.isFetching = false;
+    this.searchTimer = null;
+    this.lastRenderHash = "";
 
     this.newsListEl = document.getElementById("news-list");
     this.statusBannerEl = document.getElementById("status-banner");
@@ -224,12 +247,18 @@ class NewsPlatformApp {
   }
 
   loadSources() {
-    const saved = localStorage.getItem("custom_rss_sources_v1");
-    return saved ? JSON.parse(saved) : [...DEFAULT_SOURCES];
+    try {
+      const saved = localStorage.getItem("custom_rss_sources_v1");
+      return saved ? JSON.parse(saved) : [...DEFAULT_SOURCES];
+    } catch (_) {
+      return [...DEFAULT_SOURCES];
+    }
   }
 
   saveSources() {
-    localStorage.setItem("custom_rss_sources_v1", JSON.stringify(this.sources));
+    try {
+      localStorage.setItem("custom_rss_sources_v1", JSON.stringify(this.sources));
+    } catch (_) {}
   }
 
   loadLocalArticles() {
@@ -247,7 +276,6 @@ class NewsPlatformApp {
     } catch (_) {}
   }
 
-  // 嚴格過濾：只保留目前仍存在於訂閱清單中的來源文章，其餘舊來源條目一律剔除
   filterByActiveSources(items) {
     if (!Array.isArray(items) || this.sources.length === 0) return [];
     const activeIds = this.sources.map((s) => s.id);
@@ -259,6 +287,28 @@ class NewsPlatformApp {
     );
   }
 
+  setStatus(text, isSyncing = false, count = null) {
+    this.statusBannerEl.classList.toggle("is-syncing", isSyncing);
+    const countHtml = typeof count === "number" ? `<span class="status-count">${count} 則</span>` : "";
+    this.statusBannerEl.innerHTML = `
+      <span class="status-left">
+        <span class="status-dot"></span>
+        <span>${this.escapeHtml(text)}</span>
+      </span>
+      ${countHtml}
+    `;
+  }
+
+  renderSkeletons() {
+    this.newsListEl.innerHTML = Array.from({ length: 4 }).map(() => `
+      <div class="skeleton-card">
+        <div class="skeleton-line w-35"></div>
+        <div class="skeleton-line w-90"></div>
+        <div class="skeleton-line w-70"></div>
+      </div>
+    `).join("");
+  }
+
   bindUI() {
     document.getElementById("category-tabs").addEventListener("click", (e) => {
       if (!e.target.classList.contains("tab")) return;
@@ -266,12 +316,17 @@ class NewsPlatformApp {
       e.target.classList.add("active");
       this.activeCategory = e.target.dataset.category;
       this.scroller.scrollToTop();
-      this.render();
+      this.render(true);
     });
 
+    // 搜尋輸入防抖 150ms，避免高速打字時頻繁重建 DOM 造成卡頓
     document.getElementById("search-input").addEventListener("input", (e) => {
-      this.searchQuery = e.target.value.trim().toLowerCase();
-      this.render();
+      clearTimeout(this.searchTimer);
+      const val = e.target.value.trim().toLowerCase();
+      this.searchTimer = setTimeout(() => {
+        this.searchQuery = val;
+        this.render(true);
+      }, 150);
     });
 
     document.getElementById("btn-top").addEventListener("click", () => {
@@ -309,8 +364,8 @@ class NewsPlatformApp {
     if (this.sources.length === 0) {
       this.articles = [];
       this.saveLocalArticles([]);
-      this.statusBannerEl.textContent = "目前未訂閱任何 RSS 來源，請點擊右上角 ⚙️ 新增";
-      this.render();
+      this.setStatus("尚未訂閱任何 RSS 來源，請點擊右上角 ⚙️ 新增", false, 0);
+      this.render(true);
       return;
     }
 
@@ -318,11 +373,13 @@ class NewsPlatformApp {
     if (localCached.length > 0) {
       this.articles = localCached;
       this.saveLocalArticles(this.articles);
-      this.render();
+      this.render(true);
+    } else {
+      this.renderSkeletons();
     }
 
     try {
-      const res = await fetch(`./data/feeds.json?t=${Date.now()}`, { cache: "no-store" });
+      const res = await this.fetchWithTimeout(`./data/feeds.json?t=${Date.now()}`, 5000);
       if (res.ok) {
         const data = await res.json();
         if (Array.isArray(data.items) && data.items.length > 0) {
@@ -337,29 +394,40 @@ class NewsPlatformApp {
     await this.fetchLiveRSS(this.articles.length > 0);
   }
 
+  async fetchWithTimeout(url, timeoutMs = 8000) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), timeoutMs);
+    try {
+      return await fetch(url, { signal: controller.signal, cache: "no-store" });
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
   async fetchLiveRSS(isBackground = false) {
-    // 1. 觸發同步時，第一時間先掃描並刪除任何已退訂來源的舊條目與本地快取
     const prevCount = this.articles.length;
     this.articles = this.filterByActiveSources(this.articles);
     if (this.articles.length !== prevCount) {
       this.saveLocalArticles(this.articles);
-      this.render();
+      this.render(true);
     }
 
     if (this.sources.length === 0) {
       this.articles = [];
       this.saveLocalArticles([]);
-      this.statusBannerEl.textContent = "目前未訂閱任何 RSS 來源，請點擊右上角 ⚙️ 新增";
-      this.render();
+      this.setStatus("尚未訂閱任何 RSS 來源，請點擊右上角 ⚙️ 新增", false, 0);
+      this.render(true);
       return;
     }
 
     if (this.isFetching) return;
     this.isFetching = true;
 
-    this.statusBannerEl.textContent = isBackground
-      ? `已顯示 ${this.articles.length} 則快取，正在背景同步最新即時情報...`
-      : "正在連線各 RSS 來源抓取最新即時消息...";
+    this.setStatus(
+      isBackground ? "正在背景同步最新即時情報..." : "正在連線各 RSS 來源抓取最新消息...",
+      true,
+      this.articles.length
+    );
 
     const results = await Promise.allSettled(
       this.sources.map((src) => this.fetchSingleSource(src))
@@ -378,24 +446,24 @@ class NewsPlatformApp {
       this.articles = this.filterByActiveSources(this.mergeArticles(this.articles, liveItems));
       this.saveLocalArticles(this.articles);
       const timeNow = new Date().toLocaleTimeString("zh-TW", { hour: "2-digit", minute: "2-digit" });
-      this.statusBannerEl.textContent = `即時同步完成（${timeNow} 更新，共 ${this.articles.length} 則情報）`;
+      this.setStatus(`即時同步完成 · ${timeNow} 更新`, false, this.articles.length);
       this.render();
     } else if (this.articles.length > 0) {
       this.articles = this.filterByActiveSources(this.articles);
       this.saveLocalArticles(this.articles);
       this.render();
-      this.statusBannerEl.textContent = `已同步目前訂閱來源（共 ${this.articles.length} 則，部分來源暫時限流）`;
+      this.setStatus("已顯示快取情報（部分來源暫時限流）", false, this.articles.length);
     } else {
-      this.statusBannerEl.textContent = "目前網路無法連線至 RSS 來源，顯示離線範例";
+      this.setStatus("目前無法連線至 RSS 來源，顯示離線範例", false, 3);
       this.articles = this.getFallbackItems();
-      this.render();
+      this.render(true);
     }
   }
 
   async fetchSingleSource(source) {
     try {
       const r2jUrl = `https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(source.url)}`;
-      const res = await fetch(r2jUrl);
+      const res = await this.fetchWithTimeout(r2jUrl, 7500);
       if (res.ok) {
         const data = await res.json();
         if (data.status === "ok" && Array.isArray(data.items) && data.items.length > 0) {
@@ -431,7 +499,7 @@ class NewsPlatformApp {
 
     for (const buildProxy of xmlProxies) {
       try {
-        const res = await fetch(buildProxy(source.url));
+        const res = await this.fetchWithTimeout(buildProxy(source.url), 7500);
         if (!res.ok) continue;
         const xmlText = await res.text();
         const xmlDoc = new DOMParser().parseFromString(xmlText, "text/xml");
@@ -498,7 +566,15 @@ class NewsPlatformApp {
     return tags;
   }
 
-  render() {
+  escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  render(force = false) {
     const filtered = this.articles.filter((item) => {
       const matchCat = this.activeCategory === "all" || item.category === this.activeCategory;
       const matchQuery = !this.searchQuery ||
@@ -508,19 +584,24 @@ class NewsPlatformApp {
       return matchCat && matchQuery;
     });
 
+    // 若資料內容與篩選條件完全一致，略過重複 DOM 寫入防止畫面閃動
+    const signature = `${this.activeCategory}|${this.searchQuery}|${filtered.length}|${filtered[0]?.id || ""}|${filtered[filtered.length - 1]?.id || ""}`;
+    if (!force && signature === this.lastRenderHash) return;
+    this.lastRenderHash = signature;
+
     if (filtered.length === 0) {
       this.newsListEl.innerHTML = `
-        <div class="news-card" style="text-align: center; color: var(--text-muted); padding: 28px 16px;">
-          目前此分類沒有可顯示的情報，可點擊右上角 ⚙️ 管理或新增 RSS 來源
+        <div class="empty-card">
+          目前此分類沒有可顯示的情報<br/>可點擊右上角 ⚙️ 管理或新增 RSS 訂閱來源
         </div>
       `;
       return;
     }
 
     const catLabelMap = {
-      anime: { text: "日本動漫", cls: "badge-anime" },
-      cosplay: { text: "台灣 Cosplay", cls: "badge-cosplay" },
-      jpop: { text: "J-POP 藝人", cls: "badge-jpop" }
+      anime: { text: "日本動漫", badgeCls: "badge-anime", cardCls: "card-anime" },
+      cosplay: { text: "台灣 Cosplay", badgeCls: "badge-cosplay", cardCls: "card-cosplay" },
+      jpop: { text: "J-POP 藝人", badgeCls: "badge-jpop", cardCls: "card-jpop" }
     };
 
     this.newsListEl.innerHTML = filtered.map((item) => {
@@ -529,17 +610,17 @@ class NewsPlatformApp {
         month: "short", day: "numeric", hour: "2-digit", minute: "2-digit"
       });
       const tagsHtml = (item.tags || [])
-        .map((tag) => `<span class="info-pill">${tag}</span>`)
+        .map((tag) => `<span class="info-pill">${this.escapeHtml(tag)}</span>`)
         .join("");
 
       return `
-        <a class="news-card" href="${item.link}" target="_blank" rel="noopener noreferrer">
+        <a class="news-card ${cat.cardCls}" href="${this.escapeHtml(item.link)}" target="_blank" rel="noopener noreferrer">
           <div class="card-meta">
-            <span class="badge ${cat.cls}">${cat.text} · ${item.sourceName}</span>
+            <span class="badge ${cat.badgeCls}">${cat.text} · ${this.escapeHtml(item.sourceName)}</span>
             <span class="card-time">${timeText}</span>
           </div>
-          <h2 class="card-title">${item.title}</h2>
-          ${item.summary ? `<p class="card-summary">${item.summary}</p>` : ""}
+          <h2 class="card-title">${this.escapeHtml(item.title)}</h2>
+          ${item.summary ? `<p class="card-summary">${this.escapeHtml(item.summary)}</p>` : ""}
           ${tagsHtml ? `<div class="card-tags">${tagsHtml}</div>` : ""}
         </a>
       `;
@@ -550,7 +631,7 @@ class NewsPlatformApp {
     const listEl = document.getElementById("rss-source-list");
     listEl.innerHTML = this.sources.map((src, idx) => `
       <li class="rss-source-item">
-        <span>[${src.category.toUpperCase()}] ${src.name}</span>
+        <span>[${this.escapeHtml(src.category.toUpperCase())}] ${this.escapeHtml(src.name)}</span>
         <button class="icon-btn" onclick="app.removeSource(${idx})">刪除</button>
       </li>
     `).join("");
@@ -569,10 +650,12 @@ class NewsPlatformApp {
     this.saveLocalArticles(this.articles);
 
     this.renderSourceList();
-    this.render();
-    this.statusBannerEl.textContent = this.sources.length > 0
-      ? `已刪除「${removed.name}」及其相關條目（目前共 ${this.articles.length} 則）`
-      : "目前未訂閱任何 RSS 來源，請點擊右上角 ⚙️ 新增";
+    this.render(true);
+    if (this.sources.length > 0) {
+      this.setStatus(`已移除「${removed.name}」及相關條目`, false, this.articles.length);
+    } else {
+      this.setStatus("尚未訂閱任何 RSS 來源，請點擊右上角 ⚙️ 新增", false, 0);
+    }
   }
 
   getFallbackItems() {
