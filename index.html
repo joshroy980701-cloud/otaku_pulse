@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f111a" />
+  <title>ACG × J-POP 情報整合站</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- 頂部導覽列 -->
+    <header class="app-header">
+      <div class="header-top">
+        <div class="brand">
+          <span class="brand-dot"></span>
+          <h1>ACG × J-POP 速報</h1>
+        </div>
+        <div class="header-actions">
+          <span id="hz-badge" class="hz-badge" title="目前螢幕更新率同步中">-- Hz</span>
+          <button id="btn-rss-settings" class="icon-btn" aria-label="管理 RSS 來源">⚙️</button>
+          <button id="btn-refresh" class="icon-btn" aria-label="重新整理">🔄</button>
+        </div>
+      </div>
+
+      <!-- 搜尋框 -->
+      <div class="search-bar">
+        <input type="search" id="search-input" placeholder="搜尋新番、續作、CWT/FF 場次、演唱會、藝人..." />
+      </div>
+
+      <!-- 分類標籤 -->
+      <nav class="category-tabs" id="category-tabs">
+        <button class="tab active" data-category="all">全部情報</button>
+        <button class="tab" data-category="anime">日本動漫</button>
+        <button class="tab" data-category="cosplay">台灣 Cosplay</button>
+        <button class="tab" data-category="jpop">J-POP 藝人</button>
+      </nav>
+    </header>
+
+    <!-- 螢幕更新率同步滑動容器 -->
+    <main id="scroll-viewport" class="scroll-viewport">
+      <div id="scroll-content" class="scroll-content">
+        <div id="status-banner" class="status-banner">正在同步最新 RSS 情報...</div>
+        <section id="news-list" class="news-list" aria-live="polite"></section>
+      </div>
+    </main>
+
+    <!-- 回到頂部按鈕 -->
+    <button id="btn-top" class="btn-top hidden" aria-label="回到頂部">↑</button>
+  </div>
+
+  <!-- 自訂 RSS 來源彈窗 -->
+  <dialog id="rss-modal" class="rss-modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>自訂 RSS 訂閱來源</h2>
+        <button id="btn-close-modal" class="icon-btn">✕</button>
+      </div>
+      <form id="add-rss-form" class="rss-form">
+        <select id="rss-category" required>
+          <option value="anime">日本動漫</option>
+          <option value="cosplay">台灣 Cosplay</option>
+          <option value="jpop">J-POP 藝人</option>
+        </select>
+        <input type="text" id="rss-name" placeholder="來源名稱（例：巴哈姆特 GNN）" required />
+        <input type="url" id="rss-url" placeholder="RSS 網址（https://...）" required />
+        <button type="submit" class="btn-primary">新增來源</button>
+      </form>
+      <ul id="rss-source-list" class="rss-source-list"></ul>
+    </div>
+  </dialog>
+
+  <script src="app.js"></script>
+</body>
+</html>
