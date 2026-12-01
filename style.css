@@ -1,10 +1,12 @@
+/* 若已上傳自訂字體檔（例如 myfont.ttf），取消下方註解即可啟用
 @font-face {
   font-family: "MyCustomFont";
-  src: url("./jf-openhuninn-2.1.ttf") format("truetype");
+  src: url("./myfont.ttf") format("truetype");
   font-weight: normal;
   font-style: normal;
   font-display: swap;
 }
+*/
 
 :root {
   --bg-canvas: #07090e;
@@ -20,6 +22,7 @@
   --accent-cosplay: #f472b6;
   --accent-jpop: #a78bfa;
   --accent-google: #34d399;
+  --accent-saved: #fbbf24;
   --border-hairline: rgba(255, 255, 255, 0.065);
   --border-top-glow: rgba(255, 255, 255, 0.11);
   --safe-top: env(safe-area-inset-top, 0px);
@@ -197,6 +200,12 @@ input, button, select {
   font-weight: 700;
 }
 
+.tab[data-category="saved"].active {
+  background: var(--accent-saved);
+  border-color: var(--accent-saved);
+  color: #090b10;
+}
+
 /* 120Hz 原生 GPU 合成器捲動容器 */
 .scroll-viewport {
   flex: 1;
@@ -334,14 +343,13 @@ input, button, select {
   border: 1px solid var(--border-hairline);
   border-top-color: var(--border-top-glow);
   border-radius: 15px;
-  padding: 15px 16px 15px 19px;
+  padding: 15px 16px 14px 19px;
   display: flex;
   flex-direction: column;
   gap: 9px;
-  text-decoration: none;
   color: inherit;
   content-visibility: auto;
-  contain-intrinsic-size: 132px;
+  contain-intrinsic-size: 152px;
   transition: transform 0.12s ease-out, background-color 0.15s ease;
 }
 
@@ -368,9 +376,8 @@ input, button, select {
   background: var(--accent-google);
 }
 
-.news-card:active {
-  transform: scale(0.988);
-  background: var(--bg-card-active);
+.news-card.is-saved {
+  border-color: rgba(251, 191, 36, 0.22);
 }
 
 .card-meta {
@@ -419,6 +426,12 @@ input, button, select {
   font-size: 0.72rem;
 }
 
+.card-title-link {
+  text-decoration: none;
+  color: var(--text-main);
+  display: block;
+}
+
 .card-title {
   font-size: 1.03rem;
   line-height: 1.48;
@@ -454,6 +467,180 @@ input, button, select {
   color: #e2e8f0;
   border: 1px solid rgba(255, 255, 255, 0.07);
   letter-spacing: 0.01em;
+}
+
+/* 卡片底部操作列（離線保存 / 離線閱讀 / 原文連結） */
+.card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 4px;
+  padding-top: 9px;
+  border-top: 1px solid rgba(255, 255, 255, 0.045);
+}
+
+.card-actions-left {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+
+.btn-save-offline,
+.btn-read-offline,
+.btn-open-origin {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 10px;
+  border-radius: 8px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  cursor: pointer;
+  text-decoration: none;
+  border: 1px solid var(--border-hairline);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--text-secondary);
+  transition: transform 0.12s ease, background-color 0.15s ease;
+}
+
+.btn-save-offline:active,
+.btn-read-offline:active,
+.btn-open-origin:active {
+  transform: scale(0.95);
+}
+
+.btn-save-offline.is-saved {
+  background: rgba(251, 191, 36, 0.14);
+  border-color: rgba(251, 191, 36, 0.35);
+  color: var(--accent-saved);
+}
+
+.btn-save-offline.is-fetching {
+  background: rgba(56, 189, 248, 0.12);
+  border-color: rgba(56, 189, 248, 0.3);
+  color: var(--accent-anime);
+}
+
+.btn-read-offline {
+  background: rgba(56, 189, 248, 0.12);
+  border-color: rgba(56, 189, 248, 0.28);
+  color: var(--accent-anime);
+}
+
+.btn-open-origin {
+  color: var(--text-muted);
+  background: transparent;
+  border-color: transparent;
+  padding: 5px 6px;
+}
+
+/* 離線閱讀器全螢幕彈窗 */
+.reader-modal {
+  margin: auto;
+  width: min(94vw, 640px);
+  max-height: 86dvh;
+  border-radius: 20px;
+  border: 1px solid var(--border-top-glow);
+  background: #0e121d;
+  color: var(--text-main);
+  padding: 0;
+  overflow: hidden;
+  box-shadow: 0 24px 54px rgba(0, 0, 0, 0.75);
+}
+
+.reader-modal::backdrop {
+  background: rgba(3, 5, 9, 0.84);
+}
+
+.reader-shell {
+  display: flex;
+  flex-direction: column;
+  max-height: 86dvh;
+}
+
+.reader-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px 18px;
+  background: #121725;
+  border-bottom: 1px solid var(--border-hairline);
+}
+
+.reader-tag {
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--accent-saved);
+  background: rgba(251, 191, 36, 0.12);
+  border: 1px solid rgba(251, 191, 36, 0.28);
+  padding: 3px 10px;
+  border-radius: 999px;
+}
+
+.reader-body {
+  padding: 18px 20px 24px;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.reader-meta {
+  font-size: 0.76rem;
+  color: var(--text-muted);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.reader-title {
+  font-size: 1.2rem;
+  line-height: 1.5;
+  font-weight: 800;
+  color: var(--text-main);
+}
+
+.reader-content {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  font-size: 0.94rem;
+  line-height: 1.78;
+  color: var(--text-secondary);
+}
+
+.reader-notice {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--border-hairline);
+  border-radius: 10px;
+  padding: 10px 12px;
+  line-height: 1.55;
+}
+
+.reader-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 18px;
+  background: #121725;
+  border-top: 1px solid var(--border-hairline);
+}
+
+.btn-danger-soft {
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: rgba(244, 63, 94, 0.14);
+  border: 1px solid rgba(244, 63, 94, 0.3);
+  color: #fda4af;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
 }
 
 /* Google 線上搜尋補充提示與外連按鈕 */
