@@ -1,101 +1,39 @@
 /**
- * 1. 手機當前螢幕更新率 (60Hz / 90Hz / 120Hz+) 同步滑動引擎
- * 透過 requestAnimationFrame 對齊硬體 VSync，並使用時間差無關阻尼確保不同更新率下手感一致
+ * 1. 手機當前螢幕更新率 (60Hz / 90Hz / 120Hz / 144Hz) 偵測與原生平滑捲動控制
+ * 不介入觸控物理運算，讓手機 GPU Compositor 以硬體最高 120Hz 原生渲染，徹底消除殘影
  */
-class RefreshRateScrollEngine {
-  constructor(viewportEl, contentEl, hzBadgeEl, topBtnEl) {
+class NativeRefreshRateController {
+  constructor(viewportEl, hzBadgeEl, topBtnEl) {
     this.viewport = viewportEl;
-    this.content = contentEl;
     this.hzBadge = hzBadgeEl;
     this.topBtn = topBtnEl;
 
     this.currentHz = 60;
     this.frameCount = 0;
     this.lastFpsCheck = performance.now();
-    this.lastFrameTime = performance.now();
-
-    // 慣性與目標位置狀態
-    this.targetScrollTop = 0;
-    this.currentScrollTop = 0;
-    this.velocity = 0;
-    this.isTouching = false;
-    this.isProgrammaticScroll = false;
-    this.lastTouchY = 0;
-    this.lastTouchTime = 0;
 
     this.bindEvents();
-    this.startLoop();
+    this.monitorVSync();
   }
 
   bindEvents() {
-    // 觸控開始：立即接管並停止殘餘慣性
-    this.viewport.addEventListener("touchstart", (e) => {
-      this.isTouching = true;
-      this.isProgrammaticScroll = false;
-      this.velocity = 0;
-      this.currentScrollTop = this.viewport.scrollTop;
-      this.targetScrollTop = this.currentScrollTop;
-      this.lastTouchY = e.touches[0].clientY;
-      this.lastTouchTime = performance.now();
-    }, { passive: true });
-
-    // 觸控滑動：記錄瞬時手勢速度（px/s）
-    this.viewport.addEventListener("touchmove", (e) => {
-      const now = performance.now();
-      const y = e.touches[0].clientY;
-      const dt = (now - this.lastTouchTime) / 1000;
-      if (dt > 0) {
-        const instantVel = (this.lastTouchY - y) / dt;
-        // 低通濾波平滑化手勢速度
-        this.velocity = this.velocity * 0.4 + instantVel * 0.6;
-      }
-      this.lastTouchY = y;
-      this.lastTouchTime = now;
-      this.currentScrollTop = this.viewport.scrollTop;
-    }, { passive: true });
-
-    // 觸控結束：將慣性交給螢幕更新率迴圈接續滑動
-    this.viewport.addEventListener("touchend", () => {
-      this.isTouching = false;
-      this.currentScrollTop = this.viewport.scrollTop;
-    }, { passive: true });
-
-    // 桌面滾輪同步支持
-    this.viewport.addEventListener("wheel", (e) => {
-      e.preventDefault();
-      this.isProgrammaticScroll = true;
-      const maxScroll = this.viewport.scrollHeight - this.viewport.clientHeight;
-      this.targetScrollTop = Math.max(0, Math.min(maxScroll, this.targetScrollTop + e.deltaY));
-    }, { passive: false });
-
-    // 原生捲動同步（確保手動拖曳滾動條時狀態一致）
     this.viewport.addEventListener("scroll", () => {
-      if (this.isTouching) {
-        this.currentScrollTop = this.viewport.scrollTop;
-        this.targetScrollTop = this.currentScrollTop;
-      }
       this.topBtn.classList.toggle("hidden", this.viewport.scrollTop < 320);
     }, { passive: true });
   }
 
   scrollToTop() {
-    this.isTouching = false;
-    this.velocity = 0;
-    this.currentScrollTop = this.viewport.scrollTop;
-    this.targetScrollTop = 0;
-    this.isProgrammaticScroll = true;
+    this.viewport.scrollTo({
+      top: 0,
+      behavior: "smooth"
+    });
   }
 
-  startLoop() {
+  monitorVSync() {
     const tick = (now) => {
-      const dt = Math.min((now - this.lastFrameTime) / 1000, 0.05);
-      this.lastFrameTime = now;
-
-      // 1. 即時計算手機螢幕當前更新率 (Hz)
       this.frameCount++;
       if (now - this.lastFpsCheck >= 500) {
         const rawHz = Math.round((this.frameCount * 1000) / (now - this.lastFpsCheck));
-        // 吸附至常見螢幕更新率檔位 (60 / 90 / 120 / 144)
         const snapRates = [60, 90, 120, 144];
         this.currentHz = snapRates.reduce((prev, curr) =>
           Math.abs(curr - rawHz) < Math.abs(prev - rawHz) ? curr : prev
@@ -104,35 +42,8 @@ class RefreshRateScrollEngine {
         this.frameCount = 0;
         this.lastFpsCheck = now;
       }
-
-      // 2. 螢幕更新率同步慣性滑動（時間差無關指數衰減）
-      const maxScroll = Math.max(0, this.viewport.scrollHeight - this.viewport.clientHeight);
-
-      if (!this.isTouching && Math.abs(this.velocity) > 15) {
-        this.currentScrollTop += this.velocity * dt;
-        // 摩擦係數隨時間指數衰減，在 60Hz 與 120Hz 下滑行距離完全相同
-        this.velocity *= Math.exp(-4.2 * dt);
-
-        if (this.currentScrollTop <= 0 || this.currentScrollTop >= maxScroll) {
-          this.currentScrollTop = Math.max(0, Math.min(maxScroll, this.currentScrollTop));
-          this.velocity = 0;
-        }
-        this.viewport.scrollTop = this.currentScrollTop;
-      } else if (this.isProgrammaticScroll) {
-        // 程式化平滑捲動（如滾輪或回到頂部）
-        const lerpFactor = 1 - Math.exp(-14 * dt);
-        this.currentScrollTop += (this.targetScrollTop - this.currentScrollTop) * lerpFactor;
-        this.viewport.scrollTop = this.currentScrollTop;
-
-        if (Math.abs(this.targetScrollTop - this.currentScrollTop) < 0.5) {
-          this.viewport.scrollTop = this.targetScrollTop;
-          this.isProgrammaticScroll = false;
-        }
-      }
-
       requestAnimationFrame(tick);
     };
-
     requestAnimationFrame(tick);
   }
 }
@@ -159,9 +70,8 @@ class NewsPlatformApp {
     this.statusBannerEl = document.getElementById("status-banner");
     this.modalEl = document.getElementById("rss-modal");
 
-    this.scroller = new RefreshRateScrollEngine(
+    this.scroller = new NativeRefreshRateController(
       document.getElementById("scroll-viewport"),
-      document.getElementById("scroll-content"),
       document.getElementById("hz-badge"),
       document.getElementById("btn-top")
     );
@@ -180,7 +90,6 @@ class NewsPlatformApp {
   }
 
   bindUI() {
-    // 分類切換
     document.getElementById("category-tabs").addEventListener("click", (e) => {
       if (!e.target.classList.contains("tab")) return;
       document.querySelectorAll(".tab").forEach((t) => t.classList.remove("active"));
@@ -190,23 +99,19 @@ class NewsPlatformApp {
       this.render();
     });
 
-    // 即時搜尋
     document.getElementById("search-input").addEventListener("input", (e) => {
       this.searchQuery = e.target.value.trim().toLowerCase();
       this.render();
     });
 
-    // 回到頂部
     document.getElementById("btn-top").addEventListener("click", () => {
       this.scroller.scrollToTop();
     });
 
-    // 手動重整 RSS
     document.getElementById("btn-refresh").addEventListener("click", () => {
       this.fetchLiveRSS();
     });
 
-    // RSS 來源管理視窗
     document.getElementById("btn-rss-settings").addEventListener("click", () => {
       this.renderSourceList();
       this.modalEl.showModal();
@@ -231,7 +136,6 @@ class NewsPlatformApp {
   }
 
   async initData() {
-    // 1. 優先讀取 GitHub Actions 預先生成的 data/feeds.json（零 CORS 延遲）
     try {
       const res = await fetch("./data/feeds.json", { cache: "no-store" });
       if (res.ok) {
@@ -243,9 +147,7 @@ class NewsPlatformApp {
           return;
         }
       }
-    } catch (_) {
-      // 若尚未執行過 GitHub Actions，則自動切換為前端即時 RSS 抓取
-    }
+    } catch (_) {}
 
     await this.fetchLiveRSS();
   }
@@ -256,7 +158,6 @@ class NewsPlatformApp {
 
     const tasks = this.sources.map(async (source) => {
       try {
-        // 透過公開 CORS Proxy 轉發 XML
         const proxyUrl = `https://api.allorigins.win/get?url=${encodeURIComponent(source.url)}`;
         const response = await fetch(proxyUrl);
         const payload = await response.json();
@@ -302,7 +203,6 @@ class NewsPlatformApp {
     this.render();
   }
 
-  // 自動萃取動漫續作、台灣 Cosplay 地點/票價、J-POP 演唱會/新曲標籤
   extractMetadata(category, text) {
     const tags = [];
 
