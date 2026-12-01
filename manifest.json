@@ -9,9 +9,9 @@
   "orientation": "portrait",
   "icons": [
     {
-      "src": "./Screenshot_2026-12-01-16-12-09-832_com.google.android.googlequicksearchbox.png",
+      "src": "./InShot_20260810_113018244.jpg",
       "sizes": "512x512",
-      "type": "image/png",
+      "type": "image/jpeg",
       "purpose": "any maskable"
     }
   ]
