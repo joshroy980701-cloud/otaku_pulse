@@ -1,12 +1,11 @@
 /* 若已上傳自訂字體檔（例如 myfont.ttf），取消下方註解即可啟用
 @font-face {
   font-family: "MyCustomFont";
-  src: url("./myfont.ttf") format("truetype");
+  src: url("./jf-openhuninn-2.1.ttf") format("truetype");
   font-weight: normal;
   font-style: normal;
   font-display: swap;
 }
-*/
 
 :root {
   --bg-canvas: #07090e;
@@ -21,6 +20,7 @@
   --accent-anime: #38bdf8;
   --accent-cosplay: #f472b6;
   --accent-jpop: #a78bfa;
+  --accent-google: #34d399;
   --border-hairline: rgba(255, 255, 255, 0.065);
   --border-top-glow: rgba(255, 255, 255, 0.11);
   --safe-top: env(safe-area-inset-top, 0px);
@@ -321,7 +321,7 @@ input, button, select {
   50% { opacity: 1; }
 }
 
-/* 新聞列表與黑曜石雜誌卡片（零重影輕量化設計） */
+/* 新聞列表與黑曜石雜誌卡片 */
 .news-list {
   display: flex;
   flex-direction: column;
@@ -365,6 +365,10 @@ input, button, select {
   background: var(--accent-jpop);
 }
 
+.news-card.card-google::before {
+  background: var(--accent-google);
+}
+
 .news-card:active {
   transform: scale(0.988);
   background: var(--bg-card-active);
@@ -402,6 +406,11 @@ input, button, select {
 .badge-jpop {
   background: rgba(167, 139, 250, 0.12);
   color: var(--accent-jpop);
+}
+
+.badge-google {
+  background: rgba(52, 211, 153, 0.13);
+  color: var(--accent-google);
 }
 
 .card-time {
@@ -448,6 +457,42 @@ input, button, select {
   letter-spacing: 0.01em;
 }
 
+/* Google 線上搜尋補充提示與外連按鈕 */
+.google-search-notice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: rgba(52, 211, 153, 0.07);
+  border: 1px solid rgba(52, 211, 153, 0.22);
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+}
+
+.google-web-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 11px 16px;
+  border-radius: 12px;
+  background: rgba(52, 211, 153, 0.12);
+  border: 1px solid rgba(52, 211, 153, 0.3);
+  color: var(--accent-google);
+  font-size: 0.84rem;
+  font-weight: 700;
+  text-decoration: none;
+  text-align: center;
+  transition: transform 0.12s ease, background-color 0.15s ease;
+}
+
+.google-web-btn:active {
+  transform: scale(0.98);
+  background: rgba(52, 211, 153, 0.2);
+}
+
 /* 骨架屏載入動畫 */
 .skeleton-card {
   background: var(--bg-card);
@@ -477,6 +522,10 @@ input, button, select {
 }
 
 .empty-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
   text-align: center;
   color: var(--text-muted);
   font-size: 0.86rem;
