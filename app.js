@@ -1,6 +1,5 @@
 /**
  * 1. 手機當前螢幕更新率 (60Hz / 90Hz / 120Hz / 144Hz) 偵測與原生平滑捲動控制
- * 不介入觸控物理運算，讓手機 GPU Compositor 以硬體最高 120Hz 原生渲染，徹底消除殘影
  */
 class NativeRefreshRateController {
   constructor(viewportEl, hzBadgeEl, topBtnEl) {
@@ -49,7 +48,7 @@ class NativeRefreshRateController {
 }
 
 /**
- * 2. RSS 聚合與情報結構化解析器
+ * 2. 預設 RSS 情報來源清單
  */
 const DEFAULT_SOURCES = [
   { id: "gnn-acg", category: "anime", name: "巴哈姆特 GNN 動漫", url: "https://gnn.gamer.com.tw/rss.xml" },
@@ -59,12 +58,16 @@ const DEFAULT_SOURCES = [
   { id: "jpop-tw", category: "jpop", name: "J-POP 演唱會與新曲情報", url: "https://news.google.com/rss/search?q=日本歌手+演唱會+OR+新曲+OR+J-POP&hl=zh-TW&gl=TW&ceid=TW:zh-Hant" }
 ];
 
+/**
+ * 3. 雙軌同步 RSS 聚合器（秒開快取 + 自動背景即時抓取）
+ */
 class NewsPlatformApp {
   constructor() {
     this.sources = this.loadSources();
     this.articles = [];
     this.activeCategory = "all";
     this.searchQuery = "";
+    this.isFetching = false;
 
     this.newsListEl = document.getElementById("news-list");
     this.statusBannerEl = document.getElementById("status-banner");
@@ -89,6 +92,21 @@ class NewsPlatformApp {
     localStorage.setItem("custom_rss_sources_v1", JSON.stringify(this.sources));
   }
 
+  loadLocalArticles() {
+    try {
+      const cached = localStorage.getItem("cached_articles_v2");
+      return cached ? JSON.parse(cached) : [];
+    } catch (_) {
+      return [];
+    }
+  }
+
+  saveLocalArticles(items) {
+    try {
+      localStorage.setItem("cached_articles_v2", JSON.stringify(items.slice(0, 120)));
+    } catch (_) {}
+  }
+
   bindUI() {
     document.getElementById("category-tabs").addEventListener("click", (e) => {
       if (!e.target.classList.contains("tab")) return;
@@ -109,7 +127,7 @@ class NewsPlatformApp {
     });
 
     document.getElementById("btn-refresh").addEventListener("click", () => {
-      this.fetchLiveRSS();
+      this.fetchLiveRSS(false);
     });
 
     document.getElementById("btn-rss-settings").addEventListener("click", () => {
@@ -131,76 +149,155 @@ class NewsPlatformApp {
       this.saveSources();
       this.renderSourceList();
       e.target.reset();
-      this.fetchLiveRSS();
+      this.fetchLiveRSS(false);
     });
   }
 
   async initData() {
+    // 步驟 1：先讀取手機本地快取或 GitHub feeds.json 實現秒開（不留白）
+    const localCached = this.loadLocalArticles();
+    if (localCached.length > 0) {
+      this.articles = localCached;
+      this.render();
+    }
+
     try {
-      const res = await fetch("./data/feeds.json", { cache: "no-store" });
+      const res = await fetch(`./data/feeds.json?t=${Date.now()}`, { cache: "no-store" });
       if (res.ok) {
         const data = await res.json();
         if (Array.isArray(data.items) && data.items.length > 0) {
-          this.articles = data.items;
-          this.statusBannerEl.textContent = `已載入快取情報（更新時間：${new Date(data.updated_at).toLocaleString("zh-TW")}）`;
+          this.articles = this.mergeArticles(this.articles, data.items);
           this.render();
-          return;
         }
       }
     } catch (_) {}
 
-    await this.fetchLiveRSS();
+    // 步驟 2：不停止於快取，緊接著自動在背景向外部 RSS 抓取最新即時情報
+    await this.fetchLiveRSS(this.articles.length > 0);
   }
 
-  async fetchLiveRSS() {
-    this.statusBannerEl.textContent = "正在從 RSS 來源即時聚合最新消息...";
-    const allItems = [];
+  async fetchLiveRSS(isBackground = false) {
+    if (this.isFetching) return;
+    this.isFetching = true;
 
-    const tasks = this.sources.map(async (source) => {
+    this.statusBannerEl.textContent = isBackground
+      ? `已顯示 ${this.articles.length} 則快取，正在背景同步最新即時情報...`
+      : "正在連線各 RSS 來源抓取最新即時消息...";
+
+    const results = await Promise.allSettled(
+      this.sources.map((src) => this.fetchSingleSource(src))
+    );
+
+    const liveItems = [];
+    results.forEach((res) => {
+      if (res.status === "fulfilled" && Array.isArray(res.value)) {
+        liveItems.push(...res.value);
+      }
+    });
+
+    this.isFetching = false;
+
+    if (liveItems.length > 0) {
+      this.articles = this.mergeArticles(this.articles, liveItems);
+      this.saveLocalArticles(this.articles);
+      const timeNow = new Date().toLocaleTimeString("zh-TW", { hour: "2-digit", minute: "2-digit" });
+      this.statusBannerEl.textContent = `即時同步完成（${timeNow} 更新，共 ${this.articles.length} 則情報）`;
+      this.render();
+    } else if (this.articles.length > 0) {
+      this.statusBannerEl.textContent = `已載入快取情報（共 ${this.articles.length} 則，部分來源暫時限流）`;
+    } else {
+      this.statusBannerEl.textContent = "目前網路無法連線至 RSS 來源，顯示離線範例";
+      this.articles = this.getFallbackItems();
+      this.render();
+    }
+  }
+
+  // 三重備援抓取單一 RSS 來源，確保手機端直接抓也能高成功率取得資料
+  async fetchSingleSource(source) {
+    // 路線 A：透過 rss2json（速度最快、自動轉標準 JSON）
+    try {
+      const r2jUrl = `https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(source.url)}`;
+      const res = await fetch(r2jUrl);
+      if (res.ok) {
+        const data = await res.json();
+        if (data.status === "ok" && Array.isArray(data.items) && data.items.length > 0) {
+          return data.items.slice(0, 15).map((item) => {
+            const title = (item.title || "無標題").trim();
+            const cleanSummary = (item.description || item.content || "")
+              .replace(/<[^>]*>/g, "")
+              .replace(/\s+/g, " ")
+              .trim();
+            const pubTime = item.pubDate
+              ? new Date(item.pubDate.replace(" ", "T") + "Z").getTime()
+              : Date.now();
+
+            return {
+              id: `${source.id}-${item.link || title}`,
+              category: source.category,
+              sourceName: source.name,
+              title,
+              link: item.link || "#",
+              summary: cleanSummary.slice(0, 120),
+              pubDate: Number.isNaN(pubTime) ? Date.now() : pubTime,
+              tags: this.extractMetadata(source.category, `${title} ${cleanSummary}`)
+            };
+          });
+        }
+      }
+    } catch (_) {}
+
+    // 路線 B & C：原始 XML 雙節點備援轉發
+    const xmlProxies = [
+      (u) => `https://api.allorigins.win/raw?url=${encodeURIComponent(u)}`,
+      (u) => `https://corsproxy.io/?${encodeURIComponent(u)}`
+    ];
+
+    for (const buildProxy of xmlProxies) {
       try {
-        const proxyUrl = `https://api.allorigins.win/get?url=${encodeURIComponent(source.url)}`;
-        const response = await fetch(proxyUrl);
-        const payload = await response.json();
-        const xmlDoc = new DOMParser().parseFromString(payload.contents, "text/xml");
+        const res = await fetch(buildProxy(source.url));
+        if (!res.ok) continue;
+        const xmlText = await res.text();
+        const xmlDoc = new DOMParser().parseFromString(xmlText, "text/xml");
+        const entries = [...xmlDoc.querySelectorAll("item, entry")].slice(0, 15);
+        if (entries.length === 0) continue;
 
-        const entries = [...xmlDoc.querySelectorAll("item, entry")].slice(0, 12);
-        entries.forEach((node) => {
+        return entries.map((node) => {
           const title = node.querySelector("title")?.textContent?.trim() || "無標題";
           const link = node.querySelector("link")?.textContent?.trim() ||
                        node.querySelector("link")?.getAttribute("href") || "#";
           const rawDesc = node.querySelector("description, summary, content")?.textContent || "";
-          const pubDateStr = node.querySelector("pubDate, updated, published")?.textContent || new Date().toISOString();
-
+          const pubDateStr = node.querySelector("pubDate, updated, published")?.textContent || "";
           const cleanSummary = rawDesc.replace(/<[^>]*>/g, "").replace(/\s+/g, " ").trim();
-          const parsedTags = this.extractMetadata(source.category, `${title} ${cleanSummary}`);
+          const parsedTime = pubDateStr ? new Date(pubDateStr).getTime() : Date.now();
 
-          allItems.push({
+          return {
             id: `${source.id}-${link}`,
             category: source.category,
             sourceName: source.name,
             title,
             link,
             summary: cleanSummary.slice(0, 120),
-            pubDate: new Date(pubDateStr).getTime() || Date.now(),
-            tags: parsedTags
-          });
+            pubDate: Number.isNaN(parsedTime) ? Date.now() : parsedTime,
+            tags: this.extractMetadata(source.category, `${title} ${cleanSummary}`)
+          };
         });
-      } catch (err) {
-        console.warn(`RSS 來源讀取失敗 (${source.name}):`, err);
-      }
-    });
-
-    await Promise.allSettled(tasks);
-
-    if (allItems.length > 0) {
-      this.articles = allItems.sort((a, b) => b.pubDate - a.pubDate);
-      this.statusBannerEl.textContent = `即時同步完成，共 ${this.articles.length} 則情報`;
-    } else {
-      this.statusBannerEl.textContent = "目前為離線展示模式（請執行 GitHub Actions 排程更新）";
-      this.articles = this.getFallbackItems();
+      } catch (_) {}
     }
 
-    this.render();
+    return [];
+  }
+
+  // 合併舊快取與新即時消息，依據標題去重並保留最新時間
+  mergeArticles(existingList, incomingList) {
+    const map = new Map();
+    [...existingList, ...incomingList].forEach((item) => {
+      const key = item.title.replace(/\s+/g, "").toLowerCase();
+      const prev = map.get(key);
+      if (!prev || item.pubDate >= prev.pubDate) {
+        map.set(key, item);
+      }
+    });
+    return Array.from(map.values()).sort((a, b) => b.pubDate - a.pubDate);
   }
 
   extractMetadata(category, text) {
@@ -278,7 +375,7 @@ class NewsPlatformApp {
     this.sources.splice(index, 1);
     this.saveSources();
     this.renderSourceList();
-    this.fetchLiveRSS();
+    this.fetchLiveRSS(false);
   }
 
   getFallbackItems() {
