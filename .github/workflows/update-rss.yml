@@ -1,0 +1,31 @@
+name: Update RSS Feeds
+
+on:
+  schedule:
+    - cron: "0 */2 * * *" # 每 2 小時自動抓取一次最新 RSS
+  workflow_dispatch:      # 允許在 GitHub 網頁手動一鍵觸發
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Fetch and parse RSS feeds
+        run: python scripts/fetch_rss.py
+
+      - name: Commit updated feeds.json
+        run: |
+          git config --local user.email "github-actions[bot]@users.noreply.github.com"
+          git config --local user.name "github-actions[bot]"
+          git add data/feeds.json
+          git diff --quiet && git diff --staged --quiet || (git commit -m "chore: update RSS feeds" && git push)
