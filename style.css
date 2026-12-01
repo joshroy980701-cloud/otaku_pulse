@@ -36,7 +36,7 @@ html, body {
   margin: 0 auto;
 }
 
-/* 頂部導覽列：改用實色背景避免 120Hz 滑動時高斯模糊拖累 GPU */
+/* 頂部導覽列 */
 .app-header {
   padding: calc(12px + var(--safe-top)) 16px 8px;
   background: var(--bg-primary);
@@ -140,7 +140,7 @@ html, body {
   color: var(--bg-primary);
 }
 
-/* 純原生 120Hz GPU 合成器捲動容器 */
+/* 120Hz 原生 GPU 合成器捲動容器 */
 .scroll-viewport {
   flex: 1;
   overflow-y: auto;
@@ -149,6 +149,64 @@ html, body {
   transform: translateZ(0);
   position: relative;
   padding: 12px 16px calc(24px + var(--safe-bottom));
+}
+
+.scroll-content {
+  transform: translate3d(0, 0, 0);
+}
+
+.scroll-content.is-snapping {
+  transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* 下拉重新整理指示器 */
+.ptr-indicator {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--accent-anime);
+  pointer-events: none;
+  opacity: 0;
+  transform: translate3d(0, -48px, 0);
+  z-index: 5;
+}
+
+.ptr-indicator.is-snapping {
+  transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+}
+
+.ptr-spinner {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: rgba(56, 189, 248, 0.15);
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  font-size: 0.85rem;
+  transition: transform 0.18s ease;
+}
+
+.ptr-indicator.ready .ptr-spinner {
+  transform: rotate(180deg);
+}
+
+.ptr-indicator.refreshing .ptr-spinner {
+  animation: ptr-spin 0.75s linear infinite;
+}
+
+@keyframes ptr-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
 }
 
 .status-banner {
@@ -165,7 +223,7 @@ html, body {
   gap: 12px;
 }
 
-/* 新聞卡片：開啟 content-visibility 跳過螢幕外重繪，確保滿幀 120Hz */
+/* 新聞卡片 */
 .news-card {
   background: var(--bg-card);
   border: 1px solid var(--border-color);
@@ -285,37 +343,4 @@ html, body {
 
 .rss-form select, .rss-form input {
   padding: 9px;
-  border-radius: 8px;
-  border: 1px solid var(--border-color);
-  background: var(--bg-primary);
-  color: var(--text-main);
-}
-
-.btn-primary {
-  padding: 10px;
-  border-radius: 8px;
-  border: none;
-  background: var(--accent-anime);
-  color: var(--bg-primary);
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.rss-source-list {
-  list-style: none;
-  max-height: 200px;
-  overflow-y: auto;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.rss-source-item {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  font-size: 0.82rem;
-  padding: 8px;
-  border-radius: 8px;
-  background: var(--bg-elevated);
-}
+  border-
