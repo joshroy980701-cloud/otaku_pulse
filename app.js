@@ -48,7 +48,142 @@ class NativeRefreshRateController {
 }
 
 /**
- * 2. 預設 RSS 情報來源清單
+ * 2. 120Hz 零卡頓「下拉重新整理 (Pull-to-Refresh)」手勢控制器
+ * 僅在 scrollTop <= 0 且手指往下拉時透過 GPU translate3d 產生阻尼位移
+ */
+class PullToRefreshController {
+  constructor(viewportEl, contentEl, onRefresh) {
+    this.viewport = viewportEl;
+    this.content = contentEl;
+    this.onRefresh = onRefresh;
+
+    this.threshold = 68;     // 觸發更新的下拉距離 (px)
+    this.maxPull = 115;      // 最大阻尼拉伸距離 (px)
+    this.startY = 0;
+    this.pullDistance = 0;
+    this.isPulling = false;
+    this.isRefreshing = false;
+    this.hasVibrated = false;
+
+    this.createIndicator();
+    this.bindTouchEvents();
+  }
+
+  createIndicator() {
+    this.indicator = document.createElement("div");
+    this.indicator.className = "ptr-indicator";
+    this.indicator.innerHTML = `
+      <span class="ptr-spinner">↓</span>
+      <span class="ptr-text">下拉更新最新情報</span>
+    `;
+    this.spinnerEl = this.indicator.querySelector(".ptr-spinner");
+    this.textEl = this.indicator.querySelector(".ptr-text");
+    this.viewport.insertBefore(this.indicator, this.content);
+  }
+
+  bindTouchEvents() {
+    this.viewport.addEventListener("touchstart", (e) => {
+      if (this.isRefreshing || this.viewport.scrollTop > 0) return;
+      this.startY = e.touches[0].clientY;
+      this.pullDistance = 0;
+      this.isPulling = true;
+      this.hasVibrated = false;
+      this.content.classList.remove("is-snapping");
+      this.indicator.classList.remove("is-snapping");
+    }, { passive: true });
+
+    this.viewport.addEventListener("touchmove", (e) => {
+      if (!this.isPulling || this.isRefreshing) return;
+
+      // 若中途變成往上滑動瀏覽清單，立即解除下拉狀態
+      if (this.viewport.scrollTop > 0) {
+        this.isPulling = false;
+        this.resetPosition(false);
+        return;
+      }
+
+      const rawDelta = e.touches[0].clientY - this.startY;
+      if (rawDelta <= 0) {
+        if (this.pullDistance > 0) this.resetPosition(false);
+        return;
+      }
+
+      // 橡皮筋阻尼曲線運算
+      this.pullDistance = Math.min(this.maxPull, rawDelta * 0.48);
+      const progress = Math.min(1, this.pullDistance / this.threshold);
+
+      this.content.style.transform = `translate3d(0, ${this.pullDistance}px, 0)`;
+      this.indicator.style.transform = `translate3d(0, ${this.pullDistance - 48}px, 0)`;
+      this.indicator.style.opacity = `${progress}`;
+
+      if (this.pullDistance >= this.threshold) {
+        this.indicator.classList.add("ready");
+        this.textEl.textContent = "放開立即同步 RSS";
+        if (!this.hasVibrated && navigator.vibrate) {
+          navigator.vibrate(12);
+          this.hasVibrated = true;
+        }
+      } else {
+        this.indicator.classList.remove("ready");
+        this.textEl.textContent = "下拉更新最新情報";
+        this.hasVibrated = false;
+      }
+    }, { passive: true });
+
+    this.viewport.addEventListener("touchend", async () => {
+      if (!this.isPulling || this.isRefreshing) return;
+      this.isPulling = false;
+
+      if (this.pullDistance >= this.threshold) {
+        await this.triggerRefresh();
+      } else {
+        this.resetPosition(true);
+      }
+    }, { passive: true });
+  }
+
+  async triggerRefresh() {
+    this.isRefreshing = true;
+    this.content.classList.add("is-snapping");
+    this.indicator.classList.add("is-snapping", "refreshing");
+    this.indicator.classList.remove("ready");
+
+    // 停留在載入位置
+    this.content.style.transform = "translate3d(0, 52px, 0)";
+    this.indicator.style.transform = "translate3d(0, 4px, 0)";
+    this.indicator.style.opacity = "1";
+    this.spinnerEl.textContent = "↻";
+    this.textEl.textContent = "正在抓取最新 RSS 情報...";
+
+    const minDelay = new Promise((resolve) => setTimeout(resolve, 450));
+    try {
+      await Promise.all([this.onRefresh(), minDelay]);
+    } finally {
+      this.textEl.textContent = "更新完成";
+      setTimeout(() => {
+        this.indicator.classList.remove("refreshing");
+        this.spinnerEl.textContent = "↓";
+        this.resetPosition(true);
+        this.isRefreshing = false;
+      }, 250);
+    }
+  }
+
+  resetPosition(smooth = true) {
+    if (smooth) {
+      this.content.classList.add("is-snapping");
+      this.indicator.classList.add("is-snapping");
+    }
+    this.pullDistance = 0;
+    this.content.style.transform = "translate3d(0, 0, 0)";
+    this.indicator.style.transform = "translate3d(0, -48px, 0)";
+    this.indicator.style.opacity = "0";
+    this.indicator.classList.remove("ready");
+  }
+}
+
+/**
+ * 3. 預設 RSS 情報來源清單
  */
 const DEFAULT_SOURCES = [
   { id: "gnn-acg", category: "anime", name: "巴哈姆特 GNN 動漫", url: "https://gnn.gamer.com.tw/rss.xml" },
@@ -59,7 +194,7 @@ const DEFAULT_SOURCES = [
 ];
 
 /**
- * 3. 雙軌同步 RSS 聚合器（秒開快取 + 自動背景即時抓取）
+ * 4. 雙軌同步 RSS 聚合器（秒開快取 + 自動背景即時抓取）
  */
 class NewsPlatformApp {
   constructor() {
@@ -73,10 +208,19 @@ class NewsPlatformApp {
     this.statusBannerEl = document.getElementById("status-banner");
     this.modalEl = document.getElementById("rss-modal");
 
+    const viewportEl = document.getElementById("scroll-viewport");
+    const contentEl = document.getElementById("scroll-content");
+
     this.scroller = new NativeRefreshRateController(
-      document.getElementById("scroll-viewport"),
+      viewportEl,
       document.getElementById("hz-badge"),
       document.getElementById("btn-top")
+    );
+
+    this.ptr = new PullToRefreshController(
+      viewportEl,
+      contentEl,
+      () => this.fetchLiveRSS(false)
     );
 
     this.bindUI();
@@ -154,7 +298,6 @@ class NewsPlatformApp {
   }
 
   async initData() {
-    // 步驟 1：先讀取手機本地快取或 GitHub feeds.json 實現秒開（不留白）
     const localCached = this.loadLocalArticles();
     if (localCached.length > 0) {
       this.articles = localCached;
@@ -172,7 +315,6 @@ class NewsPlatformApp {
       }
     } catch (_) {}
 
-    // 步驟 2：不停止於快取，緊接著自動在背景向外部 RSS 抓取最新即時情報
     await this.fetchLiveRSS(this.articles.length > 0);
   }
 
@@ -212,9 +354,7 @@ class NewsPlatformApp {
     }
   }
 
-  // 三重備援抓取單一 RSS 來源，確保手機端直接抓也能高成功率取得資料
   async fetchSingleSource(source) {
-    // 路線 A：透過 rss2json（速度最快、自動轉標準 JSON）
     try {
       const r2jUrl = `https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(source.url)}`;
       const res = await fetch(r2jUrl);
@@ -246,7 +386,6 @@ class NewsPlatformApp {
       }
     } catch (_) {}
 
-    // 路線 B & C：原始 XML 雙節點備援轉發
     const xmlProxies = [
       (u) => `https://api.allorigins.win/raw?url=${encodeURIComponent(u)}`,
       (u) => `https://corsproxy.io/?${encodeURIComponent(u)}`
@@ -287,7 +426,6 @@ class NewsPlatformApp {
     return [];
   }
 
-  // 合併舊快取與新即時消息，依據標題去重並保留最新時間
   mergeArticles(existingList, incomingList) {
     const map = new Map();
     [...existingList, ...incomingList].forEach((item) => {
