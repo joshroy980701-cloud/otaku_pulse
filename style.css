@@ -343,4 +343,37 @@ html, body {
 
 .rss-form select, .rss-form input {
   padding: 9px;
-  border-
+  border-radius: 8px;
+  border: 1px solid var(--border-color);
+  background: var(--bg-primary);
+  color: var(--text-main);
+}
+
+.btn-primary {
+  padding: 10px;
+  border-radius: 8px;
+  border: none;
+  background: var(--accent-anime);
+  color: var(--bg-primary);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.rss-source-list {
+  list-style: none;
+  max-height: 200px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.rss-source-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.82rem;
+  padding: 8px;
+  border-radius: 8px;
+  background: var(--bg-elevated);
+}
