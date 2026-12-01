@@ -210,12 +210,13 @@ const DEFAULT_SOURCES = [
 ];
 
 /**
- * 4. 雙軌同步 RSS 聚合器（內建搜尋無結果時自動觸發 Google 線上搜尋）
+ * 4. 雙軌同步 RSS 聚合器（支援指定文章離線保存、自動正文擷取與內建離線閱讀器）
  */
 class NewsPlatformApp {
   constructor() {
     this.sources = this.loadSources();
     this.articles = [];
+    this.savedArticles = this.loadSavedArticles();
     this.activeCategory = "all";
     this.searchQuery = "";
     this.isFetching = false;
@@ -223,7 +224,6 @@ class NewsPlatformApp {
     this.onlineSearchTimer = null;
     this.lastRenderHash = "";
 
-    // Google 線上搜尋狀態與記憶體快取
     this.onlineSearchCache = new Map();
     this.isSearchingOnline = false;
     this.onlineSearchSeq = 0;
@@ -247,6 +247,8 @@ class NewsPlatformApp {
       () => this.fetchLiveRSS(false)
     );
 
+    this.ensureSavedTab();
+    this.createReaderModal();
     this.bindUI();
     this.initData();
   }
@@ -279,6 +281,234 @@ class NewsPlatformApp {
     try {
       localStorage.setItem("cached_articles_v2", JSON.stringify(items.slice(0, 120)));
     } catch (_) {}
+  }
+
+  // 獨立的永久離線文章儲存空間
+  loadSavedArticles() {
+    try {
+      const saved = localStorage.getItem("saved_offline_articles_v1");
+      return saved ? JSON.parse(saved) : [];
+    } catch (_) {
+      return [];
+    }
+  }
+
+  persistSavedArticles() {
+    try {
+      localStorage.setItem("saved_offline_articles_v1", JSON.stringify(this.savedArticles));
+    } catch (_) {
+      this.setStatus("本機離線儲存空間已滿，請先移除部分舊收藏", false, this.savedArticles.length);
+    }
+    this.updateSavedTabCount();
+  }
+
+  ensureSavedTab() {
+    const tabsEl = document.getElementById("category-tabs");
+    if (!tabsEl) return;
+    let savedTab = tabsEl.querySelector('[data-category="saved"]');
+    if (!savedTab) {
+      savedTab = document.createElement("button");
+      savedTab.className = "tab";
+      savedTab.dataset.category = "saved";
+      tabsEl.appendChild(savedTab);
+    }
+    this.updateSavedTabCount();
+  }
+
+  updateSavedTabCount() {
+    const savedTab = document.querySelector('#category-tabs [data-category="saved"]');
+    if (savedTab) {
+      savedTab.textContent = `離線收藏 (${this.savedArticles.length})`;
+    }
+  }
+
+  createReaderModal() {
+    if (document.getElementById("offline-reader-modal")) return;
+    const dialog = document.createElement("dialog");
+    dialog.id = "offline-reader-modal";
+    dialog.className = "reader-modal";
+    dialog.innerHTML = `
+      <div class="reader-shell">
+        <div class="reader-header">
+          <span class="reader-tag" id="reader-status-tag">📥 已存為離線內容</span>
+          <button class="icon-btn" id="btn-close-reader" aria-label="關閉">✕</button>
+        </div>
+        <div class="reader-body" id="reader-body"></div>
+        <div class="reader-footer">
+          <button class="btn-danger-soft" id="btn-reader-remove">🗑️ 移除離線</button>
+          <a class="btn-read-offline" id="btn-reader-origin" href="#" target="_blank" rel="noopener noreferrer">開啟原始網頁 ↗</a>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(dialog);
+    this.readerModalEl = dialog;
+
+    dialog.querySelector("#btn-close-reader").addEventListener("click", () => {
+      dialog.close();
+    });
+
+    dialog.addEventListener("click", (e) => {
+      if (e.target === dialog) dialog.close();
+    });
+  }
+
+  isArticleSaved(articleId) {
+    return this.savedArticles.some((item) => item.id === articleId);
+  }
+
+  getSavedArticle(articleId) {
+    return this.savedArticles.find((item) => item.id === articleId) || null;
+  }
+
+  findArticleById(articleId) {
+    const fromSaved = this.getSavedArticle(articleId);
+    if (fromSaved) return fromSaved;
+
+    const fromFeed = this.articles.find((item) => item.id === articleId);
+    if (fromFeed) return fromFeed;
+
+    for (const list of this.onlineSearchCache.values()) {
+      const found = list.find((item) => item.id === articleId);
+      if (found) return found;
+    }
+    return null;
+  }
+
+  async toggleSaveArticle(articleId) {
+    const existingIdx = this.savedArticles.findIndex((item) => item.id === articleId);
+
+    // 若已保存，點擊則取消離線保存
+    if (existingIdx !== -1) {
+      const removed = this.savedArticles[existingIdx];
+      this.savedArticles.splice(existingIdx, 1);
+      this.persistSavedArticles();
+      this.render(true);
+      this.setStatus(`已從離線收藏移除「${removed.title.slice(0, 14)}...」`, false);
+      return;
+    }
+
+    const target = this.findArticleById(articleId);
+    if (!target) return;
+
+    const offlineEntry = {
+      ...target,
+      savedAt: Date.now(),
+      offlineStatus: "fetching",
+      offlineParagraphs: []
+    };
+
+    this.savedArticles.unshift(offlineEntry);
+    this.persistSavedArticles();
+    this.render(true);
+    this.setStatus("正在擷取文章內文並存入本機離線空間...", true);
+
+    // 背景嘗試抓取完整網頁正文段落供離線閱讀
+    const paragraphs = await this.fetchArticleFullText(target.link);
+    const currentItem = this.getSavedArticle(articleId);
+    if (!currentItem) return;
+
+    currentItem.offlineParagraphs = paragraphs;
+    currentItem.offlineStatus = paragraphs.length > 0 ? "ready" : "summary-only";
+    this.persistSavedArticles();
+    this.render(true);
+
+    this.setStatus(
+      paragraphs.length > 0
+        ? `已離線保存完整內文（共 ${paragraphs.length} 段，斷網可讀）`
+        : "已離線保存文章摘要與資訊（斷網可讀）",
+      false
+    );
+  }
+
+  async fetchArticleFullText(url) {
+    if (!url || url === "#" || !navigator.onLine) return [];
+
+    const proxies = [
+      (u) => `https://api.allorigins.win/raw?url=${encodeURIComponent(u)}`,
+      (u) => `https://corsproxy.io/?${encodeURIComponent(u)}`
+    ];
+
+    for (const buildProxy of proxies) {
+      try {
+        const res = await this.fetchWithTimeout(buildProxy(url), 7500);
+        if (!res.ok) continue;
+        const html = await res.text();
+        if (!html || html.length < 300) continue;
+
+        const doc = new DOMParser().parseFromString(html, "text/html");
+        doc.querySelectorAll("script, style, nav, header, footer, aside, iframe, noscript, form").forEach((el) => el.remove());
+
+        const root = doc.querySelector("article, [role='main'], main, .article-content, .news-content, .entry-content") || doc.body;
+        if (!root) continue;
+
+        const seen = new Set();
+        const paragraphs = [];
+        root.querySelectorAll("p, h2, h3").forEach((node) => {
+          const text = node.textContent.replace(/\s+/g, " ").trim();
+          if (text.length >= 16 && text.length <= 800 && !seen.has(text)) {
+            seen.add(text);
+            paragraphs.push(text);
+          }
+        });
+
+        if (paragraphs.length >= 2) {
+          return paragraphs.slice(0, 35);
+        }
+      } catch (_) {}
+    }
+
+    return [];
+  }
+
+  openOfflineReader(articleId) {
+    const item = this.findArticleById(articleId);
+    if (!item || !this.readerModalEl) return;
+
+    const bodyEl = this.readerModalEl.querySelector("#reader-body");
+    const statusTagEl = this.readerModalEl.querySelector("#reader-status-tag");
+    const originBtnEl = this.readerModalEl.querySelector("#btn-reader-origin");
+    const removeBtnEl = this.readerModalEl.querySelector("#btn-reader-remove");
+
+    const savedAtText = item.savedAt
+      ? new Date(item.savedAt).toLocaleString("zh-TW", { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" })
+      : "即時檢視";
+
+    const tagsHtml = (item.tags || [])
+      .map((tag) => `<span class="info-pill">${this.escapeHtml(tag)}</span>`)
+      .join("");
+
+    const paragraphs = Array.isArray(item.offlineParagraphs) ? item.offlineParagraphs : [];
+    const contentHtml = paragraphs.length > 0
+      ? paragraphs.map((p) => `<p>${this.escapeHtml(p)}</p>`).join("")
+      : `
+        <p>${this.escapeHtml(item.summary || "此文章無額外摘要內容。")}</p>
+        <div class="reader-notice">
+          💡 提示：目標網站未開放跨網域全文擷取，已為您完整離線保存標題、摘要與活動情報標籤；連網時可點擊下方「開啟原始網頁」查看原站排版。
+        </div>
+      `;
+
+    statusTagEl.textContent = paragraphs.length > 0
+      ? "📥 完整正文已離線儲存"
+      : "📥 摘要情報已離線儲存";
+
+    bodyEl.innerHTML = `
+      <div class="reader-meta">
+        <span>來源：${this.escapeHtml(item.sourceName || "RSS 情報")}</span>
+        <span>·</span>
+        <span>離線保存時間：${savedAtText}</span>
+      </div>
+      <h2 class="reader-title">${this.escapeHtml(item.title)}</h2>
+      ${tagsHtml ? `<div class="card-tags">${tagsHtml}</div>` : ""}
+      <div class="reader-content">${contentHtml}</div>
+    `;
+
+    originBtnEl.href = item.link || "#";
+    removeBtnEl.onclick = () => {
+      this.toggleSaveArticle(item.id);
+      this.readerModalEl.close();
+    };
+
+    this.readerModalEl.showModal();
   }
 
   filterByActiveSources(items) {
@@ -324,7 +554,6 @@ class NewsPlatformApp {
       this.handleSearchOrRender();
     });
 
-    // 搜尋輸入防抖：150ms 過濾本地，若本地無結果則於 420ms 後自動觸發 Google 線上搜尋
     document.getElementById("search-input").addEventListener("input", (e) => {
       clearTimeout(this.searchTimer);
       clearTimeout(this.onlineSearchTimer);
@@ -334,6 +563,35 @@ class NewsPlatformApp {
         this.searchQuery = val;
         this.handleSearchOrRender();
       }, 150);
+    });
+
+    // 卡片內「離線保存」與「離線閱讀」按鈕事件委派
+    this.newsListEl.addEventListener("click", (e) => {
+      const saveBtn = e.target.closest(".btn-save-offline");
+      if (saveBtn) {
+        e.preventDefault();
+        e.stopPropagation();
+        this.toggleSaveArticle(saveBtn.dataset.id);
+        return;
+      }
+
+      const readBtn = e.target.closest(".btn-read-offline");
+      if (readBtn) {
+        e.preventDefault();
+        e.stopPropagation();
+        this.openOfflineReader(readBtn.dataset.id);
+        return;
+      }
+
+      // 若目前在「離線收藏」分頁或手機處於離線狀態，點擊標題直接開啟離線閱讀器
+      const titleLink = e.target.closest(".card-title-link");
+      if (titleLink && (this.activeCategory === "saved" || !navigator.onLine)) {
+        const card = titleLink.closest(".news-card");
+        if (card && this.isArticleSaved(card.dataset.id)) {
+          e.preventDefault();
+          this.openOfflineReader(card.dataset.id);
+        }
+      }
     });
 
     document.getElementById("btn-top").addEventListener("click", () => {
@@ -374,12 +632,17 @@ class NewsPlatformApp {
 
   getLocalFiltered() {
     const q = this.searchQuery.toLowerCase();
-    return this.articles.filter((item) => {
-      const matchCat = this.activeCategory === "all" || item.category === this.activeCategory;
+    const pool = this.activeCategory === "saved" ? this.savedArticles : this.articles;
+
+    return pool.filter((item) => {
+      const matchCat = this.activeCategory === "all" ||
+                       this.activeCategory === "saved" ||
+                       item.category === this.activeCategory;
       const matchQuery = !q ||
         item.title.toLowerCase().includes(q) ||
         item.summary.toLowerCase().includes(q) ||
-        item.tags.some((t) => t.toLowerCase().includes(q));
+        (item.tags || []).some((t) => t.toLowerCase().includes(q)) ||
+        (item.offlineParagraphs || []).some((p) => p.toLowerCase().includes(q));
       return matchCat && matchQuery;
     });
   }
@@ -387,7 +650,13 @@ class NewsPlatformApp {
   handleSearchOrRender() {
     const localMatches = this.getLocalFiltered();
 
-    // 若沒有搜尋字，或應用程式內部已有符合結果，直接呈現本地結果
+    if (this.activeCategory === "saved") {
+      this.isSearchingOnline = false;
+      this.setStatus("離線收藏庫（斷網狀態下仍可完整閱讀）", false, localMatches.length);
+      this.render(true);
+      return;
+    }
+
     if (!this.searchQuery || localMatches.length > 0) {
       this.isSearchingOnline = false;
       this.onlineSearchSeq++;
@@ -395,7 +664,6 @@ class NewsPlatformApp {
       return;
     }
 
-    // 應用程式內部找不到結果：檢查是否已快取此關鍵字的 Google 線上搜尋結果
     const cacheKey = this.searchQuery.toLowerCase();
     if (this.onlineSearchCache.has(cacheKey)) {
       this.isSearchingOnline = false;
@@ -403,7 +671,6 @@ class NewsPlatformApp {
       return;
     }
 
-    // 顯示骨架屏並延遲 320ms 確認使用者停止輸入後，自動發出 Google 線上搜尋
     this.isSearchingOnline = true;
     this.render(true);
 
@@ -431,12 +698,9 @@ class NewsPlatformApp {
     };
 
     const rawItems = await this.fetchSingleSource(virtualSource, googleRssUrl);
-
-    // 若使用者在請求期間已改搜其他關鍵字，忽略過期回應
     if (seq !== this.onlineSearchSeq) return;
 
     const cleanedItems = rawItems.map((item) => {
-      // 將 Google 新聞標題尾端的「 - 媒體名稱」拆分為獨立來源標籤
       let cleanTitle = item.title;
       let publisher = "Google 線上搜尋";
       const dashIdx = cleanTitle.lastIndexOf(" - ");
@@ -445,7 +709,6 @@ class NewsPlatformApp {
         cleanTitle = cleanTitle.slice(0, dashIdx).trim();
       }
 
-      // 依關鍵字自動推斷標籤類型（Cosplay / 動漫 / J-POP）
       const combinedText = `${cleanTitle} ${item.summary}`;
       let detectedType = "google";
       if (/Cosplay|CWT|FF\d+|PF\d+|場次|同人/i.test(combinedText)) detectedType = "cosplay";
@@ -477,7 +740,7 @@ class NewsPlatformApp {
     if (this.sources.length === 0) {
       this.articles = [];
       this.saveLocalArticles([]);
-      this.setStatus("尚未訂閱任何 RSS 來源，請點擊右上角 ⚙️ 新增", false, 0);
+      this.setStatus("尚未訂閱任何 RSS 來源，可切換至「離線收藏」或新增來源", false, 0);
       this.render(true);
       return;
     }
@@ -518,6 +781,12 @@ class NewsPlatformApp {
   }
 
   async fetchLiveRSS(isBackground = false) {
+    if (this.activeCategory === "saved") {
+      this.setStatus("離線收藏庫（斷網狀態下仍可完整閱讀）", false, this.savedArticles.length);
+      this.render(true);
+      return;
+    }
+
     const prevCount = this.articles.length;
     this.articles = this.filterByActiveSources(this.articles);
     if (this.articles.length !== prevCount) {
@@ -566,6 +835,9 @@ class NewsPlatformApp {
       this.saveLocalArticles(this.articles);
       this.render();
       this.setStatus("已顯示快取情報（部分來源暫時限流）", false, this.articles.length);
+    } else if (this.savedArticles.length > 0) {
+      this.setStatus("目前為離線狀態，可點擊「離線收藏」閱讀已存文章", false, this.savedArticles.length);
+      this.render(true);
     } else {
       this.setStatus("目前無法連線至 RSS 來源，顯示離線範例", false, 3);
       this.articles = this.getFallbackItems();
@@ -705,23 +977,67 @@ class NewsPlatformApp {
       .map((tag) => `<span class="info-pill">${this.escapeHtml(tag)}</span>`)
       .join("");
 
+    const savedItem = this.getSavedArticle(item.id);
+    const isSaved = Boolean(savedItem);
+    const isFetchingText = savedItem?.offlineStatus === "fetching";
+
+    const saveBtnClass = isFetchingText
+      ? "btn-save-offline is-fetching"
+      : isSaved
+        ? "btn-save-offline is-saved"
+        : "btn-save-offline";
+
+    const saveBtnLabel = isFetchingText
+      ? "⏳ 擷取內文中..."
+      : isSaved
+        ? "✅ 已離線保存"
+        : "📥 離線保存";
+
+    const readBtnHtml = isSaved
+      ? `<button type="button" class="btn-read-offline" data-id="${this.escapeHtml(item.id)}">📖 離線閱讀</button>`
+      : "";
+
     return `
-      <a class="news-card ${cat.cardCls}" href="${this.escapeHtml(item.link)}" target="_blank" rel="noopener noreferrer">
+      <div class="news-card ${cat.cardCls} ${isSaved ? "is-saved" : ""}" data-id="${this.escapeHtml(item.id)}">
         <div class="card-meta">
           <span class="badge ${cat.badgeCls}">${cat.text} · ${this.escapeHtml(item.sourceName)}</span>
           <span class="card-time">${timeText}</span>
         </div>
-        <h2 class="card-title">${this.escapeHtml(item.title)}</h2>
+        <a class="card-title-link" href="${this.escapeHtml(item.link)}" target="_blank" rel="noopener noreferrer">
+          <h2 class="card-title">${this.escapeHtml(item.title)}</h2>
+        </a>
         ${item.summary ? `<p class="card-summary">${this.escapeHtml(item.summary)}</p>` : ""}
         ${tagsHtml ? `<div class="card-tags">${tagsHtml}</div>` : ""}
-      </a>
+        <div class="card-footer">
+          <div class="card-actions-left">
+            <button type="button" class="${saveBtnClass}" data-id="${this.escapeHtml(item.id)}">${saveBtnLabel}</button>
+            ${readBtnHtml}
+          </div>
+          <a class="btn-open-origin" href="${this.escapeHtml(item.link)}" target="_blank" rel="noopener noreferrer">原文 ↗</a>
+        </div>
+      </div>
     `;
   }
 
   render(force = false) {
     const localFiltered = this.getLocalFiltered();
 
-    // 情況 A：有搜尋字且本地無符合結果 -> 改顯示 Google 線上搜尋結果
+    // 情況 A：在「離線收藏」分頁
+    if (this.activeCategory === "saved") {
+      if (localFiltered.length === 0) {
+        this.newsListEl.innerHTML = `
+          <div class="empty-card">
+            <div>${this.searchQuery ? `離線收藏中找不到「${this.escapeHtml(this.searchQuery)}」` : "目前尚未離線保存任何文章"}</div>
+            <div>在情報列表中點擊任一卡片下方的「📥 離線保存」，即可在斷網時隨時閱讀</div>
+          </div>
+        `;
+        return;
+      }
+      this.newsListEl.innerHTML = localFiltered.map((item) => this.renderCardHtml(item)).join("");
+      return;
+    }
+
+    // 情況 B：有搜尋字且本地無符合結果 -> 改顯示 Google 線上搜尋結果
     if (this.searchQuery && localFiltered.length === 0) {
       const googleWebUrl = `https://www.google.com/search?q=${encodeURIComponent(this.searchQuery)}`;
 
@@ -732,7 +1048,7 @@ class NewsPlatformApp {
       }
 
       const onlineItems = this.onlineSearchCache.get(this.searchQuery.toLowerCase()) || [];
-      const onlineSig = `online|${this.searchQuery}|${onlineItems.length}|${onlineItems[0]?.id || ""}`;
+      const onlineSig = `online|${this.searchQuery}|${onlineItems.length}|${this.savedArticles.length}`;
       if (!force && onlineSig === this.lastRenderHash) return;
       this.lastRenderHash = onlineSig;
 
@@ -762,15 +1078,15 @@ class NewsPlatformApp {
       return;
     }
 
-    // 情況 B：顯示應用程式內訂閱情報
-    const signature = `${this.activeCategory}|${this.searchQuery}|${localFiltered.length}|${localFiltered[0]?.id || ""}|${localFiltered[localFiltered.length - 1]?.id || ""}`;
+    // 情況 C：顯示應用程式內訂閱情報
+    const signature = `${this.activeCategory}|${this.searchQuery}|${localFiltered.length}|${this.savedArticles.length}|${localFiltered[0]?.id || ""}`;
     if (!force && signature === this.lastRenderHash) return;
     this.lastRenderHash = signature;
 
     if (localFiltered.length === 0) {
       this.newsListEl.innerHTML = `
         <div class="empty-card">
-          目前此分類沒有可顯示的情報<br/>可點擊右上角 ⚙️ 管理或新增 RSS 訂閱來源
+          <div>目前此分類沒有可顯示的情報<br/>可點擊右上角 ⚙️ 管理或新增 RSS 訂閱來源</div>
         </div>
       `;
       return;
@@ -813,6 +1129,7 @@ class NewsPlatformApp {
   getFallbackItems() {
     return [
       {
+        id: "fallback-anime-1",
         category: "anime",
         sourceName: "動漫速報範例",
         title: "《葬送的芙莉蓮》第二季製作決定！官方公開最新前導視覺圖",
@@ -822,6 +1139,7 @@ class NewsPlatformApp {
         tags: ["🔥 續作 / 動畫化公告", "📺 新番情報"]
       },
       {
+        id: "fallback-cosplay-1",
         category: "cosplay",
         sourceName: "台灣場次速報範例",
         title: "開拓動漫祭 FF 場次資訊公開：花博爭艷館舉辦，一般入場門票 NT$250",
@@ -831,6 +1149,7 @@ class NewsPlatformApp {
         tags: ["🎭 FF", "📍 花博爭艷館", "🎫 NT$250"]
       },
       {
+        id: "fallback-jpop-1",
         category: "jpop",
         sourceName: "J-POP 情報範例",
         title: "YOASOBI 亞洲巡迴演唱會台北站時間地點公布，同步釋出數位新曲 MV",
