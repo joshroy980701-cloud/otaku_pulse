@@ -149,13 +149,13 @@ class PullToRefreshController {
     this.indicator.style.transform = "translate3d(0, 4px, 0)";
     this.indicator.style.opacity = "1";
     this.spinnerEl.textContent = "↻";
-    this.textEl.textContent = "正在抓取最新 RSS 情報...";
+    this.textEl.textContent = "正在同步並清理舊來源...";
 
     const minDelay = new Promise((resolve) => setTimeout(resolve, 450));
     try {
       await Promise.all([this.onRefresh(), minDelay]);
     } finally {
-      this.textEl.textContent = "更新完成";
+      this.textEl.textContent = "同步完成";
       setTimeout(() => {
         this.indicator.classList.remove("refreshing");
         this.spinnerEl.textContent = "↓";
@@ -190,7 +190,7 @@ const DEFAULT_SOURCES = [
 ];
 
 /**
- * 4. 雙軌同步 RSS 聚合器（秒開快取 + 自動背景即時抓取 + 來源連動刪除）
+ * 4. 雙軌同步 RSS 聚合器（下拉同步自動清理未訂閱舊條目）
  */
 class NewsPlatformApp {
   constructor() {
@@ -247,8 +247,9 @@ class NewsPlatformApp {
     } catch (_) {}
   }
 
-  // 只保留目前仍存在於訂閱清單中的來源文章
+  // 嚴格過濾：只保留目前仍存在於訂閱清單中的來源文章，其餘舊來源條目一律剔除
   filterByActiveSources(items) {
+    if (!Array.isArray(items) || this.sources.length === 0) return [];
     const activeIds = this.sources.map((s) => s.id);
     const activeNames = new Set(this.sources.map((s) => s.name));
     return items.filter(
@@ -316,6 +317,7 @@ class NewsPlatformApp {
     const localCached = this.filterByActiveSources(this.loadLocalArticles());
     if (localCached.length > 0) {
       this.articles = localCached;
+      this.saveLocalArticles(this.articles);
       this.render();
     }
 
@@ -336,6 +338,14 @@ class NewsPlatformApp {
   }
 
   async fetchLiveRSS(isBackground = false) {
+    // 1. 觸發同步時，第一時間先掃描並刪除任何已退訂來源的舊條目與本地快取
+    const prevCount = this.articles.length;
+    this.articles = this.filterByActiveSources(this.articles);
+    if (this.articles.length !== prevCount) {
+      this.saveLocalArticles(this.articles);
+      this.render();
+    }
+
     if (this.sources.length === 0) {
       this.articles = [];
       this.saveLocalArticles([]);
@@ -371,7 +381,10 @@ class NewsPlatformApp {
       this.statusBannerEl.textContent = `即時同步完成（${timeNow} 更新，共 ${this.articles.length} 則情報）`;
       this.render();
     } else if (this.articles.length > 0) {
-      this.statusBannerEl.textContent = `已載入快取情報（共 ${this.articles.length} 則，部分來源暫時限流）`;
+      this.articles = this.filterByActiveSources(this.articles);
+      this.saveLocalArticles(this.articles);
+      this.render();
+      this.statusBannerEl.textContent = `已同步目前訂閱來源（共 ${this.articles.length} 則，部分來源暫時限流）`;
     } else {
       this.statusBannerEl.textContent = "目前網路無法連線至 RSS 來源，顯示離線範例";
       this.articles = this.getFallbackItems();
@@ -550,7 +563,6 @@ class NewsPlatformApp {
     this.sources.splice(index, 1);
     this.saveSources();
 
-    // 同步刪除記憶體與本地快取中屬於該來源的所有文章
     this.articles = this.articles.filter(
       (item) => !(item.id?.startsWith(`${removed.id}-`) || item.sourceName === removed.name)
     );
@@ -597,4 +609,3 @@ class NewsPlatformApp {
 }
 
 const app = new NewsPlatformApp();
-  
