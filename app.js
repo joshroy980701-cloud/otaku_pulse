@@ -57,7 +57,6 @@ class NativeRefreshRateController {
 
 /**
  * 2. 120Hz VSync 同步「下拉重新整理 (Pull-to-Refresh)」手勢控制器
- * 透過 rAF 合併高採樣率觸控事件，確保下拉動畫零掉幀
  */
 class PullToRefreshController {
   constructor(viewportEl, contentEl, onRefresh) {
@@ -211,7 +210,7 @@ const DEFAULT_SOURCES = [
 ];
 
 /**
- * 4. 雙軌同步 RSS 聚合器（防抖篩選 + 骨架屏 + 逾時保護 + 來源連動清理）
+ * 4. 雙軌同步 RSS 聚合器（內建搜尋無結果時自動觸發 Google 線上搜尋）
  */
 class NewsPlatformApp {
   constructor() {
@@ -221,7 +220,13 @@ class NewsPlatformApp {
     this.searchQuery = "";
     this.isFetching = false;
     this.searchTimer = null;
+    this.onlineSearchTimer = null;
     this.lastRenderHash = "";
+
+    // Google 線上搜尋狀態與記憶體快取
+    this.onlineSearchCache = new Map();
+    this.isSearchingOnline = false;
+    this.onlineSearchSeq = 0;
 
     this.newsListEl = document.getElementById("news-list");
     this.statusBannerEl = document.getElementById("status-banner");
@@ -299,8 +304,8 @@ class NewsPlatformApp {
     `;
   }
 
-  renderSkeletons() {
-    this.newsListEl.innerHTML = Array.from({ length: 4 }).map(() => `
+  renderSkeletons(count = 4) {
+    this.newsListEl.innerHTML = Array.from({ length: count }).map(() => `
       <div class="skeleton-card">
         <div class="skeleton-line w-35"></div>
         <div class="skeleton-line w-90"></div>
@@ -316,16 +321,18 @@ class NewsPlatformApp {
       e.target.classList.add("active");
       this.activeCategory = e.target.dataset.category;
       this.scroller.scrollToTop();
-      this.render(true);
+      this.handleSearchOrRender();
     });
 
-    // 搜尋輸入防抖 150ms，避免高速打字時頻繁重建 DOM 造成卡頓
+    // 搜尋輸入防抖：150ms 過濾本地，若本地無結果則於 420ms 後自動觸發 Google 線上搜尋
     document.getElementById("search-input").addEventListener("input", (e) => {
       clearTimeout(this.searchTimer);
-      const val = e.target.value.trim().toLowerCase();
+      clearTimeout(this.onlineSearchTimer);
+      const val = e.target.value.trim();
+
       this.searchTimer = setTimeout(() => {
         this.searchQuery = val;
-        this.render(true);
+        this.handleSearchOrRender();
       }, 150);
     });
 
@@ -334,7 +341,12 @@ class NewsPlatformApp {
     });
 
     document.getElementById("btn-refresh").addEventListener("click", () => {
-      this.fetchLiveRSS(false);
+      if (this.searchQuery && this.getLocalFiltered().length === 0) {
+        this.onlineSearchCache.delete(this.searchQuery.toLowerCase());
+        this.triggerGoogleOnlineSearch(this.searchQuery);
+      } else {
+        this.fetchLiveRSS(false);
+      }
     });
 
     document.getElementById("btn-rss-settings").addEventListener("click", () => {
@@ -358,6 +370,107 @@ class NewsPlatformApp {
       e.target.reset();
       this.fetchLiveRSS(false);
     });
+  }
+
+  getLocalFiltered() {
+    const q = this.searchQuery.toLowerCase();
+    return this.articles.filter((item) => {
+      const matchCat = this.activeCategory === "all" || item.category === this.activeCategory;
+      const matchQuery = !q ||
+        item.title.toLowerCase().includes(q) ||
+        item.summary.toLowerCase().includes(q) ||
+        item.tags.some((t) => t.toLowerCase().includes(q));
+      return matchCat && matchQuery;
+    });
+  }
+
+  handleSearchOrRender() {
+    const localMatches = this.getLocalFiltered();
+
+    // 若沒有搜尋字，或應用程式內部已有符合結果，直接呈現本地結果
+    if (!this.searchQuery || localMatches.length > 0) {
+      this.isSearchingOnline = false;
+      this.onlineSearchSeq++;
+      this.render(true);
+      return;
+    }
+
+    // 應用程式內部找不到結果：檢查是否已快取此關鍵字的 Google 線上搜尋結果
+    const cacheKey = this.searchQuery.toLowerCase();
+    if (this.onlineSearchCache.has(cacheKey)) {
+      this.isSearchingOnline = false;
+      this.render(true);
+      return;
+    }
+
+    // 顯示骨架屏並延遲 320ms 確認使用者停止輸入後，自動發出 Google 線上搜尋
+    this.isSearchingOnline = true;
+    this.render(true);
+
+    clearTimeout(this.onlineSearchTimer);
+    const querySnapshot = this.searchQuery;
+    this.onlineSearchTimer = setTimeout(() => {
+      this.triggerGoogleOnlineSearch(querySnapshot);
+    }, 320);
+  }
+
+  async triggerGoogleOnlineSearch(query) {
+    if (!query) return;
+    const seq = ++this.onlineSearchSeq;
+    const cacheKey = query.toLowerCase();
+
+    this.isSearchingOnline = true;
+    this.setStatus(`app 內無結果，正在透過 Google 線上搜尋「${query}」...`, true);
+    this.renderSkeletons(3);
+
+    const googleRssUrl = `https://news.google.com/rss/search?q=${encodeURIComponent(query)}&hl=zh-TW&gl=TW&ceid=TW:zh-Hant`;
+    const virtualSource = {
+      id: "google-live-search",
+      category: "google",
+      name: "Google 線上搜尋"
+    };
+
+    const rawItems = await this.fetchSingleSource(virtualSource, googleRssUrl);
+
+    // 若使用者在請求期間已改搜其他關鍵字，忽略過期回應
+    if (seq !== this.onlineSearchSeq) return;
+
+    const cleanedItems = rawItems.map((item) => {
+      // 將 Google 新聞標題尾端的「 - 媒體名稱」拆分為獨立來源標籤
+      let cleanTitle = item.title;
+      let publisher = "Google 線上搜尋";
+      const dashIdx = cleanTitle.lastIndexOf(" - ");
+      if (dashIdx > 0 && dashIdx > cleanTitle.length - 28) {
+        publisher = cleanTitle.slice(dashIdx + 3).trim();
+        cleanTitle = cleanTitle.slice(0, dashIdx).trim();
+      }
+
+      // 依關鍵字自動推斷標籤類型（Cosplay / 動漫 / J-POP）
+      const combinedText = `${cleanTitle} ${item.summary}`;
+      let detectedType = "google";
+      if (/Cosplay|CWT|FF\d+|PF\d+|場次|同人/i.test(combinedText)) detectedType = "cosplay";
+      else if (/動畫|新番|漫畫|劇場版|聲優|第二季/i.test(combinedText)) detectedType = "anime";
+      else if (/演唱會|新曲|單曲|專輯|J-POP|巡演/i.test(combinedText)) detectedType = "jpop";
+
+      return {
+        ...item,
+        title: cleanTitle,
+        sourceName: publisher,
+        isGoogleResult: true,
+        tags: this.extractMetadata(detectedType, combinedText)
+      };
+    });
+
+    this.onlineSearchCache.set(cacheKey, cleanedItems);
+    this.isSearchingOnline = false;
+
+    if (cleanedItems.length > 0) {
+      this.setStatus(`Google 線上搜尋結果：「${query}」`, false, cleanedItems.length);
+    } else {
+      this.setStatus(`Google 線上新聞無「${query}」直接報導`, false, 0);
+    }
+
+    this.render(true);
   }
 
   async initData() {
@@ -460,9 +573,11 @@ class NewsPlatformApp {
     }
   }
 
-  async fetchSingleSource(source) {
+  async fetchSingleSource(source, overrideUrl = null) {
+    const targetUrl = overrideUrl || source.url;
+
     try {
-      const r2jUrl = `https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(source.url)}`;
+      const r2jUrl = `https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(targetUrl)}`;
       const res = await this.fetchWithTimeout(r2jUrl, 7500);
       if (res.ok) {
         const data = await res.json();
@@ -499,7 +614,7 @@ class NewsPlatformApp {
 
     for (const buildProxy of xmlProxies) {
       try {
-        const res = await this.fetchWithTimeout(buildProxy(source.url), 7500);
+        const res = await this.fetchWithTimeout(buildProxy(targetUrl), 7500);
         if (!res.ok) continue;
         const xmlText = await res.text();
         const xmlDoc = new DOMParser().parseFromString(xmlText, "text/xml");
@@ -574,22 +689,85 @@ class NewsPlatformApp {
       .replace(/"/g, "&quot;");
   }
 
-  render(force = false) {
-    const filtered = this.articles.filter((item) => {
-      const matchCat = this.activeCategory === "all" || item.category === this.activeCategory;
-      const matchQuery = !this.searchQuery ||
-        item.title.toLowerCase().includes(this.searchQuery) ||
-        item.summary.toLowerCase().includes(this.searchQuery) ||
-        item.tags.some((t) => t.toLowerCase().includes(this.searchQuery));
-      return matchCat && matchQuery;
-    });
+  renderCardHtml(item) {
+    const catLabelMap = {
+      anime: { text: "日本動漫", badgeCls: "badge-anime", cardCls: "card-anime" },
+      cosplay: { text: "台灣 Cosplay", badgeCls: "badge-cosplay", cardCls: "card-cosplay" },
+      jpop: { text: "J-POP 藝人", badgeCls: "badge-jpop", cardCls: "card-jpop" },
+      google: { text: "🌐 Google 線上", badgeCls: "badge-google", cardCls: "card-google" }
+    };
 
-    // 若資料內容與篩選條件完全一致，略過重複 DOM 寫入防止畫面閃動
-    const signature = `${this.activeCategory}|${this.searchQuery}|${filtered.length}|${filtered[0]?.id || ""}|${filtered[filtered.length - 1]?.id || ""}`;
+    const cat = catLabelMap[item.category] || catLabelMap.anime;
+    const timeText = new Date(item.pubDate).toLocaleDateString("zh-TW", {
+      month: "short", day: "numeric", hour: "2-digit", minute: "2-digit"
+    });
+    const tagsHtml = (item.tags || [])
+      .map((tag) => `<span class="info-pill">${this.escapeHtml(tag)}</span>`)
+      .join("");
+
+    return `
+      <a class="news-card ${cat.cardCls}" href="${this.escapeHtml(item.link)}" target="_blank" rel="noopener noreferrer">
+        <div class="card-meta">
+          <span class="badge ${cat.badgeCls}">${cat.text} · ${this.escapeHtml(item.sourceName)}</span>
+          <span class="card-time">${timeText}</span>
+        </div>
+        <h2 class="card-title">${this.escapeHtml(item.title)}</h2>
+        ${item.summary ? `<p class="card-summary">${this.escapeHtml(item.summary)}</p>` : ""}
+        ${tagsHtml ? `<div class="card-tags">${tagsHtml}</div>` : ""}
+      </a>
+    `;
+  }
+
+  render(force = false) {
+    const localFiltered = this.getLocalFiltered();
+
+    // 情況 A：有搜尋字且本地無符合結果 -> 改顯示 Google 線上搜尋結果
+    if (this.searchQuery && localFiltered.length === 0) {
+      const googleWebUrl = `https://www.google.com/search?q=${encodeURIComponent(this.searchQuery)}`;
+
+      if (this.isSearchingOnline) {
+        this.lastRenderHash = `online-loading|${this.searchQuery}`;
+        this.renderSkeletons(3);
+        return;
+      }
+
+      const onlineItems = this.onlineSearchCache.get(this.searchQuery.toLowerCase()) || [];
+      const onlineSig = `online|${this.searchQuery}|${onlineItems.length}|${onlineItems[0]?.id || ""}`;
+      if (!force && onlineSig === this.lastRenderHash) return;
+      this.lastRenderHash = onlineSig;
+
+      if (onlineItems.length > 0) {
+        const noticeHtml = `
+          <div class="google-search-notice">
+            <span>應用程式內無符合結果，已為您從 Google 線上擷取相關情報</span>
+          </div>
+        `;
+        const cardsHtml = onlineItems.map((item) => this.renderCardHtml(item)).join("");
+        const moreBtnHtml = `
+          <a class="google-web-btn" href="${googleWebUrl}" target="_blank" rel="noopener noreferrer">
+            前往 Google 網頁查看更多「${this.escapeHtml(this.searchQuery)}」結果 ↗
+          </a>
+        `;
+        this.newsListEl.innerHTML = `${noticeHtml}${cardsHtml}${moreBtnHtml}`;
+      } else {
+        this.newsListEl.innerHTML = `
+          <div class="empty-card">
+            <div>應用程式內與線上新聞均找不到「${this.escapeHtml(this.searchQuery)}」的直接報導</div>
+            <a class="google-web-btn" href="${googleWebUrl}" target="_blank" rel="noopener noreferrer">
+              直接使用 Google 網頁搜尋「${this.escapeHtml(this.searchQuery)}」↗
+            </a>
+          </div>
+        `;
+      }
+      return;
+    }
+
+    // 情況 B：顯示應用程式內訂閱情報
+    const signature = `${this.activeCategory}|${this.searchQuery}|${localFiltered.length}|${localFiltered[0]?.id || ""}|${localFiltered[localFiltered.length - 1]?.id || ""}`;
     if (!force && signature === this.lastRenderHash) return;
     this.lastRenderHash = signature;
 
-    if (filtered.length === 0) {
+    if (localFiltered.length === 0) {
       this.newsListEl.innerHTML = `
         <div class="empty-card">
           目前此分類沒有可顯示的情報<br/>可點擊右上角 ⚙️ 管理或新增 RSS 訂閱來源
@@ -598,33 +776,7 @@ class NewsPlatformApp {
       return;
     }
 
-    const catLabelMap = {
-      anime: { text: "日本動漫", badgeCls: "badge-anime", cardCls: "card-anime" },
-      cosplay: { text: "台灣 Cosplay", badgeCls: "badge-cosplay", cardCls: "card-cosplay" },
-      jpop: { text: "J-POP 藝人", badgeCls: "badge-jpop", cardCls: "card-jpop" }
-    };
-
-    this.newsListEl.innerHTML = filtered.map((item) => {
-      const cat = catLabelMap[item.category] || catLabelMap.anime;
-      const timeText = new Date(item.pubDate).toLocaleDateString("zh-TW", {
-        month: "short", day: "numeric", hour: "2-digit", minute: "2-digit"
-      });
-      const tagsHtml = (item.tags || [])
-        .map((tag) => `<span class="info-pill">${this.escapeHtml(tag)}</span>`)
-        .join("");
-
-      return `
-        <a class="news-card ${cat.cardCls}" href="${this.escapeHtml(item.link)}" target="_blank" rel="noopener noreferrer">
-          <div class="card-meta">
-            <span class="badge ${cat.badgeCls}">${cat.text} · ${this.escapeHtml(item.sourceName)}</span>
-            <span class="card-time">${timeText}</span>
-          </div>
-          <h2 class="card-title">${this.escapeHtml(item.title)}</h2>
-          ${item.summary ? `<p class="card-summary">${this.escapeHtml(item.summary)}</p>` : ""}
-          ${tagsHtml ? `<div class="card-tags">${tagsHtml}</div>` : ""}
-        </a>
-      `;
-    }).join("");
+    this.newsListEl.innerHTML = localFiltered.map((item) => this.renderCardHtml(item)).join("");
   }
 
   renderSourceList() {
