@@ -9,9 +9,9 @@
   "orientation": "portrait",
   "icons": [
     {
-      "src": "./InShot_20260810_113018244.jpg",
+      "src": "./Screenshot_2026-12-02-10-21-19-667_com.miui.gallery.png",
       "sizes": "512x512",
-      "type": "image/jpeg",
+      "type": "image/png",
       "purpose": "any"
     }
   ]
