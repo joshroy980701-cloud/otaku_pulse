@@ -643,3 +643,50 @@ class NewsApp {
 }
 
 window.app = new NewsApp();
+/* 自動裁切並匯出嚴格 512x512 標準 icon.png */
+(() => {
+  const modal = document.getElementById("rss-modal");
+  if (!modal) return;
+  const box = document.createElement("div");
+  box.style.cssText = "margin-top:14px;padding-top:12px;border-top:1px solid rgba(255,255,255,.08);display:flex;justify-content:space-between;align-items:center;gap:8px";
+  box.innerHTML = `
+    <span style="font-size:0.76rem;color:#7f8ea3">App 安裝圖示標準化：</span>
+    <label class="chip-btn is-blue" style="cursor:pointer">
+      🖼️ 轉成標準 512×512 icon.png
+      <input type="file" id="icon-resizer-input" accept="image/*" hidden />
+    </label>
+  `;
+  modal.appendChild(box);
+
+  box.querySelector("#icon-resizer-input").onchange = (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const img = new Image();
+    img.onload = () => {
+      const canvas = document.createElement("canvas");
+      canvas.width = 512;
+      canvas.height = 512;
+      const size = Math.min(img.width, img.height);
+      canvas.getContext("2d").drawImage(
+        img,
+        (img.width - size) / 2,
+        (img.height - size) / 2,
+        size,
+        size,
+        0,
+        0,
+        512,
+        512
+      );
+      canvas.toBlob((blob) => {
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "icon.png";
+        a.click();
+        modal.close();
+        window.app?.setStatus("已下載標準 512×512 的 icon.png，請上傳至 GitHub 覆蓋");
+      }, "image/png");
+    };
+    img.src = URL.createObjectURL(file);
+  };
+})();
