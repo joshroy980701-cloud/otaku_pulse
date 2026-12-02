@@ -1,12 +1,12 @@
 {
-  "name": "Otaku_Pulse",
-  "short_name": "新聞速報",
-  "start_url": "./index.html",
+  "name": "ACG × J-POP 速報",
+  "short_name": "ACG速報",
+  "description": "日本動漫、台灣 Cosplay 場次與 J-POP 演唱會即時情報整合平台",
+  "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#0f111a",
-  "theme_color": "#0f111a",
-  "orientation": "portrait",
+  "background_color": "#07090e",
+  "theme_color": "#0b0e16",
   "icons": [
     {
       "src": "./Screenshot_2026-12-02-10-21-19-667_com.miui.gallery.png",
