@@ -1,9 +1,10 @@
-上傳自訂字體後（例如 myfont.ttf），刪除下方註解即可套用
+ 若已上傳自訂字體檔（例如 myfont.ttf），取消下方註解即可套用
 @font-face {
   font-family: "MyCustomFont";
   src: url("./jf-openhuninn-2.1.ttf") format("truetype");
   font-display: swap;
 }
+
 
 :root {
   --bg: #07090e;
@@ -88,7 +89,11 @@ input, button, select { font-family: inherit; }
 
 .auth-pill-btn { border-radius: 999px; font-size: 0.74rem; font-weight: 700; padding: 5px 10px; white-space: nowrap; }
 .auth-pill-btn.is-logged-in { padding: 3px 10px 3px 4px; background: rgba(52, 211, 153, 0.12); border-color: rgba(52, 211, 153, 0.35); color: var(--google); }
-.auth-avatar { width: 20px; height: 20px; border-radius: 50%; object-fit: cover; }
+.auth-avatar { width: 20px; height: 20px; border-radius: 50%; object-fit: cover; flex: none; }
+.auth-avatar-fallback {
+  display: inline-flex; align-items: center; justify-content: center;
+  background: var(--google); color: #06120e; font-size: 0.68rem; font-weight: 800;
+}
 
 .search-bar input {
   width: 100%; padding: 9px 14px 9px 36px; border-radius: 12px;
