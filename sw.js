@@ -1,17 +1,17 @@
-const CACHE_NAME = "acg-pulse-v9";
+const CACHE_NAME = "acg-pulse-v10";
 const CORE_ASSETS = [
   "./",
   "./index.html",
-  "./style.css?v=9",
-  "./app.js?v=9",
+  "./style.css?v=10",
+  "./app.js?v=10",
   "./manifest.json",
-  "./Screenshot_2026-12-02-10-21-19-667_com.miui.gallery.png"
+  "./icon.png"
 ];
 
 self.addEventListener("install", (e) => {
   e.waitUntil(
     caches.open(CACHE_NAME)
-      .then((cache) => cache.addAll(CORE_ASSETS))
+      .then((cache) => Promise.allSettled(CORE_ASSETS.map((url) => cache.add(url))))
       .then(() => self.skipWaiting())
   );
 });
