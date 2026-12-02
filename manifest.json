@@ -1,7 +1,7 @@
 {
   "id": "./",
-  "name": "ACG × J-POP 速報",
-  "short_name": "ACG速報",
+  "name": "日本動漫、台灣 Cosplay 場次與 J-POP 演唱會即時情報整合平台",
+  "short_name": "新聞速報",
   "description": "日本動漫、台灣 Cosplay 場次與 J-POP 演唱會即時情報整合平台",
   "start_url": "./",
   "scope": "./",
