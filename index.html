@@ -2,16 +2,18 @@
 <html lang="zh-Hant">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="theme-color" content="#0f111a" />
-  <title>ACG × J-POP 情報整合站</title>
-  <link rel="stylesheet" href="style.css" />
-  <link rel="manifest" href="manifest.json" />
-  <link rel="icon" href="icon.svg" type="image/svg+xml" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b0e16" />
+  <title>ACG × J-POP 速報</title>
+  <!-- 載入現代幾何英數字體與思源黑體 -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <!-- 加上 ?v=5 強制瀏覽器載入最新版樣式與字體 -->
+  <link rel="stylesheet" href="./style.css?v=5" />
 </head>
 <body>
   <div class="app-shell">
-    <!-- 頂部導覽列 -->
     <header class="app-header">
       <div class="header-top">
         <div class="brand">
@@ -19,18 +21,17 @@
           <h1>ACG × J-POP 速報</h1>
         </div>
         <div class="header-actions">
-          <span id="hz-badge" class="hz-badge" title="目前螢幕更新率同步中">-- Hz</span>
-          <button id="btn-rss-settings" class="icon-btn" aria-label="管理 RSS 來源">⚙️</button>
-          <button id="btn-refresh" class="icon-btn" aria-label="重新整理">🔄</button>
+          <span class="hz-badge" id="hz-badge">-- Hz</span>
+          <!-- app.js 會自動在此插入「Google 登入 / 頭像」膠囊按鈕 -->
+          <button class="icon-btn" id="btn-refresh" aria-label="重新整理" title="同步最新情報">🔄</button>
+          <button class="icon-btn" id="btn-rss-settings" aria-label="RSS 設定" title="管理 RSS 來源">⚙️</button>
         </div>
       </div>
 
-      <!-- 搜尋框 -->
       <div class="search-bar">
-        <input type="search" id="search-input" placeholder="搜尋新番、續作、CWT/FF 場次、演唱會、藝人..." />
+        <input type="search" id="search-input" placeholder="搜尋新番、續作、CWT/FF 場次、演唱會、藝人..." autocomplete="off" />
       </div>
 
-      <!-- 分類標籤 -->
       <nav class="category-tabs" id="category-tabs">
         <button class="tab active" data-category="all">全部情報</button>
         <button class="tab" data-category="anime">日本動漫</button>
@@ -39,44 +40,49 @@
       </nav>
     </header>
 
-    <!-- 螢幕更新率同步滑動容器 -->
-    <main id="scroll-viewport" class="scroll-viewport">
-      <div id="scroll-content" class="scroll-content">
-        <div id="status-banner" class="status-banner">正在同步最新 RSS 情報...</div>
-        <section id="news-list" class="news-list" aria-live="polite"></section>
+    <main class="scroll-viewport" id="scroll-viewport">
+      <div class="scroll-content" id="scroll-content">
+        <div class="status-banner" id="status-banner">
+          <span class="status-left">
+            <span class="status-dot"></span>
+            <span>正在初始化情報源...</span>
+          </span>
+        </div>
+        <section class="news-list" id="news-list"></section>
       </div>
     </main>
 
-    <!-- 回到頂部按鈕 -->
-    <button id="btn-top" class="btn-top hidden" aria-label="回到頂部">↑</button>
+    <button class="btn-top hidden" id="btn-top" aria-label="回到頂部">↑</button>
   </div>
 
-  <!-- 自訂 RSS 來源彈窗 -->
-  <dialog id="rss-modal" class="rss-modal">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h2>自訂 RSS 訂閱來源</h2>
-        <button id="btn-close-modal" class="icon-btn">✕</button>
-      </div>
-      <form id="add-rss-form" class="rss-form">
-        <select id="rss-category" required>
-          <option value="anime">日本動漫</option>
-          <option value="cosplay">台灣 Cosplay</option>
-          <option value="jpop">J-POP 藝人</option>
-        </select>
-        <input type="text" id="rss-name" placeholder="來源名稱（例：巴哈姆特 GNN）" required />
-        <input type="url" id="rss-url" placeholder="RSS 網址（https://...）" required />
-        <button type="submit" class="btn-primary">新增來源</button>
-      </form>
-      <ul id="rss-source-list" class="rss-source-list"></ul>
+  <!-- RSS 訂閱來源管理彈窗 -->
+  <dialog class="rss-modal" id="rss-modal">
+    <div class="modal-header">
+      <h2>RSS 情報來源管理</h2>
+      <button class="icon-btn" id="btn-close-modal" aria-label="關閉">✕</button>
     </div>
+    <form class="rss-form" id="add-rss-form">
+      <select id="rss-category" required>
+        <option value="anime">日本動漫</option>
+        <option value="cosplay">台灣 Cosplay</option>
+        <option value="jpop">J-POP 藝人</option>
+      </select>
+      <input type="text" id="rss-name" placeholder="來源名稱（例：巴哈姆特 GNN）" required />
+      <input type="url" id="rss-url" placeholder="貼上 RSS 網址 (https://...)" required />
+      <button type="submit" class="btn-primary">＋ 新增訂閱來源</button>
+    </form>
+    <ul class="rss-source-list" id="rss-source-list"></ul>
   </dialog>
 
-  <script src="app.js"></script>
+  <!-- 自動解除舊版離線快取鎖定並載入最新版 app.js -->
   <script>
     if ("serviceWorker" in navigator) {
-      navigator.serviceWorker.register("./sw.js");
+      navigator.serviceWorker.getRegistrations().then((regs) => regs.forEach((r) => r.unregister()));
+    }
+    if ("caches" in window) {
+      caches.keys().then((keys) => keys.forEach((k) => caches.delete(k)));
     }
   </script>
+  <script src="./app.js?v=5" defer></script>
 </body>
 </html>
