@@ -5,12 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#0b0e16" />
   <title>ACG × J-POP 速報</title>
-  <!-- 載入現代幾何英數字體與思源黑體 -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
-  <!-- 加上 ?v=5 強制瀏覽器載入最新版樣式與字體 -->
-  <link rel="stylesheet" href="./style.css?v=5" />
+  <link rel="stylesheet" href="./style.css?v=6" />
 </head>
 <body>
   <div class="app-shell">
@@ -22,7 +20,6 @@
         </div>
         <div class="header-actions">
           <span class="hz-badge" id="hz-badge">-- Hz</span>
-          <!-- app.js 會自動在此插入「Google 登入 / 頭像」膠囊按鈕 -->
           <button class="icon-btn" id="btn-refresh" aria-label="重新整理" title="同步最新情報">🔄</button>
           <button class="icon-btn" id="btn-rss-settings" aria-label="RSS 設定" title="管理 RSS 來源">⚙️</button>
         </div>
@@ -55,7 +52,6 @@
     <button class="btn-top hidden" id="btn-top" aria-label="回到頂部">↑</button>
   </div>
 
-  <!-- RSS 訂閱來源管理彈窗 -->
   <dialog class="rss-modal" id="rss-modal">
     <div class="modal-header">
       <h2>RSS 情報來源管理</h2>
@@ -74,7 +70,6 @@
     <ul class="rss-source-list" id="rss-source-list"></ul>
   </dialog>
 
-  <!-- 自動解除舊版離線快取鎖定並載入最新版 app.js -->
   <script>
     if ("serviceWorker" in navigator) {
       navigator.serviceWorker.getRegistrations().then((regs) => regs.forEach((r) => r.unregister()));
@@ -83,6 +78,6 @@
       caches.keys().then((keys) => keys.forEach((k) => caches.delete(k)));
     }
   </script>
-  <script src="./app.js?v=5" defer></script>
+  <script src="./app.js?v=6" defer></script>
 </body>
 </html>
