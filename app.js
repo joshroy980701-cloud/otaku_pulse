@@ -667,7 +667,7 @@ window.app = new NewsApp();
       a.download = "icon.png";
       a.click();
       modal.close();
-      window.app?.setStatus("已匯出標準 512×512 PNG，請上傳至 GitHub 覆蓋 icon.png");
+      window.app?.setStatus("已匯出標準 512×512 PNG，請上傳至 GitHub 覆蓋 Screenshot_2026-12-02-10-21-19-667_com.miui.gallery.png");
     }, "image/png");
   };
 
