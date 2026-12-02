@@ -96,7 +96,6 @@ class NewsApp {
     }, { passive: true });
     topBtn.onclick = () => vp.scrollTo({ top: 0, behavior: "smooth" });
 
-    // Pull-to-Refresh
     const ptr = document.createElement("div");
     ptr.className = "ptr-indicator";
     ptr.innerHTML = `<span class="ptr-spinner">↓</span><span class="ptr-text">下拉更新最新情報</span>`;
@@ -206,15 +205,23 @@ class NewsApp {
     };
   }
 
-  /* 4. Google 帳號與雲端雙向同步 */
+  /* 4. Google 帳號頭像顯示與雲端雙向同步 */
   async initCloud() {
     try { await import("./firebase-sync.js"); } catch { return; }
     window.cloudSync?.init(async (user) => {
       this.user = user;
       if (user) {
         const name = (user.displayName || user.email || "已登入").split(" ")[0];
+        const initial = esc(name.charAt(0).toUpperCase());
+        const photo = user.photoURL || user.providerData?.[0]?.photoURL || "";
+        const avatarHtml = photo
+          ? `<img class="auth-avatar" src="${esc(photo)}" referrerpolicy="no-referrer" alt="" onerror="this.style.display='none';this.nextElementSibling.style.display='inline-flex'">`
+          : "";
+        const fallbackStyle = photo ? ' style="display:none"' : "";
+        const fallbackHtml = `<span class="auth-avatar auth-avatar-fallback"${fallbackStyle}>${initial}</span>`;
+
         this.authBtn.classList.add("is-logged-in");
-        this.authBtn.innerHTML = `${user.photoURL ? `<img class="auth-avatar" src="${esc(user.photoURL)}">` : "🟢"}<span>${esc(name)}</span>`;
+        this.authBtn.innerHTML = `${avatarHtml}${fallbackHtml}<span>${esc(name)}</span>`;
         await this.syncCloud();
       } else {
         this.authBtn.classList.remove("is-logged-in");
@@ -456,7 +463,7 @@ class NewsApp {
     this.render(true);
   }
 
-    /* 7. 我的最愛、離線正文擷取與閱讀器 */
+  /* 7. 我的最愛、離線正文擷取與閱讀器 */
   saveFavs() { store.set("saved_offline_articles_v1", this.saved); this.updateSavedTab(); }
   updateSavedTab() { const t = document.querySelector('[data-category="saved"]'); if (t) t.textContent = `⭐ 我的最愛 (${this.saved.length})`; }
   findArticle(id) {
