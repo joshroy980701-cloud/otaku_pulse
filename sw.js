@@ -1,4 +1,4 @@
-const CACHE_NAME = "acg-pulse-v11";
+const CACHE_NAME = "acg-pulse-v12";
 const CORE_ASSETS = [
   "./",
   "./index.html",
