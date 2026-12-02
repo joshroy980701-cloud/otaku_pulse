@@ -5,7 +5,7 @@ const CORE_ASSETS = [
   "./style.css?v=9",
   "./app.js?v=9",
   "./manifest.json",
-  "./icon.png"
+  "./Screenshot_2026-12-02-10-21-19-667_com.miui.gallery.png"
 ];
 
 self.addEventListener("install", (e) => {
