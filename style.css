@@ -1,10 +1,9 @@
- 若已上傳自訂字體檔（例如 myfont.ttf），取消下方註解即可套用
+ 若已上傳自訂字體檔（例如 myfont.ttf），取消下方註解並改成你的檔名即可套用
 @font-face {
   font-family: "MyCustomFont";
   src: url("./jf-openhuninn-2.1.ttf") format("truetype");
   font-display: swap;
 }
-
 
 :root {
   --bg: #07090e;
@@ -244,8 +243,9 @@ dialog::backdrop { background: rgba(3, 5, 9, 0.82); }
 .rss-form { display: flex; flex-direction: column; gap: 9px; margin-bottom: 16px; }
 .rss-form select, .rss-form input { padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--text); font-size: 0.88rem; }
 .btn-primary { padding: 10px; border-radius: 10px; border: none; background: var(--anime); color: var(--bg); font-weight: 700; cursor: pointer; }
-.rss-source-list { list-style: none; max-height: 220px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
+.rss-source-list { list-style: none; max-height: 200px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
 .rss-source-item { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 0.82rem; padding: 9px 12px; border-radius: 10px; background: var(--elevated); }
+.icon-tools-box { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; align-items: center; }
 
 .reader-shell { display: flex; flex-direction: column; max-height: 86dvh; }
 .reader-header, .reader-footer { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 12px 16px; background: #141a29; border-bottom: 1px solid var(--line); }
