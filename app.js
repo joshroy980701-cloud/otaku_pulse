@@ -24,6 +24,7 @@ class NewsApp {
     this.user = null;
     this.fetching = false;
     this.searchingOnline = false;
+    this.forceOnline = false;
     this.searchSeq = 0;
     this.lastHash = "";
 
@@ -176,6 +177,12 @@ class NewsApp {
     };
 
     $("news-list").onclick = (e) => {
+      if (e.target.closest("#btn-force-google")) {
+        this.forceOnline = true;
+        this.onlineCache.delete(this.query.toLowerCase());
+        this.searchingOnline = true;
+        return this.searchGoogleOnline(this.query);
+      }
       if (e.target.closest("#btn-batch-redownload")) return this.redownloadAll();
       const btn = e.target.closest("[data-act]");
       if (btn) {
@@ -341,8 +348,8 @@ class NewsApp {
     }
   }
 
-  /* 5. 資料載入、RSS 解析與 Google 線上搜尋備援 */
-  async fetchTimeout(url, ms = 7500) {
+  /* 5. 資料載入、多通道並發 RSS 解析與 Google 線上搜尋備援 */
+  async fetchTimeout(url, ms = 8500) {
     const ac = new AbortController();
     const t = setTimeout(() => ac.abort(), ms);
     try { return await fetch(url, { signal: ac.signal, cache: "no-store" }); } finally { clearTimeout(t); }
@@ -370,8 +377,9 @@ class NewsApp {
 
   refreshAll() {
     if (this.cat === "saved") return this.user ? this.syncCloud() : this.render(true);
-    if (this.query && !this.getFiltered().length) {
+    if (this.query && (!this.getFiltered().length || this.forceOnline)) {
       this.onlineCache.delete(this.query.toLowerCase());
+      this.searchingOnline = true;
       return this.searchGoogleOnline(this.query);
     }
     return this.fetchLiveRSS(false);
@@ -404,7 +412,7 @@ class NewsApp {
     }
   }
 
-    async fetchFeed(src, customUrl = null) {
+  async fetchFeed(src, customUrl = null) {
     const url = customUrl || src.url;
     const parseXml = (xmlText) => {
       const doc = new DOMParser().parseFromString(xmlText, "text/xml");
@@ -481,6 +489,7 @@ class NewsApp {
   }
 
   onQueryOrTabChange() {
+    this.forceOnline = false;
     const matches = this.getFiltered();
     if (this.cat === "saved") {
       this.searchingOnline = false;
@@ -503,7 +512,7 @@ class NewsApp {
 
   async searchGoogleOnline(q) {
     const seq = ++this.searchSeq;
-    this.setStatus(`app 內無結果，正在 Google 線上搜尋「${q}」...`, true);
+    this.setStatus(`正在 Google 線上搜尋「${q}」...`, true);
     this.renderSkeleton(3);
 
     const url = `https://news.google.com/rss/search?q=${encodeURIComponent(q)}&hl=zh-TW&gl=TW&ceid=TW:zh-Hant`;
@@ -586,7 +595,7 @@ class NewsApp {
 
   async fetchFullText(url) {
     if (!url || url === "#" || !navigator.onLine) return [];
-    for (const proxy of [`https://api.allorigins.win/raw?url=${encodeURIComponent(url)}`, `https://corsproxy.io/?${encodeURIComponent(url)}`]) {
+    for (const proxy of [`https://api.allorigins.win/raw?url=${encodeURIComponent(url)}`, `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(url)}`]) {
       try {
         const r = await this.fetchTimeout(proxy);
         if (!r.ok) continue;
@@ -660,7 +669,7 @@ class NewsApp {
       return;
     }
 
-    if (this.query && !list.length) {
+    if (this.query && (!list.length || this.forceOnline)) {
       if (this.searchingOnline) return this.renderSkeleton(3);
       const online = this.onlineCache.get(this.query.toLowerCase()) || [];
       const webUrl = `https://www.google.com/search?q=${encodeURIComponent(this.query)}`;
@@ -670,12 +679,15 @@ class NewsApp {
       return;
     }
 
-    const sig = `${this.cat}|${this.query}|${list.length}|${this.saved.length}|${list[0]?.id || ""}`;
+    const sig = `${this.cat}|${this.query}|${this.forceOnline}|${list.length}|${this.saved.length}|${list[0]?.id || ""}`;
     if (!force && sig === this.lastHash) return;
     this.lastHash = sig;
 
+    const onlineBar = this.query
+      ? `<div class="google-search-notice"><span>本機找到 ${list.length} 則相關情報</span><button class="chip-btn is-green" id="btn-force-google">🌐 改用 Google 線上搜尋</button></div>`
+      : "";
     $("news-list").innerHTML = list.length
-      ? list.map((it) => this.cardHTML(it)).join("")
+      ? `${onlineBar}${list.map((it) => this.cardHTML(it)).join("")}`
       : `<div class="empty-card"><div>此分類暫無情報，可點擊右上角 ⚙️ 新增 RSS 來源</div></div>`;
   }
 
