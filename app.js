@@ -1,206 +1,3 @@
-/**
- * 1. 手機當前螢幕更新率 (60Hz / 90Hz / 120Hz / 144Hz) 偵測與原生平滑捲動控制
- */
-class NativeRefreshRateController {
-  constructor(viewportEl, hzBadgeEl, topBtnEl) {
-    this.viewport = viewportEl;
-    this.hzBadge = hzBadgeEl;
-    this.topBtn = topBtnEl;
-
-    this.currentHz = 60;
-    this.frameCount = 0;
-    this.lastFpsCheck = performance.now();
-    this.topBtnVisible = false;
-
-    this.bindEvents();
-    this.monitorVSync();
-  }
-
-  bindEvents() {
-    this.viewport.addEventListener("scroll", () => {
-      const shouldShow = this.viewport.scrollTop >= 320;
-      if (shouldShow !== this.topBtnVisible) {
-        this.topBtnVisible = shouldShow;
-        this.topBtn.classList.toggle("hidden", !shouldShow);
-      }
-    }, { passive: true });
-  }
-
-  scrollToTop() {
-    this.viewport.scrollTo({
-      top: 0,
-      behavior: "smooth"
-    });
-  }
-
-  monitorVSync() {
-    const tick = (now) => {
-      this.frameCount++;
-      if (now - this.lastFpsCheck >= 500) {
-        const rawHz = Math.round((this.frameCount * 1000) / (now - this.lastFpsCheck));
-        const snapRates = [60, 90, 120, 144];
-        const snapped = snapRates.reduce((prev, curr) =>
-          Math.abs(curr - rawHz) < Math.abs(prev - rawHz) ? curr : prev
-        );
-        if (snapped !== this.currentHz) {
-          this.currentHz = snapped;
-          this.hzBadge.textContent = `${this.currentHz} Hz`;
-        }
-        this.frameCount = 0;
-        this.lastFpsCheck = now;
-      }
-      requestAnimationFrame(tick);
-    };
-    requestAnimationFrame(tick);
-  }
-}
-
-/**
- * 2. 120Hz VSync 同步「下拉重新整理 (Pull-to-Refresh)」手勢控制器
- */
-class PullToRefreshController {
-  constructor(viewportEl, contentEl, onRefresh) {
-    this.viewport = viewportEl;
-    this.content = contentEl;
-    this.onRefresh = onRefresh;
-
-    this.threshold = 68;
-    this.maxPull = 112;
-    this.startY = 0;
-    this.pullDistance = 0;
-    this.isPulling = false;
-    this.isRefreshing = false;
-    this.hasVibrated = false;
-    this.rafPending = false;
-
-    this.createIndicator();
-    this.bindTouchEvents();
-  }
-
-  createIndicator() {
-    this.indicator = document.createElement("div");
-    this.indicator.className = "ptr-indicator";
-    this.indicator.innerHTML = `
-      <span class="ptr-spinner">↓</span>
-      <span class="ptr-text">下拉更新最新情報</span>
-    `;
-    this.spinnerEl = this.indicator.querySelector(".ptr-spinner");
-    this.textEl = this.indicator.querySelector(".ptr-text");
-    this.viewport.insertBefore(this.indicator, this.content);
-  }
-
-  bindTouchEvents() {
-    this.viewport.addEventListener("touchstart", (e) => {
-      if (this.isRefreshing || this.viewport.scrollTop > 0) return;
-      this.startY = e.touches[0].clientY;
-      this.pullDistance = 0;
-      this.isPulling = true;
-      this.hasVibrated = false;
-      this.content.classList.remove("is-snapping");
-      this.indicator.classList.remove("is-snapping");
-    }, { passive: true });
-
-    this.viewport.addEventListener("touchmove", (e) => {
-      if (!this.isPulling || this.isRefreshing) return;
-
-      if (this.viewport.scrollTop > 0) {
-        this.isPulling = false;
-        this.resetPosition(false);
-        return;
-      }
-
-      const rawDelta = e.touches[0].clientY - this.startY;
-      if (rawDelta <= 0) {
-        if (this.pullDistance > 0) this.resetPosition(false);
-        return;
-      }
-
-      this.pullDistance = Math.min(this.maxPull, rawDelta * 0.48);
-
-      if (!this.rafPending) {
-        this.rafPending = true;
-        requestAnimationFrame(() => {
-          this.rafPending = false;
-          if (!this.isPulling || this.isRefreshing) return;
-          this.applyPullVisuals();
-        });
-      }
-    }, { passive: true });
-
-    this.viewport.addEventListener("touchend", async () => {
-      if (!this.isPulling || this.isRefreshing) return;
-      this.isPulling = false;
-
-      if (this.pullDistance >= this.threshold) {
-        await this.triggerRefresh();
-      } else {
-        this.resetPosition(true);
-      }
-    }, { passive: true });
-  }
-
-  applyPullVisuals() {
-    const progress = Math.min(1, this.pullDistance / this.threshold);
-    this.content.style.transform = `translate3d(0, ${this.pullDistance}px, 0)`;
-    this.indicator.style.transform = `translate3d(0, ${this.pullDistance - 48}px, 0)`;
-    this.indicator.style.opacity = `${progress}`;
-
-    if (this.pullDistance >= this.threshold) {
-      this.indicator.classList.add("ready");
-      this.textEl.textContent = "放開立即同步 RSS";
-      if (!this.hasVibrated && navigator.vibrate) {
-        navigator.vibrate(12);
-        this.hasVibrated = true;
-      }
-    } else {
-      this.indicator.classList.remove("ready");
-      this.textEl.textContent = "下拉更新最新情報";
-      this.hasVibrated = false;
-    }
-  }
-
-  async triggerRefresh() {
-    this.isRefreshing = true;
-    this.content.classList.add("is-snapping");
-    this.indicator.classList.add("is-snapping", "refreshing");
-    this.indicator.classList.remove("ready");
-
-    this.content.style.transform = "translate3d(0, 52px, 0)";
-    this.indicator.style.transform = "translate3d(0, 4px, 0)";
-    this.indicator.style.opacity = "1";
-    this.spinnerEl.textContent = "↻";
-    this.textEl.textContent = "正在同步並清理舊來源...";
-
-    const minDelay = new Promise((resolve) => setTimeout(resolve, 420));
-    try {
-      await Promise.all([this.onRefresh(), minDelay]);
-    } finally {
-      this.textEl.textContent = "同步完成";
-      setTimeout(() => {
-        this.indicator.classList.remove("refreshing");
-        this.spinnerEl.textContent = "↓";
-        this.resetPosition(true);
-        this.isRefreshing = false;
-      }, 220);
-    }
-  }
-
-  resetPosition(smooth = true) {
-    if (smooth) {
-      this.content.classList.add("is-snapping");
-      this.indicator.classList.add("is-snapping");
-    }
-    this.pullDistance = 0;
-    this.content.style.transform = "translate3d(0, 0, 0)";
-    this.indicator.style.transform = "translate3d(0, -48px, 0)";
-    this.indicator.style.opacity = "0";
-    this.indicator.classList.remove("ready");
-  }
-}
-
-/**
- * 3. 預設 RSS 情報來源清單
- */
 const DEFAULT_SOURCES = [
   { id: "gnn-acg", category: "anime", name: "巴哈姆特 GNN 動漫", url: "https://gnn.gamer.com.tw/rss.xml" },
   { id: "ann-news", category: "anime", name: "Anime News Network", url: "https://www.animenewsnetwork.com/all/rss.xml" },
@@ -209,1234 +6,633 @@ const DEFAULT_SOURCES = [
   { id: "jpop-tw", category: "jpop", name: "J-POP 演唱會與新曲情報", url: "https://news.google.com/rss/search?q=日本歌手+演唱會+OR+新曲+OR+J-POP&hl=zh-TW&gl=TW&ceid=TW:zh-Hant" }
 ];
 
-/**
- * 4. 雙軌同步 RSS 聚合器（Google 帳號登入 + 我的最愛雲端雙向同步 + 離線重新下載）
- */
-class NewsPlatformApp {
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const store = {
+  get: (k, fb) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : fb; } catch { return fb; } },
+  set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
+};
+
+class NewsApp {
   constructor() {
-    this.sources = this.loadSources();
+    this.sources = store.get("custom_rss_sources_v1", [...DEFAULT_SOURCES]);
     this.articles = [];
-    this.savedArticles = this.loadSavedArticles();
-    this.activeCategory = "all";
-    this.searchQuery = "";
-    this.isFetching = false;
-    this.searchTimer = null;
-    this.onlineSearchTimer = null;
-    this.lastRenderHash = "";
+    this.saved = store.get("saved_offline_articles_v1", []);
+    this.onlineCache = new Map();
+    this.cat = "all";
+    this.query = "";
+    this.user = null;
+    this.fetching = false;
+    this.searchingOnline = false;
+    this.searchSeq = 0;
+    this.lastHash = "";
 
-    this.onlineSearchCache = new Map();
-    this.isSearchingOnline = false;
-    this.onlineSearchSeq = 0;
-
-    this.currentUser = null;
-
-    this.newsListEl = document.getElementById("news-list");
-    this.statusBannerEl = document.getElementById("status-banner");
-    this.modalEl = document.getElementById("rss-modal");
-
-    const viewportEl = document.getElementById("scroll-viewport");
-    const contentEl = document.getElementById("scroll-content");
-
-    this.scroller = new NativeRefreshRateController(
-      viewportEl,
-      document.getElementById("hz-badge"),
-      document.getElementById("btn-top")
-    );
-
-    this.ptr = new PullToRefreshController(
-      viewportEl,
-      contentEl,
-      () => this.fetchLiveRSS(false)
-    );
-
-    this.ensureAuthButton();
-    this.ensureSavedTab();
-    this.createReaderModal();
-    this.bindUI();
-    this.initCloudSync();
+    this.mountDynamicUI();
+    this.initViewport();
+    this.bindEvents();
+    this.initCloud();
     this.initData();
   }
 
-  // 在頂部導覽列自動建立 Google 登入按鈕
-  ensureAuthButton() {
-    const actionsEl = document.querySelector(".header-actions");
-    if (!actionsEl || document.getElementById("btn-google-auth")) return;
+  /* 1. 動態掛載 Google 登入鈕、我的最愛分頁與離線閱讀器 */
+  mountDynamicUI() {
+    const authBtn = document.createElement("button");
+    authBtn.id = "btn-google-auth";
+    authBtn.className = "auth-pill-btn";
+    authBtn.textContent = "Google 登入";
+    authBtn.onclick = () => this.toggleAuth();
+    document.querySelector(".header-actions")?.insertBefore(authBtn, $("btn-refresh"));
+    this.authBtn = authBtn;
 
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.id = "btn-google-auth";
-    btn.className = "auth-pill-btn";
-    btn.textContent = "Google 登入";
-    btn.addEventListener("click", () => this.handleAuthButtonClick());
+    const savedTab = document.createElement("button");
+    savedTab.className = "tab";
+    savedTab.dataset.category = "saved";
+    $("category-tabs")?.appendChild(savedTab);
+    this.updateSavedTab();
 
-    const refreshBtn = document.getElementById("btn-refresh");
-    actionsEl.insertBefore(btn, refreshBtn || actionsEl.firstChild);
-    this.authBtnEl = btn;
-  }
-
-  updateAuthButtonUI(user) {
-    if (!this.authBtnEl) return;
-    if (user) {
-      const displayName = (user.displayName || user.email || "已登入").split(" ")[0];
-      const avatarHtml = user.photoURL
-        ? `<img class="auth-avatar" src="${this.escapeHtml(user.photoURL)}" alt="" />`
-        : "🟢";
-      this.authBtnEl.classList.add("is-logged-in");
-      this.authBtnEl.innerHTML = `${avatarHtml}<span>${this.escapeHtml(displayName)}</span>`;
-      this.authBtnEl.title = `已登入：${user.email || displayName}（點擊登出）`;
-    } else {
-      this.authBtnEl.classList.remove("is-logged-in");
-      this.authBtnEl.textContent = "Google 登入";
-      this.authBtnEl.title = "登入 Google 帳號同步我的最愛與訂閱";
-    }
-  }
-
-  async handleAuthButtonClick() {
-    if (!window.cloudSync || !window.cloudSync.isConfigured) {
-      alert("請先在 GitHub 新增 firebase-sync.js 並填入你的 Firebase 設定碼，即可啟用 Google 帳號同步。");
-      return;
-    }
-
-    if (this.currentUser) {
-      const confirmLogout = confirm(
-        `目前已登入 Google 帳號（${this.currentUser.email || this.currentUser.displayName}）。\n確定要登出嗎？（本機已下載的離線內容仍會保留）`
-      );
-      if (!confirmLogout) return;
-      await window.cloudSync.logout();
-      this.setStatus("已登出 Google 帳號", false);
-      return;
-    }
-
-    try {
-      this.setStatus("正在開啟 Google 帳號登入視窗...", true);
-      await window.cloudSync.login();
-    } catch (err) {
-      this.setStatus(`Google 登入未完成：${err?.message || "請稍後再試"}`, false);
-    }
-  }
-
-  async initCloudSync() {
-    try {
-      await import("./firebase-sync.js");
-    } catch (_) {
-      return;
-    }
-
-    if (!window.cloudSync) return;
-
-    window.cloudSync.init(async (user) => {
-      this.currentUser = user;
-      this.updateAuthButtonUI(user);
-
-      if (user) {
-        await this.syncWithGoogleCloud();
-      } else {
-        this.render(true);
-      }
-    });
-  }
-
-  // 登入後雙向合併：本地我的最愛 ↔ Google 雲端 + 訂閱來源
-  async syncWithGoogleCloud() {
-    if (!this.currentUser || !window.cloudSync) return;
-    this.setStatus("正在與 Google 帳號同步我的最愛與訂閱來源...", true);
-
-    try {
-      // 1. 合併「我的最愛」
-      const cloudFavorites = await window.cloudSync.fetchAllFavorites();
-      const mergedMap = new Map();
-
-      // 先放入雲端資料
-      cloudFavorites.forEach((item) => {
-        const hasText = Array.isArray(item.offlineParagraphs) && item.offlineParagraphs.length > 0;
-        mergedMap.set(item.id, {
-          ...item,
-          offlineStatus: hasText ? "ready" : "cloud-only",
-          cloudSynced: true
-        });
-      });
-
-      // 再合併本機已存在的最愛（保留本機已抓好的完整離線段落，並把未上傳的補傳至雲端）
-      const toUpload = [];
-      this.savedArticles.forEach((localItem) => {
-        const cloudItem = mergedMap.get(localItem.id);
-        if (!cloudItem) {
-          const updated = { ...localItem, cloudSynced: true };
-          mergedMap.set(localItem.id, updated);
-          toUpload.push(updated);
-        } else {
-          const localHasText = Array.isArray(localItem.offlineParagraphs) && localItem.offlineParagraphs.length > 0;
-          const mergedItem = {
-            ...cloudItem,
-            ...localItem,
-            offlineParagraphs: localHasText ? localItem.offlineParagraphs : (cloudItem.offlineParagraphs || []),
-            offlineStatus: (localHasText || (cloudItem.offlineParagraphs || []).length > 0) ? "ready" : "cloud-only",
-            cloudSynced: true
-          };
-          mergedMap.set(localItem.id, mergedItem);
-          if (localHasText && (!cloudItem.offlineParagraphs || cloudItem.offlineParagraphs.length === 0)) {
-            toUpload.push(mergedItem);
-          }
-        }
-      });
-
-      this.savedArticles = Array.from(mergedMap.values()).sort(
-        (a, b) => (b.savedAt || 0) - (a.savedAt || 0)
-      );
-      this.persistSavedArticles();
-
-      if (toUpload.length > 0) {
-        await Promise.allSettled(toUpload.map((it) => window.cloudSync.syncFavoriteItem(it)));
-      }
-
-      // 2. 合併自訂 RSS 訂閱來源
-      const cloudSources = await window.cloudSync.fetchSources();
-      if (Array.isArray(cloudSources) && cloudSources.length > 0) {
-        const srcMap = new Map();
-        [...cloudSources, ...this.sources].forEach((s) => {
-          if (s && s.url) srcMap.set(s.url, s);
-        });
-        this.sources = Array.from(srcMap.values());
-        this.saveSources();
-      } else if (this.sources.length > 0) {
-        await window.cloudSync.syncSources(this.sources);
-      }
-
-      this.render(true);
-      this.setStatus(
-        `Google 帳號同步完成（我的最愛共 ${this.savedArticles.length} 筆）`,
-        false,
-        this.activeCategory === "saved" ? this.savedArticles.length : this.articles.length
-      );
-    } catch (err) {
-      this.setStatus(`雲端同步發生錯誤：${err?.message || "請檢查 Firestore 權限"}`, false);
-    }
-  }
-
-  loadSources() {
-    try {
-      const saved = localStorage.getItem("custom_rss_sources_v1");
-      return saved ? JSON.parse(saved) : [...DEFAULT_SOURCES];
-    } catch (_) {
-      return [...DEFAULT_SOURCES];
-    }
-  }
-
-  saveSources() {
-    try {
-      localStorage.setItem("custom_rss_sources_v1", JSON.stringify(this.sources));
-    } catch (_) {}
-    if (this.currentUser && window.cloudSync) {
-      window.cloudSync.syncSources(this.sources).catch(() => {});
-    }
-  }
-
-  loadLocalArticles() {
-    try {
-      const cached = localStorage.getItem("cached_articles_v2");
-      return cached ? JSON.parse(cached) : [];
-    } catch (_) {
-      return [];
-    }
-  }
-
-  saveLocalArticles(items) {
-    try {
-      localStorage.setItem("cached_articles_v2", JSON.stringify(items.slice(0, 120)));
-    } catch (_) {}
-  }
-
-  loadSavedArticles() {
-    try {
-      const saved = localStorage.getItem("saved_offline_articles_v1");
-      return saved ? JSON.parse(saved) : [];
-    } catch (_) {
-      return [];
-    }
-  }
-
-  persistSavedArticles() {
-    try {
-      localStorage.setItem("saved_offline_articles_v1", JSON.stringify(this.savedArticles));
-    } catch (_) {
-      this.setStatus("本機離線儲存空間已滿，請先移除部分舊收藏", false, this.savedArticles.length);
-    }
-    this.updateSavedTabCount();
-  }
-
-  ensureSavedTab() {
-    const tabsEl = document.getElementById("category-tabs");
-    if (!tabsEl) return;
-    let savedTab = tabsEl.querySelector('[data-category="saved"]');
-    if (!savedTab) {
-      savedTab = document.createElement("button");
-      savedTab.className = "tab";
-      savedTab.dataset.category = "saved";
-      tabsEl.appendChild(savedTab);
-    }
-    this.updateSavedTabCount();
-  }
-
-  updateSavedTabCount() {
-    const savedTab = document.querySelector('#category-tabs [data-category="saved"]');
-    if (savedTab) {
-      savedTab.textContent = `⭐ 我的最愛 (${this.savedArticles.length})`;
-    }
-  }
-
-  createReaderModal() {
-    if (document.getElementById("offline-reader-modal")) return;
-    const dialog = document.createElement("dialog");
-    dialog.id = "offline-reader-modal";
-    dialog.className = "reader-modal";
-    dialog.innerHTML = `
+    const dlg = document.createElement("dialog");
+    dlg.id = "offline-reader-modal";
+    dlg.innerHTML = `
       <div class="reader-shell">
         <div class="reader-header">
-          <span class="reader-tag" id="reader-status-tag">⭐ 已存為離線最愛</span>
-          <button class="icon-btn" id="btn-close-reader" aria-label="關閉">✕</button>
+          <span class="chip-btn is-saved" id="reader-tag">⭐ 離線最愛</span>
+          <button class="icon-btn" id="btn-close-reader">✕</button>
         </div>
         <div class="reader-body" id="reader-body"></div>
         <div class="reader-footer">
-          <button class="btn-danger-soft" id="btn-reader-remove">🗑️ 移除最愛</button>
-          <div class="reader-footer-right">
-            <button type="button" class="btn-redownload-offline" id="btn-reader-redownload">🔄 重新下載</button>
-            <a class="btn-read-offline" id="btn-reader-origin" href="#" target="_blank" rel="noopener noreferrer">原文 ↗</a>
+          <button class="chip-btn is-danger" id="btn-reader-remove">🗑️ 移除最愛</button>
+          <div style="display:flex;gap:6px">
+            <button class="chip-btn is-green" id="btn-reader-redownload">🔄 重新下載</button>
+            <a class="chip-btn is-blue" id="btn-reader-origin" target="_blank" rel="noopener">原文 ↗</a>
           </div>
         </div>
-      </div>
-    `;
-    document.body.appendChild(dialog);
-    this.readerModalEl = dialog;
-
-    dialog.querySelector("#btn-close-reader").addEventListener("click", () => {
-      dialog.close();
-    });
-
-    dialog.addEventListener("click", (e) => {
-      if (e.target === dialog) dialog.close();
-    });
+      </div>`;
+    document.body.appendChild(dlg);
+    this.reader = dlg;
+    $("btn-close-reader").onclick = () => dlg.close();
+    dlg.onclick = (e) => { if (e.target === dlg) dlg.close(); };
   }
 
-  isArticleSaved(articleId) {
-    return this.savedArticles.some((item) => item.id === articleId);
-  }
+  /* 2. 120Hz VSync 偵測 + 原生平滑滾動 + 下拉重新整理 */
+  initViewport() {
+    const vp = $("scroll-viewport"), content = $("scroll-content"), topBtn = $("btn-top"), badge = $("hz-badge");
+    let frames = 0, lastT = performance.now(), curHz = 60, topShown = false;
 
-  getSavedArticle(articleId) {
-    return this.savedArticles.find((item) => item.id === articleId) || null;
-  }
-
-  findArticleById(articleId) {
-    const fromSaved = this.getSavedArticle(articleId);
-    if (fromSaved) return fromSaved;
-
-    const fromFeed = this.articles.find((item) => item.id === articleId);
-    if (fromFeed) return fromFeed;
-
-    for (const list of this.onlineSearchCache.values()) {
-      const found = list.find((item) => item.id === articleId);
-      if (found) return found;
-    }
-    return null;
-  }
-
-  // 加入 / 移除「我的最愛（離線保存）」並同步至 Google 帳號
-  async toggleSaveArticle(articleId) {
-    const existingIdx = this.savedArticles.findIndex((item) => item.id === articleId);
-
-    if (existingIdx !== -1) {
-      const removed = this.savedArticles[existingIdx];
-      this.savedArticles.splice(existingIdx, 1);
-      this.persistSavedArticles();
-      this.render(true);
-      this.setStatus(`已從我的最愛移除「${removed.title.slice(0, 14)}...」`, false);
-
-      if (this.currentUser && window.cloudSync) {
-        window.cloudSync.removeFavoriteItem(articleId).catch(() => {});
+    const tick = (now) => {
+      frames++;
+      if (now - lastT >= 500) {
+        const raw = Math.round((frames * 1000) / (now - lastT));
+        const hz = [60, 90, 120, 144].reduce((a, b) => Math.abs(b - raw) < Math.abs(a - raw) ? b : a);
+        if (hz !== curHz) badge.textContent = `${(curHz = hz)} Hz`;
+        frames = 0; lastT = now;
       }
-      return;
-    }
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
 
-    const target = this.findArticleById(articleId);
-    if (!target) return;
+    vp.addEventListener("scroll", () => {
+      const show = vp.scrollTop >= 320;
+      if (show !== topShown) topBtn.classList.toggle("hidden", !(topShown = show));
+    }, { passive: true });
+    topBtn.onclick = () => vp.scrollTo({ top: 0, behavior: "smooth" });
 
-    const offlineEntry = {
-      ...target,
-      savedAt: Date.now(),
-      offlineStatus: "fetching",
-      offlineParagraphs: [],
-      cloudSynced: Boolean(this.currentUser)
+    // Pull-to-Refresh
+    const ptr = document.createElement("div");
+    ptr.className = "ptr-indicator";
+    ptr.innerHTML = `<span class="ptr-spinner">↓</span><span class="ptr-text">下拉更新最新情報</span>`;
+    vp.insertBefore(ptr, content);
+    const spinEl = ptr.querySelector(".ptr-spinner"), txtEl = ptr.querySelector(".ptr-text");
+
+    let startY = 0, dist = 0, pulling = false, refreshing = false, vibed = false, raf = false;
+    const snapReset = (smooth = true) => {
+      content.classList.toggle("is-snapping", smooth);
+      ptr.classList.toggle("is-snapping", smooth);
+      dist = 0;
+      content.style.transform = "translate3d(0,0,0)";
+      ptr.style.transform = "translate3d(0,-48px,0)";
+      ptr.style.opacity = "0";
+      ptr.classList.remove("ready");
     };
 
-    this.savedArticles.unshift(offlineEntry);
-    this.persistSavedArticles();
-    this.render(true);
-    this.setStatus("已加入我的最愛，正在擷取離線內文並同步...", true);
+    vp.addEventListener("touchstart", (e) => {
+      if (refreshing || vp.scrollTop > 0) return;
+      startY = e.touches[0].clientY; dist = 0; pulling = true; vibed = false;
+      content.classList.remove("is-snapping"); ptr.classList.remove("is-snapping");
+    }, { passive: true });
 
-    const paragraphs = await this.fetchArticleFullText(target.link);
-    const currentItem = this.getSavedArticle(articleId);
-    if (!currentItem) return;
-
-    currentItem.offlineParagraphs = paragraphs;
-    currentItem.offlineStatus = paragraphs.length > 0 ? "ready" : "summary-only";
-    this.persistSavedArticles();
-    this.render(true);
-
-    if (this.currentUser && window.cloudSync) {
-      try {
-        await window.cloudSync.syncFavoriteItem(currentItem);
-        currentItem.cloudSynced = true;
-        this.persistSavedArticles();
-        this.setStatus(
-          paragraphs.length > 0
-            ? `已保存離線全文並同步至 Google 帳號（共 ${paragraphs.length} 段）`
-            : "已保存至我的最愛並同步至 Google 帳號",
-          false
-        );
-      } catch (_) {
-        this.setStatus("已存為本機離線內容（雲端同步將在連網後重試）", false);
-      }
-    } else {
-      this.setStatus(
-        paragraphs.length > 0
-          ? `已離線保存完整內文（共 ${paragraphs.length} 段，登入 Google 可跨裝置同步）`
-          : "已加入本機我的最愛（登入 Google 可跨裝置同步）",
-        false
-      );
-    }
-  }
-
-  // 針對指定最愛文章重新下載離線內容（適用於換裝置登入後重新抓取）
-  async redownloadOfflineArticle(articleId, reopenReader = false) {
-    const item = this.getSavedArticle(articleId);
-    if (!item) return;
-
-    if (!navigator.onLine) {
-      this.setStatus("目前為離線狀態，請連線網路後再重新下載內文", false);
-      return;
-    }
-
-    item.offlineStatus = "fetching";
-    this.render(true);
-    this.setStatus(`正在重新下載「${item.title.slice(0, 14)}...」離線內容...`, true);
-
-    const paragraphs = await this.fetchArticleFullText(item.link);
-    const latest = this.getSavedArticle(articleId);
-    if (!latest) return;
-
-    latest.offlineParagraphs = paragraphs;
-    latest.offlineStatus = paragraphs.length > 0 ? "ready" : "summary-only";
-    latest.savedAt = Date.now();
-    this.persistSavedArticles();
-    this.render(true);
-
-    if (this.currentUser && window.cloudSync) {
-      window.cloudSync.syncFavoriteItem(latest).catch(() => {});
-    }
-
-    this.setStatus(
-      paragraphs.length > 0
-        ? `重新下載完成！已儲存 ${paragraphs.length} 段完整內文供離線閱讀`
-        : "已完成更新（原網站僅提供摘要內容）",
-      false
-    );
-
-    if (reopenReader && this.readerModalEl?.open) {
-      this.openOfflineReader(articleId);
-    }
-  }
-   // 一鍵批量重新下載所有「我的最愛」離線內容
-  async redownloadAllFavorites() {
-    if (this.savedArticles.length === 0) return;
-    if (!navigator.onLine) {
-      this.setStatus("目前為離線狀態，無法重新下載", false);
-      return;
-    }
-
-    this.setStatus(`正在批量重新下載 ${this.savedArticles.length} 筆最愛的離線內容...`, true);
-    for (const item of [...this.savedArticles]) {
-      await this.redownloadOfflineArticle(item.id, false);
-    }
-    this.setStatus(`全部 ${this.savedArticles.length} 筆最愛離線內容已重新下載完成`, false, this.savedArticles.length);
-  }
-
-  async fetchArticleFullText(url) {
-    if (!url || url === "#" || !navigator.onLine) return [];
-
-    const proxies = [
-      (u) => `https://api.allorigins.win/raw?url=${encodeURIComponent(u)}`,
-      (u) => `https://corsproxy.io/?${encodeURIComponent(u)}`
-    ];
-
-    for (const buildProxy of proxies) {
-      try {
-        const res = await this.fetchWithTimeout(buildProxy(url), 7500);
-        if (!res.ok) continue;
-        const html = await res.text();
-        if (!html || html.length < 300) continue;
-
-        const doc = new DOMParser().parseFromString(html, "text/html");
-        doc.querySelectorAll("script, style, nav, header, footer, aside, iframe, noscript, form").forEach((el) => el.remove());
-
-        const root = doc.querySelector("article, [role='main'], main, .article-content, .news-content, .entry-content") || doc.body;
-        if (!root) continue;
-
-        const seen = new Set();
-        const paragraphs = [];
-        root.querySelectorAll("p, h2, h3").forEach((node) => {
-          const text = node.textContent.replace(/\s+/g, " ").trim();
-          if (text.length >= 16 && text.length <= 800 && !seen.has(text)) {
-            seen.add(text);
-            paragraphs.push(text);
-          }
+    vp.addEventListener("touchmove", (e) => {
+      if (!pulling || refreshing) return;
+      if (vp.scrollTop > 0) { pulling = false; return snapReset(false); }
+      const dy = e.touches[0].clientY - startY;
+      if (dy <= 0) return dist > 0 && snapReset(false);
+      dist = Math.min(110, dy * 0.48);
+      if (!raf) {
+        raf = true;
+        requestAnimationFrame(() => {
+          raf = false;
+          if (!pulling || refreshing) return;
+          content.style.transform = `translate3d(0,${dist}px,0)`;
+          ptr.style.transform = `translate3d(0,${dist - 48}px,0)`;
+          ptr.style.opacity = `${Math.min(1, dist / 68)}`;
+          const ready = dist >= 68;
+          ptr.classList.toggle("ready", ready);
+          txtEl.textContent = ready ? "放開立即同步 RSS" : "下拉更新最新情報";
+          if (ready && !vibed && navigator.vibrate) { navigator.vibrate(12); vibed = true; }
+          if (!ready) vibed = false;
         });
+      }
+    }, { passive: true });
 
-        if (paragraphs.length >= 2) {
-          return paragraphs.slice(0, 35);
-        }
-      } catch (_) {}
-    }
-
-    return [];
+    vp.addEventListener("touchend", async () => {
+      if (!pulling || refreshing) return;
+      pulling = false;
+      if (dist < 68) return snapReset(true);
+      refreshing = true;
+      content.classList.add("is-snapping"); ptr.classList.add("is-snapping", "refreshing"); ptr.classList.remove("ready");
+      content.style.transform = "translate3d(0,52px,0)"; ptr.style.transform = "translate3d(0,4px,0)"; ptr.style.opacity = "1";
+      spinEl.textContent = "↻"; txtEl.textContent = "正在同步最新情報...";
+      await Promise.all([this.refreshAll(), new Promise((r) => setTimeout(r, 400))]);
+      txtEl.textContent = "同步完成";
+      setTimeout(() => { ptr.classList.remove("refreshing"); spinEl.textContent = "↓"; snapReset(true); refreshing = false; }, 220);
+    }, { passive: true });
   }
 
-  openOfflineReader(articleId) {
-    const item = this.findArticleById(articleId);
-    if (!item || !this.readerModalEl) return;
-
-    const bodyEl = this.readerModalEl.querySelector("#reader-body");
-    const statusTagEl = this.readerModalEl.querySelector("#reader-status-tag");
-    const originBtnEl = this.readerModalEl.querySelector("#btn-reader-origin");
-    const removeBtnEl = this.readerModalEl.querySelector("#btn-reader-remove");
-    const redownloadBtnEl = this.readerModalEl.querySelector("#btn-reader-redownload");
-
-    const savedAtText = item.savedAt
-      ? new Date(item.savedAt).toLocaleString("zh-TW", { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" })
-      : "即時檢視";
-
-    const tagsHtml = (item.tags || [])
-      .map((tag) => `<span class="info-pill">${this.escapeHtml(tag)}</span>`)
-      .join("");
-
-    const paragraphs = Array.isArray(item.offlineParagraphs) ? item.offlineParagraphs : [];
-    const contentHtml = paragraphs.length > 0
-      ? paragraphs.map((p) => `<p>${this.escapeHtml(p)}</p>`).join("")
-      : `
-        <p>${this.escapeHtml(item.summary || "此文章無額外摘要內容。")}</p>
-        <div class="reader-notice">
-          💡 若你是從其他裝置透過 Google 帳號同步此篇最愛，可點擊下方「🔄 重新下載」將完整內文抓取到本機離線空間。
-        </div>
-      `;
-
-    statusTagEl.textContent = paragraphs.length > 0
-      ? `⭐ 已存為離線最愛（${paragraphs.length} 段全文）`
-      : "⭐ 已存為離線最愛（摘要模式）";
-
-    bodyEl.innerHTML = `
-      <div class="reader-meta">
-        <span>來源：${this.escapeHtml(item.sourceName || "RSS 情報")}</span>
-        <span>·</span>
-        <span>保存時間：${savedAtText}</span>
-      </div>
-      <h2 class="reader-title">${this.escapeHtml(item.title)}</h2>
-      ${tagsHtml ? `<div class="card-tags">${tagsHtml}</div>` : ""}
-      <div class="reader-content">${contentHtml}</div>
-    `;
-
-    originBtnEl.href = item.link || "#";
-    removeBtnEl.onclick = () => {
-      this.toggleSaveArticle(item.id);
-      this.readerModalEl.close();
-    };
-    redownloadBtnEl.onclick = () => {
-      this.redownloadOfflineArticle(item.id, true);
-    };
-
-    this.readerModalEl.showModal();
-  }
-
-  filterByActiveSources(items) {
-    if (!Array.isArray(items) || this.sources.length === 0) return [];
-    const activeIds = this.sources.map((s) => s.id);
-    const activeNames = new Set(this.sources.map((s) => s.name));
-    return items.filter(
-      (item) =>
-        activeNames.has(item.sourceName) ||
-        activeIds.some((id) => item.id?.startsWith(`${id}-`))
-    );
-  }
-
-  setStatus(text, isSyncing = false, count = null) {
-    this.statusBannerEl.classList.toggle("is-syncing", isSyncing);
-    const countHtml = typeof count === "number" ? `<span class="status-count">${count} 則</span>` : "";
-    this.statusBannerEl.innerHTML = `
-      <span class="status-left">
-        <span class="status-dot"></span>
-        <span>${this.escapeHtml(text)}</span>
-      </span>
-      ${countHtml}
-    `;
-  }
-
-  renderSkeletons(count = 4) {
-    this.newsListEl.innerHTML = Array.from({ length: count }).map(() => `
-      <div class="skeleton-card">
-        <div class="skeleton-line w-35"></div>
-        <div class="skeleton-line w-90"></div>
-        <div class="skeleton-line w-70"></div>
-      </div>
-    `).join("");
-  }
-
-  bindUI() {
-    document.getElementById("category-tabs").addEventListener("click", (e) => {
+  /* 3. 事件綁定（分類、防抖搜尋、卡片動作、RSS 設定） */
+  bindEvents() {
+    let timer;
+    $("category-tabs").onclick = (e) => {
       if (!e.target.classList.contains("tab")) return;
       document.querySelectorAll(".tab").forEach((t) => t.classList.remove("active"));
       e.target.classList.add("active");
-      this.activeCategory = e.target.dataset.category;
-      this.scroller.scrollToTop();
-      this.handleSearchOrRender();
-    });
-
-    document.getElementById("search-input").addEventListener("input", (e) => {
-      clearTimeout(this.searchTimer);
-      clearTimeout(this.onlineSearchTimer);
-      const val = e.target.value.trim();
-
-      this.searchTimer = setTimeout(() => {
-        this.searchQuery = val;
-        this.handleSearchOrRender();
-      }, 150);
-    });
-// 卡片內「加入最愛」「離線閱讀」「重新下載」「全部重新下載」事件委派
-    this.newsListEl.addEventListener("click", (e) => {
-      const batchBtn = e.target.closest("#btn-batch-redownload");
-      if (batchBtn) {
-        e.preventDefault();
-        this.redownloadAllFavorites();
-        return;
-      }
-
-      const saveBtn = e.target.closest(".btn-save-offline");
-      if (saveBtn) {
-        e.preventDefault();
-        e.stopPropagation();
-        this.toggleSaveArticle(saveBtn.dataset.id);
-        return;
-      }
-
-      const readBtn = e.target.closest(".btn-read-offline");
-      if (readBtn) {
-        e.preventDefault();
-        e.stopPropagation();
-        this.openOfflineReader(readBtn.dataset.id);
-        return;
-      }
-
-      const redownloadBtn = e.target.closest(".btn-redownload-offline");
-      if (redownloadBtn) {
-        e.preventDefault();
-        e.stopPropagation();
-        this.redownloadOfflineArticle(redownloadBtn.dataset.id, false);
-        return;
-      }
-
-      const titleLink = e.target.closest(".card-title-link");
-      if (titleLink && (this.activeCategory === "saved" || !navigator.onLine)) {
-        const card = titleLink.closest(".news-card");
-        if (card && this.isArticleSaved(card.dataset.id)) {
-          e.preventDefault();
-          this.openOfflineReader(card.dataset.id);
-        }
-      }
-    });
-
-    document.getElementById("btn-top").addEventListener("click", () => {
-      this.scroller.scrollToTop();
-    });
-
-    document.getElementById("btn-refresh").addEventListener("click", () => {
-      if (this.activeCategory === "saved" && this.currentUser) {
-        this.syncWithGoogleCloud();
-      } else if (this.searchQuery && this.getLocalFiltered().length === 0) {
-        this.onlineSearchCache.delete(this.searchQuery.toLowerCase());
-        this.triggerGoogleOnlineSearch(this.searchQuery);
-      } else {
-        this.fetchLiveRSS(false);
-      }
-    });
-
-    document.getElementById("btn-rss-settings").addEventListener("click", () => {
-      this.renderSourceList();
-      this.modalEl.showModal();
-    });
-
-    document.getElementById("btn-close-modal").addEventListener("click", () => {
-      this.modalEl.close();
-    });
-
-    document.getElementById("add-rss-form").addEventListener("submit", (e) => {
-      e.preventDefault();
-      const category = document.getElementById("rss-category").value;
-      const name = document.getElementById("rss-name").value.trim();
-      const url = document.getElementById("rss-url").value.trim();
-
-      this.sources.push({ id: `custom-${Date.now()}`, category, name, url });
-      this.saveSources();
-      this.renderSourceList();
-      e.target.reset();
-      this.fetchLiveRSS(false);
-    });
-  }
-
-  getLocalFiltered() {
-    const q = this.searchQuery.toLowerCase();
-    const pool = this.activeCategory === "saved" ? this.savedArticles : this.articles;
-
-    return pool.filter((item) => {
-      const matchCat = this.activeCategory === "all" ||
-                       this.activeCategory === "saved" ||
-                       item.category === this.activeCategory;
-      const matchQuery = !q ||
-        item.title.toLowerCase().includes(q) ||
-        item.summary.toLowerCase().includes(q) ||
-        (item.tags || []).some((t) => t.toLowerCase().includes(q)) ||
-        (item.offlineParagraphs || []).some((p) => p.toLowerCase().includes(q));
-      return matchCat && matchQuery;
-    });
-  }
-
-  handleSearchOrRender() {
-    const localMatches = this.getLocalFiltered();
-
-    if (this.activeCategory === "saved") {
-      this.isSearchingOnline = false;
-      const syncHint = this.currentUser
-        ? `已與 Google 帳號同步（${this.currentUser.email || "已登入"}）`
-        : "未登入 Google（僅存於本機，登入可跨裝置同步）";
-      this.setStatus(syncHint, false, localMatches.length);
-      this.render(true);
-      return;
-    }
-
-    if (!this.searchQuery || localMatches.length > 0) {
-      this.isSearchingOnline = false;
-      this.onlineSearchSeq++;
-      this.render(true);
-      return;
-    }
-
-    const cacheKey = this.searchQuery.toLowerCase();
-    if (this.onlineSearchCache.has(cacheKey)) {
-      this.isSearchingOnline = false;
-      this.render(true);
-      return;
-    }
-
-    this.isSearchingOnline = true;
-    this.render(true);
-
-    clearTimeout(this.onlineSearchTimer);
-    const querySnapshot = this.searchQuery;
-    this.onlineSearchTimer = setTimeout(() => {
-      this.triggerGoogleOnlineSearch(querySnapshot);
-    }, 320);
-  }
-
-  async triggerGoogleOnlineSearch(query) {
-    if (!query) return;
-    const seq = ++this.onlineSearchSeq;
-    const cacheKey = query.toLowerCase();
-
-    this.isSearchingOnline = true;
-    this.setStatus(`app 內無結果，正在透過 Google 線上搜尋「${query}」...`, true);
-    this.renderSkeletons(3);
-
-    const googleRssUrl = `https://news.google.com/rss/search?q=${encodeURIComponent(query)}&hl=zh-TW&gl=TW&ceid=TW:zh-Hant`;
-    const virtualSource = {
-      id: "google-live-search",
-      category: "google",
-      name: "Google 線上搜尋"
+      this.cat = e.target.dataset.category;
+      $("scroll-viewport").scrollTo({ top: 0, behavior: "smooth" });
+      this.onQueryOrTabChange();
     };
 
-    const rawItems = await this.fetchSingleSource(virtualSource, googleRssUrl);
-    if (seq !== this.onlineSearchSeq) return;
+    $("search-input").oninput = (e) => {
+      clearTimeout(timer);
+      const val = e.target.value.trim();
+      timer = setTimeout(() => { this.query = val; this.onQueryOrTabChange(); }, 160);
+    };
 
-    const cleanedItems = rawItems.map((item) => {
-      let cleanTitle = item.title;
-      let publisher = "Google 線上搜尋";
-      const dashIdx = cleanTitle.lastIndexOf(" - ");
-      if (dashIdx > 0 && dashIdx > cleanTitle.length - 28) {
-        publisher = cleanTitle.slice(dashIdx + 3).trim();
-        cleanTitle = cleanTitle.slice(0, dashIdx).trim();
+    $("news-list").onclick = (e) => {
+      if (e.target.closest("#btn-batch-redownload")) return this.redownloadAll();
+      const btn = e.target.closest("[data-act]");
+      if (btn) {
+        e.preventDefault();
+        const { act, id } = btn.dataset;
+        if (act === "save") this.toggleFavorite(id);
+        if (act === "read") this.openReader(id);
+        if (act === "redl") this.redownloadOne(id);
+        return;
       }
+      const link = e.target.closest(".card-title-link");
+      if (link && (this.cat === "saved" || !navigator.onLine)) {
+        const id = link.closest(".news-card")?.dataset.id;
+        if (id && this.saved.some((x) => x.id === id)) { e.preventDefault(); this.openReader(id); }
+      }
+    };
 
-      const combinedText = `${cleanTitle} ${item.summary}`;
-      let detectedType = "google";
-      if (/Cosplay|CWT|FF\d+|PF\d+|場次|同人/i.test(combinedText)) detectedType = "cosplay";
-      else if (/動畫|新番|漫畫|劇場版|聲優|第二季/i.test(combinedText)) detectedType = "anime";
-      else if (/演唱會|新曲|單曲|專輯|J-POP|巡演/i.test(combinedText)) detectedType = "jpop";
+    $("btn-refresh").onclick = () => this.refreshAll();
+    $("btn-rss-settings").onclick = () => { this.renderSources(); $("rss-modal").showModal(); };
+    $("btn-close-modal").onclick = () => $("rss-modal").close();
+    $("add-rss-form").onsubmit = (e) => {
+      e.preventDefault();
+      this.sources.push({ id: `custom-${Date.now()}`, category: $("rss-category").value, name: $("rss-name").value.trim(), url: $("rss-url").value.trim() });
+      this.saveSources();
+      this.renderSources();
+      e.target.reset();
+      this.fetchLiveRSS(false);
+    };
+  }
 
-      return {
-        ...item,
-        title: cleanTitle,
-        sourceName: publisher,
-        isGoogleResult: true,
-        tags: this.extractMetadata(detectedType, combinedText)
-      };
+  /* 4. Google 帳號與雲端雙向同步 */
+  async initCloud() {
+    try { await import("./firebase-sync.js"); } catch { return; }
+    window.cloudSync?.init(async (user) => {
+      this.user = user;
+      if (user) {
+        const name = (user.displayName || user.email || "已登入").split(" ")[0];
+        this.authBtn.classList.add("is-logged-in");
+        this.authBtn.innerHTML = `${user.photoURL ? `<img class="auth-avatar" src="${esc(user.photoURL)}">` : "🟢"}<span>${esc(name)}</span>`;
+        await this.syncCloud();
+      } else {
+        this.authBtn.classList.remove("is-logged-in");
+        this.authBtn.textContent = "Google 登入";
+        this.render(true);
+      }
     });
+  }
 
-    this.onlineSearchCache.set(cacheKey, cleanedItems);
-    this.isSearchingOnline = false;
-
-    if (cleanedItems.length > 0) {
-      this.setStatus(`Google 線上搜尋結果：「${query}」`, false, cleanedItems.length);
-    } else {
-      this.setStatus(`Google 線上新聞無「${query}」直接報導`, false, 0);
+  async toggleAuth() {
+    if (!window.cloudSync?.isConfigured) return alert("請先在 firebase-sync.js 填入 Firebase 設定碼");
+    if (this.user) {
+      if (confirm(`確定要登出 ${this.user.email || "Google 帳號"} 嗎？`)) {
+        await window.cloudSync.logout();
+        this.setStatus("已登出 Google 帳號");
+      }
+      return;
     }
+    try {
+      this.setStatus("正在開啟 Google 登入...", true);
+      await window.cloudSync.login();
+    } catch (err) {
+      this.setStatus(`登入失敗：${err?.message || "請重試"}`);
+    }
+  }
 
-    this.render(true);
+  async syncCloud() {
+    if (!this.user || !window.cloudSync) return;
+    this.setStatus("正在同步 Google 我的最愛...", true);
+    try {
+      const cloudFavs = await window.cloudSync.fetchAllFavorites();
+      const map = new Map(cloudFavs.map((it) => [it.id, { ...it, offlineStatus: it.offlineParagraphs?.length ? "ready" : "cloud-only" }]));
+      const toUpload = [];
+
+      this.saved.forEach((loc) => {
+        const cld = map.get(loc.id);
+        const locHas = loc.offlineParagraphs?.length > 0;
+        if (!cld) { map.set(loc.id, loc); toUpload.push(loc); }
+        else {
+          const merged = { ...cld, ...loc, offlineParagraphs: locHas ? loc.offlineParagraphs : (cld.offlineParagraphs || []), offlineStatus: (locHas || cld.offlineParagraphs?.length) ? "ready" : "cloud-only" };
+          map.set(loc.id, merged);
+          if (locHas && !cld.offlineParagraphs?.length) toUpload.push(merged);
+        }
+      });
+
+      this.saved = [...map.values()].sort((a, b) => (b.savedAt || 0) - (a.savedAt || 0));
+      this.saveFavs();
+      if (toUpload.length) await Promise.allSettled(toUpload.map((x) => window.cloudSync.syncFavoriteItem(x)));
+
+      const cloudSrc = await window.cloudSync.fetchSources();
+      if (cloudSrc?.length) {
+        const sMap = new Map([...cloudSrc, ...this.sources].map((s) => [s.url, s]));
+        this.sources = [...sMap.values()];
+        store.set("custom_rss_sources_v1", this.sources);
+      } else if (this.sources.length) {
+        await window.cloudSync.syncSources(this.sources);
+      }
+      this.render(true);
+      this.setStatus(`Google 雲端已同步（最愛 ${this.saved.length} 筆）`, false, this.cat === "saved" ? this.saved.length : this.articles.length);
+    } catch (e) {
+      this.setStatus(`雲端同步錯誤：${e?.message || "請檢查資料庫規則"}`);
+    }
+  }
+
+  /* 5. 資料載入、RSS 解析與 Google 線上搜尋備援 */
+  async fetchTimeout(url, ms = 7500) {
+    const ac = new AbortController();
+    const t = setTimeout(() => ac.abort(), ms);
+    try { return await fetch(url, { signal: ac.signal, cache: "no-store" }); } finally { clearTimeout(t); }
+  }
+
+  filterValid(list) {
+    const ids = this.sources.map((s) => s.id), names = new Set(this.sources.map((s) => s.name));
+    return (list || []).filter((it) => names.has(it.sourceName) || ids.some((id) => it.id?.startsWith(`${id}-`)));
   }
 
   async initData() {
-    if (this.sources.length === 0) {
-      this.articles = [];
-      this.saveLocalArticles([]);
-      this.setStatus("尚未訂閱任何 RSS 來源，可切換至「我的最愛」或新增來源", false, 0);
-      this.render(true);
-      return;
-    }
-
-    const localCached = this.filterByActiveSources(this.loadLocalArticles());
-    if (localCached.length > 0) {
-      this.articles = localCached;
-      this.saveLocalArticles(this.articles);
-      this.render(true);
-    } else {
-      this.renderSkeletons();
-    }
-
+    this.articles = this.filterValid(store.get("cached_articles_v2", []));
+    this.articles.length ? this.render(true) : this.renderSkeleton(4);
     try {
-      const res = await this.fetchWithTimeout(`./data/feeds.json?t=${Date.now()}`, 5000);
-      if (res.ok) {
-        const data = await res.json();
-        if (Array.isArray(data.items) && data.items.length > 0) {
-          const validServerItems = this.filterByActiveSources(data.items);
-          this.articles = this.mergeArticles(this.articles, validServerItems);
-          this.saveLocalArticles(this.articles);
-          this.render();
-        }
+      const r = await this.fetchTimeout(`./data/feeds.json?t=${Date.now()}`, 4500);
+      if (r.ok) {
+        const d = await r.json();
+        this.articles = this.merge(this.articles, this.filterValid(d.items));
+        store.set("cached_articles_v2", this.articles.slice(0, 120));
+        this.render();
       }
-    } catch (_) {}
-
+    } catch {}
     await this.fetchLiveRSS(this.articles.length > 0);
   }
 
-  async fetchWithTimeout(url, timeoutMs = 8000) {
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), timeoutMs);
-    try {
-      return await fetch(url, { signal: controller.signal, cache: "no-store" });
-    } finally {
-      clearTimeout(timer);
+  refreshAll() {
+    if (this.cat === "saved") return this.user ? this.syncCloud() : this.render(true);
+    if (this.query && !this.getFiltered().length) {
+      this.onlineCache.delete(this.query.toLowerCase());
+      return this.searchGoogleOnline(this.query);
     }
+    return this.fetchLiveRSS(false);
   }
 
-  async fetchLiveRSS(isBackground = false) {
-    if (this.activeCategory === "saved") {
-      if (this.currentUser) {
-        await this.syncWithGoogleCloud();
-      } else {
-        this.setStatus("我的最愛（登入 Google 帳號可跨裝置同步）", false, this.savedArticles.length);
-        this.render(true);
-      }
-      return;
+  async fetchLiveRSS(bg = false) {
+    this.articles = this.filterValid(this.articles);
+    if (!this.sources.length) {
+      store.set("cached_articles_v2", []);
+      this.setStatus("尚未訂閱 RSS 來源，請點右上角 ⚙️ 新增", false, 0);
+      return this.render(true);
     }
+    if (this.fetching) return;
+    this.fetching = true;
+    this.setStatus(bg ? "背景同步最新情報中..." : "正在抓取最新 RSS...", true, this.articles.length);
 
-    const prevCount = this.articles.length;
-    this.articles = this.filterByActiveSources(this.articles);
-    if (this.articles.length !== prevCount) {
-      this.saveLocalArticles(this.articles);
-      this.render(true);
-    }
+    const res = await Promise.allSettled(this.sources.map((s) => this.fetchFeed(s)));
+    const incoming = res.flatMap((r) => (r.status === "fulfilled" ? r.value : []));
+    this.fetching = false;
 
-    if (this.sources.length === 0) {
-      this.articles = [];
-      this.saveLocalArticles([]);
-      this.setStatus("尚未訂閱任何 RSS 來源，請點擊右上角 ⚙️ 新增", false, 0);
-      this.render(true);
-      return;
-    }
-
-    if (this.isFetching) return;
-    this.isFetching = true;
-
-    this.setStatus(
-      isBackground ? "正在背景同步最新即時情報..." : "正在連線各 RSS 來源抓取最新消息...",
-      true,
-      this.articles.length
-    );
-
-    const results = await Promise.allSettled(
-      this.sources.map((src) => this.fetchSingleSource(src))
-    );
-
-    const liveItems = [];
-    results.forEach((res) => {
-      if (res.status === "fulfilled" && Array.isArray(res.value)) {
-        liveItems.push(...res.value);
-      }
-    });
-
-    this.isFetching = false;
-
-    if (liveItems.length > 0) {
-      this.articles = this.filterByActiveSources(this.mergeArticles(this.articles, liveItems));
-      this.saveLocalArticles(this.articles);
-      const timeNow = new Date().toLocaleTimeString("zh-TW", { hour: "2-digit", minute: "2-digit" });
-      this.setStatus(`即時同步完成 · ${timeNow} 更新`, false, this.articles.length);
+    if (incoming.length) {
+      this.articles = this.filterValid(this.merge(this.articles, incoming));
+      store.set("cached_articles_v2", this.articles.slice(0, 120));
+      const t = new Date().toLocaleTimeString("zh-TW", { hour: "2-digit", minute: "2-digit" });
+      this.setStatus(`即時同步完成 · ${t} 更新`, false, this.articles.length);
       this.render();
-    } else if (this.articles.length > 0) {
-      this.articles = this.filterByActiveSources(this.articles);
-      this.saveLocalArticles(this.articles);
-      this.render();
-      this.setStatus("已顯示快取情報（部分來源暫時限流）", false, this.articles.length);
-    } else if (this.savedArticles.length > 0) {
-      this.setStatus("目前為離線狀態，可點擊「⭐ 我的最愛」閱讀已存文章", false, this.savedArticles.length);
-      this.render(true);
     } else {
-      this.setStatus("目前無法連線至 RSS 來源，顯示離線範例", false, 3);
-      this.articles = this.getFallbackItems();
+      this.setStatus(this.articles.length ? "已顯示快取情報" : "離線模式（可查看 ⭐ 我的最愛）", false, this.articles.length);
       this.render(true);
     }
   }
 
-  async fetchSingleSource(source, overrideUrl = null) {
-    const targetUrl = overrideUrl || source.url;
-
+  async fetchFeed(src, customUrl = null) {
+    const url = customUrl || src.url;
     try {
-      const r2jUrl = `https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(targetUrl)}`;
-      const res = await this.fetchWithTimeout(r2jUrl, 7500);
-      if (res.ok) {
-        const data = await res.json();
-        if (data.status === "ok" && Array.isArray(data.items) && data.items.length > 0) {
-          return data.items.slice(0, 15).map((item) => {
-            const title = (item.title || "無標題").trim();
-            const cleanSummary = (item.description || item.content || "")
-              .replace(/<[^>]*>/g, "")
-              .replace(/\s+/g, " ")
-              .trim();
-            const pubTime = item.pubDate
-              ? new Date(item.pubDate.replace(" ", "T") + "Z").getTime()
-              : Date.now();
-
-            return {
-              id: `${source.id}-${item.link || title}`,
-              category: source.category,
-              sourceName: source.name,
-              title,
-              link: item.link || "#",
-              summary: cleanSummary.slice(0, 120),
-              pubDate: Number.isNaN(pubTime) ? Date.now() : pubTime,
-              tags: this.extractMetadata(source.category, `${title} ${cleanSummary}`)
-            };
-          });
-        }
+      const r = await this.fetchTimeout(`https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(url)}`);
+      const d = await r.json();
+      if (d.status === "ok" && d.items?.length) {
+        return d.items.slice(0, 15).map((it) => this.normalizeItem(src, it.title, it.link, it.description || it.content, it.pubDate?.replace(" ", "T") + "Z"));
       }
-    } catch (_) {}
+    } catch {}
 
-    const xmlProxies = [
-      (u) => `https://api.allorigins.win/raw?url=${encodeURIComponent(u)}`,
-      (u) => `https://corsproxy.io/?${encodeURIComponent(u)}`
-    ];
-
-    for (const buildProxy of xmlProxies) {
+    for (const proxy of [`https://api.allorigins.win/raw?url=${encodeURIComponent(url)}`, `https://corsproxy.io/?${encodeURIComponent(url)}`]) {
       try {
-        const res = await this.fetchWithTimeout(buildProxy(targetUrl), 7500);
-        if (!res.ok) continue;
-        const xmlText = await res.text();
-        const xmlDoc = new DOMParser().parseFromString(xmlText, "text/xml");
-        const entries = [...xmlDoc.querySelectorAll("item, entry")].slice(0, 15);
-        if (entries.length === 0) continue;
-
-        return entries.map((node) => {
-          const title = node.querySelector("title")?.textContent?.trim() || "無標題";
-          const link = node.querySelector("link")?.textContent?.trim() ||
-                       node.querySelector("link")?.getAttribute("href") || "#";
-          const rawDesc = node.querySelector("description, summary, content")?.textContent || "";
-          const pubDateStr = node.querySelector("pubDate, updated, published")?.textContent || "";
-          const cleanSummary = rawDesc.replace(/<[^>]*>/g, "").replace(/\s+/g, " ").trim();
-          const parsedTime = pubDateStr ? new Date(pubDateStr).getTime() : Date.now();
-
-          return {
-            id: `${source.id}-${link}`,
-            category: source.category,
-            sourceName: source.name,
-            title,
-            link,
-            summary: cleanSummary.slice(0, 120),
-            pubDate: Number.isNaN(parsedTime) ? Date.now() : parsedTime,
-            tags: this.extractMetadata(source.category, `${title} ${cleanSummary}`)
-          };
-        });
-      } catch (_) {}
+        const r = await this.fetchTimeout(proxy);
+        if (!r.ok) continue;
+        const doc = new DOMParser().parseFromString(await r.text(), "text/xml");
+        const nodes = [...doc.querySelectorAll("item, entry")].slice(0, 15);
+        if (nodes.length) {
+          return nodes.map((n) => this.normalizeItem(
+            src,
+            n.querySelector("title")?.textContent,
+            n.querySelector("link")?.textContent || n.querySelector("link")?.getAttribute("href"),
+            n.querySelector("description, summary, content")?.textContent,
+            n.querySelector("pubDate, updated, published")?.textContent
+          ));
+        }
+      } catch {}
     }
-
     return [];
   }
 
-  mergeArticles(existingList, incomingList) {
+  normalizeItem(src, rawTitle, rawLink, rawDesc, rawDate) {
+    const title = (rawTitle || "無標題").trim();
+    const link = (rawLink || "#").trim();
+    const summary = (rawDesc || "").replace(/<[^>]*>/g, "").replace(/\s+/g, " ").trim().slice(0, 120);
+    const pubDate = rawDate && !Number.isNaN(new Date(rawDate).getTime()) ? new Date(rawDate).getTime() : Date.now();
+    return { id: `${src.id}-${link || title}`, category: src.category, sourceName: src.name, title, link, summary, pubDate, tags: this.extractTags(src.category, `${title} ${summary}`) };
+  }
+
+  merge(a, b) {
     const map = new Map();
-    [...existingList, ...incomingList].forEach((item) => {
-      const key = item.title.replace(/\s+/g, "").toLowerCase();
-      const prev = map.get(key);
-      if (!prev || item.pubDate >= prev.pubDate) {
-        map.set(key, item);
-      }
+    [...a, ...b].forEach((it) => {
+      const k = it.title.replace(/\s+/g, "").toLowerCase();
+      if (!map.has(k) || it.pubDate >= map.get(k).pubDate) map.set(k, it);
     });
-    return Array.from(map.values()).sort((a, b) => b.pubDate - a.pubDate);
+    return [...map.values()].sort((x, y) => y.pubDate - x.pubDate);
   }
 
-  extractMetadata(category, text) {
-    const tags = [];
-
-    if (category === "cosplay") {
-      const venueMatch = text.match(/(花博爭艷館|台大體育館|南港展覽館|世貿一館|高雄駁二|台中文化創意產業園區|松山文創園區|華山1914)/);
-      const priceMatch = text.match(/(NT\$\s?\d+|免費入場|單日票\s?\d+元?|\d{3}\s?元)/i);
-      const eventMatch = text.match(/(CWT-?\d*|FF\d+|PF\d+|GJ\d+|Fancy Frontier)/i);
-
-      if (eventMatch) tags.push(`🎭 ${eventMatch[0].toUpperCase()}`);
-      tags.push(`📍 ${venueMatch ? venueMatch[0] : "台灣場次（詳見內文）"}`);
-      tags.push(`🎫 ${priceMatch ? priceMatch[0] : "票價依官方公告"}`);
-    } else if (category === "anime") {
-      if (/第二季|第2期|續篇|續作|劇場版|動畫化/.test(text)) tags.push("🔥 續作 / 動畫化公告");
-      if (/新番|PV|視覺圖|聲優|放送/.test(text)) tags.push("📺 新番情報");
-    } else if (category === "jpop") {
-      if (/演唱會|巡演|LIVE|TOUR|巨蛋|Zepp|小巨蛋/i.test(text)) tags.push("🎤 演唱會 / 巡演");
-      if (/新曲|單曲|專輯|MV|配信|發行/.test(text)) tags.push("🎵 新曲發送");
+  extractTags(cat, text) {
+    if (cat === "cosplay") {
+      const ev = text.match(/(CWT-?\d*|FF\d+|PF\d+|GJ\d+|Fancy Frontier)/i);
+      const vn = text.match(/(花博爭艷館|台大體育館|南港展覽館|世貿一館|高雄駁二|台中文化創意產業園區|松山文創園區|華山1914)/);
+      const pr = text.match(/(NT\$\s?\d+|免費入場|單日票\s?\d+元?|\d{3}\s?元)/i);
+      return [ev && `🎭 ${ev[0].toUpperCase()}`, `📍 ${vn ? vn[0] : "台灣場次"}`, `🎫 ${pr ? pr[0] : "票價依公告"}`].filter(Boolean);
     }
-
-    return tags;
+    if (cat === "anime") return [/第二季|第2期|續篇|續作|劇場版|動畫化/.test(text) && "🔥 續作/動畫化", /新番|PV|視覺圖|聲優|放送/.test(text) && "📺 新番情報"].filter(Boolean);
+    if (cat === "jpop") return [/演唱會|巡演|LIVE|TOUR|巨蛋|Zepp|小巨蛋/i.test(text) && "🎤 演唱會/巡演", /新曲|單曲|專輯|MV|配信|發行/.test(text) && "🎵 新曲情報"].filter(Boolean);
+    return [];
   }
 
-  escapeHtml(str) {
-    return String(str)
-      .replace(/&/g, "&amp;")
-      .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;");
+  /* 6. 搜尋與 Google 線上備援 */
+  getFiltered() {
+    const q = this.query.toLowerCase();
+    const pool = this.cat === "saved" ? this.saved : this.articles;
+    return pool.filter((it) =>
+      (this.cat === "all" || this.cat === "saved" || it.category === this.cat) &&
+      (!q || it.title.toLowerCase().includes(q) || it.summary.toLowerCase().includes(q) || (it.tags || []).some((t) => t.toLowerCase().includes(q)))
+    );
   }
 
-  renderCardHtml(item, isFavoriteView = false) {
-    const catLabelMap = {
-      anime: { text: "日本動漫", badgeCls: "badge-anime", cardCls: "card-anime" },
-      cosplay: { text: "台灣 Cosplay", badgeCls: "badge-cosplay", cardCls: "card-cosplay" },
-      jpop: { text: "J-POP 藝人", badgeCls: "badge-jpop", cardCls: "card-jpop" },
-      google: { text: "🌐 Google 線上", badgeCls: "badge-google", cardCls: "card-google" }
-    };
+  onQueryOrTabChange() {
+    const matches = this.getFiltered();
+    if (this.cat === "saved") {
+      this.searchingOnline = false;
+      this.setStatus(this.user ? `已同步 Google（${this.user.email}）` : "本機我的最愛（登入 Google 可跨裝置同步）", false, matches.length);
+      return this.render(true);
+    }
+    if (!this.query || matches.length) {
+      this.searchingOnline = false;
+      this.searchSeq++;
+      return this.render(true);
+    }
+    if (this.onlineCache.has(this.query.toLowerCase())) {
+      this.searchingOnline = false;
+      return this.render(true);
+    }
+    this.searchingOnline = true;
+    this.render(true);
+    this.searchGoogleOnline(this.query);
+  }
 
-    const cat = catLabelMap[item.category] || catLabelMap.anime;
-    const timeText = new Date(item.pubDate).toLocaleDateString("zh-TW", {
-      month: "short", day: "numeric", hour: "2-digit", minute: "2-digit"
+  async searchGoogleOnline(q) {
+    const seq = ++this.searchSeq;
+    this.setStatus(`app 內無結果，正在 Google 線上搜尋「${q}」...`, true);
+    this.renderSkeleton(3);
+
+    const url = `https://news.google.com/rss/search?q=${encodeURIComponent(q)}&hl=zh-TW&gl=TW&ceid=TW:zh-Hant`;
+    const raw = await this.fetchFeed({ id: "google-live", category: "google", name: "Google 線上" }, url);
+    if (seq !== this.searchSeq) return;
+
+    const cleaned = raw.map((it) => {
+      const idx = it.title.lastIndexOf(" - ");
+      const publisher = idx > 0 && idx > it.title.length - 28 ? it.title.slice(idx + 3).trim() : "Google 線上搜尋";
+      const title = idx > 0 && idx > it.title.length - 28 ? it.title.slice(0, idx).trim() : it.title;
+      const txt = `${title} ${it.summary}`;
+      const type = /Cosplay|CWT|FF\d+|PF\d+|場次/i.test(txt) ? "cosplay" : /動畫|新番|漫畫|劇場版|第二季/.test(txt) ? "anime" : /演唱會|新曲|單曲|J-POP|巡演/i.test(txt) ? "jpop" : "google";
+      return { ...it, title, sourceName: publisher, tags: this.extractTags(type, txt) };
     });
-    const tagsHtml = (item.tags || [])
-      .map((tag) => `<span class="info-pill">${this.escapeHtml(tag)}</span>`)
-      .join("");
 
-    const savedItem = this.getSavedArticle(item.id);
-    const isSaved = Boolean(savedItem);
-    const isFetchingText = savedItem?.offlineStatus === "fetching";
+    this.onlineCache.set(q.toLowerCase(), cleaned);
+    this.searchingOnline = false;
+    this.setStatus(cleaned.length ? `Google 線上搜尋結果：「${q}」` : `無「${q}」直接報導`, false, cleaned.length);
+    this.render(true);
+  }
 
-    const saveBtnClass = isFetchingText
-      ? "btn-save-offline is-fetching"
-      : isSaved
-        ? "btn-save-offline is-saved"
-        : "btn-save-offline";
+    /* 7. 我的最愛、離線正文擷取與閱讀器 */
+  saveFavs() { store.set("saved_offline_articles_v1", this.saved); this.updateSavedTab(); }
+  updateSavedTab() { const t = document.querySelector('[data-category="saved"]'); if (t) t.textContent = `⭐ 我的最愛 (${this.saved.length})`; }
+  findArticle(id) {
+    return this.saved.find((x) => x.id === id) || this.articles.find((x) => x.id === id) || [...this.onlineCache.values()].flat().find((x) => x.id === id);
+  }
 
-    const saveBtnLabel = isFetchingText
-      ? "⏳ 下載內文中..."
-      : isSaved
-        ? "⭐ 已在最愛"
-        : "☆ 加入最愛";
+  async toggleFavorite(id) {
+    const idx = this.saved.findIndex((x) => x.id === id);
+    if (idx !== -1) {
+      this.saved.splice(idx, 1);
+      this.saveFavs();
+      this.render(true);
+      this.setStatus("已從我的最愛移除");
+      window.cloudSync?.removeFavoriteItem(id).catch(() => {});
+      return;
+    }
+    const target = this.findArticle(id);
+    if (!target) return;
+    const entry = { ...target, savedAt: Date.now(), offlineStatus: "fetching", offlineParagraphs: [] };
+    this.saved.unshift(entry);
+    this.saveFavs();
+    this.render(true);
+    this.setStatus("已加入我的最愛，正在下載離線內文...", true);
 
-    const readBtnHtml = isSaved
-      ? `<button type="button" class="btn-read-offline" data-id="${this.escapeHtml(item.id)}">📖 離線閱讀</button>`
-      : "";
+    const paras = await this.fetchFullText(target.link);
+    const cur = this.saved.find((x) => x.id === id);
+    if (!cur) return;
+    cur.offlineParagraphs = paras;
+    cur.offlineStatus = paras.length ? "ready" : "summary-only";
+    this.saveFavs();
+    this.render(true);
+    if (this.user) window.cloudSync?.syncFavoriteItem(cur).catch(() => {});
+    this.setStatus(paras.length ? `已離線保存全文（${paras.length} 段）並同步` : "已加入我的最愛並同步");
+  }
 
-    const redownloadBtnHtml = (isSaved && isFavoriteView)
-      ? `<button type="button" class="btn-redownload-offline ${isFetchingText ? "is-fetching" : ""}" data-id="${this.escapeHtml(item.id)}">🔄 重新下載</button>`
-      : "";
+  async redownloadOne(id, refreshReader = false) {
+    const item = this.saved.find((x) => x.id === id);
+    if (!item || !navigator.onLine) return this.setStatus("請先連線網路再重新下載");
+    item.offlineStatus = "fetching";
+    this.render(true);
+    const paras = await this.fetchFullText(item.link);
+    item.offlineParagraphs = paras;
+    item.offlineStatus = paras.length ? "ready" : "summary-only";
+    item.savedAt = Date.now();
+    this.saveFavs();
+    this.render(true);
+    if (this.user) window.cloudSync?.syncFavoriteItem(item).catch(() => {});
+    this.setStatus(paras.length ? `重新下載完成（${paras.length} 段全文）` : "已更新摘要內容");
+    if (refreshReader && this.reader.open) this.openReader(id);
+  }
+
+  async redownloadAll() {
+    if (!navigator.onLine) return this.setStatus("目前為離線狀態");
+    this.setStatus(`正在全部重新下載（${this.saved.length} 筆）...`, true);
+    for (const it of [...this.saved]) await this.redownloadOne(it.id);
+    this.setStatus("全部最愛離線內容重新下載完成", false, this.saved.length);
+  }
+
+  async fetchFullText(url) {
+    if (!url || url === "#" || !navigator.onLine) return [];
+    for (const proxy of [`https://api.allorigins.win/raw?url=${encodeURIComponent(url)}`, `https://corsproxy.io/?${encodeURIComponent(url)}`]) {
+      try {
+        const r = await this.fetchTimeout(proxy);
+        if (!r.ok) continue;
+        const doc = new DOMParser().parseFromString(await r.text(), "text/html");
+        doc.querySelectorAll("script,style,nav,header,footer,aside,iframe").forEach((e) => e.remove());
+        const root = doc.querySelector("article, main, .article-content, .news-content, .entry-content") || doc.body;
+        const paras = [...new Set([...root.querySelectorAll("p, h2, h3")].map((n) => n.textContent.replace(/\s+/g, " ").trim()).filter((t) => t.length >= 16 && t.length <= 800))];
+        if (paras.length >= 2) return paras.slice(0, 35);
+      } catch {}
+    }
+    return [];
+  }
+
+  openReader(id) {
+    const it = this.findArticle(id);
+    if (!it) return;
+    const paras = it.offlineParagraphs || [];
+    $("reader-tag").textContent = paras.length ? `⭐ 離線全文 (${paras.length} 段)` : "⭐ 離線摘要";
+    $("reader-body").innerHTML = `
+      <div class="card-meta"><span>${esc(it.sourceName)}</span><span>${new Date(it.savedAt || it.pubDate).toLocaleString("zh-TW", { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" })}</span></div>
+      <h2 class="reader-title">${esc(it.title)}</h2>
+      ${it.tags?.length ? `<div class="card-tags">${it.tags.map((t) => `<span class="info-pill">${esc(t)}</span>`).join("")}</div>` : ""}
+      <div class="reader-content">${paras.length ? paras.map((p) => `<p>${esc(p)}</p>`).join("") : `<p>${esc(it.summary)}</p><div class="reader-notice">💡 若從其他裝置同步此篇最愛，可點下方「🔄 重新下載」抓取完整內文。</div>`}</div>
+    `;
+    $("btn-reader-origin").href = it.link || "#";
+    $("btn-reader-remove").onclick = () => { this.toggleFavorite(it.id); this.reader.close(); };
+    $("btn-reader-redownload").onclick = () => this.redownloadOne(it.id, true);
+    this.reader.showModal();
+  }
+
+  /* 8. 畫面渲染與 RSS 來源管理 */
+  setStatus(text, syncing = false, count = null) {
+    $("status-banner").classList.toggle("is-syncing", syncing);
+    $("status-banner").innerHTML = `<span class="status-left"><span class="status-dot"></span><span>${esc(text)}</span></span>${typeof count === "number" ? `<span class="status-count">${count} 則</span>` : ""}`;
+  }
+
+  renderSkeleton(n) {
+    $("news-list").innerHTML = Array.from({ length: n }, () => `<div class="skeleton-card"><div class="skeleton-line w-35"></div><div class="skeleton-line w-90"></div><div class="skeleton-line w-70"></div></div>`).join("");
+  }
+
+  cardHTML(it, isFavTab = false) {
+    const map = { anime: ["日本動漫", "anime"], cosplay: ["台灣 Cosplay", "cosplay"], jpop: ["J-POP 藝人", "jpop"], google: ["🌐 Google 線上", "google"] };
+    const [label, cls] = map[it.category] || map.anime;
+    const saved = this.saved.find((x) => x.id === it.id);
+    const fetching = saved?.offlineStatus === "fetching";
+    const time = new Date(it.pubDate).toLocaleDateString("zh-TW", { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
 
     return `
-      <div class="news-card ${cat.cardCls} ${isSaved ? "is-saved" : ""}" data-id="${this.escapeHtml(item.id)}">
-        <div class="card-meta">
-          <span class="badge ${cat.badgeCls}">${cat.text} · ${this.escapeHtml(item.sourceName)}</span>
-          <span class="card-time">${timeText}</span>
-        </div>
-        <a class="card-title-link" href="${this.escapeHtml(item.link)}" target="_blank" rel="noopener noreferrer">
-          <h2 class="card-title">${this.escapeHtml(item.title)}</h2>
-        </a>
-        ${item.summary ? `<p class="card-summary">${this.escapeHtml(item.summary)}</p>` : ""}
-        ${tagsHtml ? `<div class="card-tags">${tagsHtml}</div>` : ""}
+      <div class="news-card card-${cls} ${saved ? "is-saved" : ""}" data-id="${esc(it.id)}">
+        <div class="card-meta"><span class="badge badge-${cls}">${label} · ${esc(it.sourceName)}</span><span class="card-time">${time}</span></div>
+        <a class="card-title-link" href="${esc(it.link)}" target="_blank" rel="noopener"><h2 class="card-title">${esc(it.title)}</h2></a>
+        ${it.summary ? `<p class="card-summary">${esc(it.summary)}</p>` : ""}
+        ${it.tags?.length ? `<div class="card-tags">${it.tags.map((t) => `<span class="info-pill">${esc(t)}</span>`).join("")}</div>` : ""}
         <div class="card-footer">
           <div class="card-actions-left">
-            <button type="button" class="${saveBtnClass}" data-id="${this.escapeHtml(item.id)}">${saveBtnLabel}</button>
-            ${readBtnHtml}
-            ${redownloadBtnHtml}
+            <button class="chip-btn ${fetching ? "is-blue" : saved ? "is-saved" : ""}" data-act="save" data-id="${esc(it.id)}">${fetching ? "⏳ 下載中" : saved ? "⭐ 已在最愛" : "☆ 加入最愛"}</button>
+            ${saved ? `<button class="chip-btn is-blue" data-act="read" data-id="${esc(it.id)}">📖 離線閱讀</button>` : ""}
+            ${saved && isFavTab ? `<button class="chip-btn is-green" data-act="redl" data-id="${esc(it.id)}">🔄 重新下載</button>` : ""}
           </div>
-          <a class="btn-open-origin" href="${this.escapeHtml(item.link)}" target="_blank" rel="noopener noreferrer">原文 ↗</a>
+          <a class="btn-open-origin" href="${esc(it.link)}" target="_blank" rel="noopener">原文 ↗</a>
         </div>
-      </div>
-    `;
+      </div>`;
   }
 
   render(force = false) {
-    const localFiltered = this.getLocalFiltered();
-    // 情況 A：在「⭐ 我的最愛」分頁
-    if (this.activeCategory === "saved") {
-      if (localFiltered.length === 0) {
-        this.newsListEl.innerHTML = `
-          <div class="empty-card">
-            <div>${this.searchQuery ? `我的最愛中找不到「${this.escapeHtml(this.searchQuery)}」` : "目前我的最愛還沒有任何文章"}</div>
-            <div>點擊情報卡片下方的「☆ 加入最愛」即可離線保存並同步至 Google 帳號</div>
-          </div>
-        `;
-        return;
-      }
-
-      const toolbarHtml = `
-        <div class="favorites-toolbar">
-          <span>${this.currentUser ? "☁️ 已連結 Google 雲端同步" : "📱 登入 Google 可跨裝置同步"}</span>
-          <button type="button" class="btn-batch-download" id="btn-batch-redownload">📥 全部重新下載離線內容</button>
-        </div>
-      `;
-      const cardsHtml = localFiltered.map((item) => this.renderCardHtml(item, true)).join("");
-      this.newsListEl.innerHTML = `${toolbarHtml}${cardsHtml}`;
+    const list = this.getFiltered();
+    if (this.cat === "saved") {
+      $("news-list").innerHTML = list.length
+        ? `<div class="favorites-toolbar"><span>${this.user ? "☁️ 已連結 Google 同步" : "📱 登入 Google 可跨裝置同步"}</span><button class="chip-btn is-saved" id="btn-batch-redownload">📥 全部重新下載</button></div>${list.map((it) => this.cardHTML(it, true)).join("")}`
+        : `<div class="empty-card"><div>尚無最愛文章，點擊卡片「☆ 加入最愛」即可離線保存並同步至 Google</div></div>`;
       return;
     }
 
-    // 情況 B：有搜尋字且本地無符合結果 -> 改顯示 Google 線上搜尋結果
-    if (this.searchQuery && localFiltered.length === 0) {
-      const googleWebUrl = `https://www.google.com/search?q=${encodeURIComponent(this.searchQuery)}`;
-
-      if (this.isSearchingOnline) {
-        this.lastRenderHash = `online-loading|${this.searchQuery}`;
-        this.renderSkeletons(3);
-        return;
-      }
-
-      const onlineItems = this.onlineSearchCache.get(this.searchQuery.toLowerCase()) || [];
-      const onlineSig = `online|${this.searchQuery}|${onlineItems.length}|${this.savedArticles.length}`;
-      if (!force && onlineSig === this.lastRenderHash) return;
-      this.lastRenderHash = onlineSig;
-
-      if (onlineItems.length > 0) {
-        const noticeHtml = `
-          <div class="google-search-notice">
-            <span>應用程式內無符合結果，已為您從 Google 線上擷取相關情報</span>
-          </div>
-        `;
-        const cardsHtml = onlineItems.map((item) => this.renderCardHtml(item, false)).join("");
-        const moreBtnHtml = `
-          <a class="google-web-btn" href="${googleWebUrl}" target="_blank" rel="noopener noreferrer">
-            前往 Google 網頁查看更多「${this.escapeHtml(this.searchQuery)}」結果 ↗
-          </a>
-        `;
-        this.newsListEl.innerHTML = `${noticeHtml}${cardsHtml}${moreBtnHtml}`;
-      } else {
-        this.newsListEl.innerHTML = `
-          <div class="empty-card">
-            <div>應用程式內與線上新聞均找不到「${this.escapeHtml(this.searchQuery)}」的直接報導</div>
-            <a class="google-web-btn" href="${googleWebUrl}" target="_blank" rel="noopener noreferrer">
-              直接使用 Google 網頁搜尋「${this.escapeHtml(this.searchQuery)}」↗
-            </a>
-          </div>
-        `;
-      }
+    if (this.query && !list.length) {
+      if (this.searchingOnline) return this.renderSkeleton(3);
+      const online = this.onlineCache.get(this.query.toLowerCase()) || [];
+      const webUrl = `https://www.google.com/search?q=${encodeURIComponent(this.query)}`;
+      $("news-list").innerHTML = online.length
+        ? `<div class="google-search-notice"><span>已自動從 Google 線上擷取相關結果</span></div>${online.map((it) => this.cardHTML(it)).join("")}<a class="google-web-btn" href="${webUrl}" target="_blank" rel="noopener">前往 Google 查看更多「${esc(this.query)}」↗</a>`
+        : `<div class="empty-card"><div>找不到「${esc(this.query)}」的直接報導</div><a class="google-web-btn" href="${webUrl}" target="_blank" rel="noopener">直接用 Google 網頁搜尋「${esc(this.query)}」↗</a></div>`;
       return;
     }
 
-    // 情況 C：顯示應用程式內訂閱情報
-    const signature = `${this.activeCategory}|${this.searchQuery}|${localFiltered.length}|${this.savedArticles.length}|${localFiltered[0]?.id || ""}`;
-    if (!force && signature === this.lastRenderHash) return;
-    this.lastRenderHash = signature;
+    const sig = `${this.cat}|${this.query}|${list.length}|${this.saved.length}|${list[0]?.id || ""}`;
+    if (!force && sig === this.lastHash) return;
+    this.lastHash = sig;
 
-    if (localFiltered.length === 0) {
-      this.newsListEl.innerHTML = `
-        <div class="empty-card">
-          <div>目前此分類沒有可顯示的情報<br/>可點擊右上角 ⚙️ 管理或新增 RSS 訂閱來源</div>
-        </div>
-      `;
-      return;
-    }
-
-    this.newsListEl.innerHTML = localFiltered.map((item) => this.renderCardHtml(item, false)).join("");
+    $("news-list").innerHTML = list.length
+      ? list.map((it) => this.cardHTML(it)).join("")
+      : `<div class="empty-card"><div>此分類暫無情報，可點擊右上角 ⚙️ 新增 RSS 來源</div></div>`;
   }
 
-  renderSourceList() {
-    const listEl = document.getElementById("rss-source-list");
-    listEl.innerHTML = this.sources.map((src, idx) => `
+  saveSources() {
+    store.set("custom_rss_sources_v1", this.sources);
+    if (this.user) window.cloudSync?.syncSources(this.sources).catch(() => {});
+  }
+
+  renderSources() {
+    $("rss-source-list").innerHTML = this.sources.map((s, i) => `
       <li class="rss-source-item">
-        <span>[${this.escapeHtml(src.category.toUpperCase())}] ${this.escapeHtml(src.name)}</span>
-        <button class="icon-btn" onclick="app.removeSource(${idx})">刪除</button>
-      </li>
-    `).join("");
+        <span>[${esc(s.category.toUpperCase())}] ${esc(s.name)}</span>
+        <button class="chip-btn is-danger" onclick="app.removeSource(${i})">刪除</button>
+      </li>`).join("");
   }
 
-  removeSource(index) {
-    const removed = this.sources[index];
-    if (!removed) return;
-
-    this.sources.splice(index, 1);
+  removeSource(i) {
+    const rm = this.sources.splice(i, 1)[0];
+    if (!rm) return;
     this.saveSources();
-
-    this.articles = this.articles.filter(
-      (item) => !(item.id?.startsWith(`${removed.id}-`) || item.sourceName === removed.name)
-    );
-    this.saveLocalArticles(this.articles);
-
-    this.renderSourceList();
+    this.articles = this.articles.filter((it) => !(it.id?.startsWith(`${rm.id}-`) || it.sourceName === rm.name));
+    store.set("cached_articles_v2", this.articles);
+    this.renderSources();
     this.render(true);
-    if (this.sources.length > 0) {
-      this.setStatus(`已移除「${removed.name}」及相關條目`, false, this.articles.length);
-    } else {
-      this.setStatus("尚未訂閱任何 RSS 來源，請點擊右上角 ⚙️ 新增", false, 0);
-    }
-  }
-
-  getFallbackItems() {
-    return [
-      {
-        id: "fallback-anime-1",
-        category: "anime",
-        sourceName: "動漫速報範例",
-        title: "《葬送的芙莉蓮》第二季製作決定！官方公開最新前導視覺圖",
-        link: "https://gnn.gamer.com.tw/",
-        summary: "官方正式宣布電視動畫第二季進入製作階段，預計將於明年公開更多聲優與播映檔期。",
-        pubDate: Date.now(),
-        tags: ["🔥 續作 / 動畫化公告", "📺 新番情報"]
-      },
-      {
-        id: "fallback-cosplay-1",
-        category: "cosplay",
-        sourceName: "台灣場次速報範例",
-        title: "開拓動漫祭 FF 場次資訊公開：花博爭艷館舉辦，一般入場門票 NT$250",
-        link: "https://www.f-2.com.tw/",
-        summary: "本次活動將於台北花博爭艷館登場，包含 Cosplay 攝影區規範與場刊門票資訊。",
-        pubDate: Date.now() - 3600000,
-        tags: ["🎭 FF", "📍 花博爭艷館", "🎫 NT$250"]
-      },
-      {
-        id: "fallback-jpop-1",
-        category: "jpop",
-        sourceName: "J-POP 情報範例",
-        title: "YOASOBI 亞洲巡迴演唱會台北站時間地點公布，同步釋出數位新曲 MV",
-        link: "https://natalie.mu/music",
-        summary: "日本雙人組合 YOASOBI 宣布舉辦全新巡迴演唱會，並於各大串流平台同步上架最新單曲。",
-        pubDate: Date.now() - 7200000,
-        tags: ["🎤 演唱會 / 巡演", "🎵 新曲發送"]
-      }
-    ];
+    this.setStatus(`已移除「${rm.name}」`, false, this.articles.length);
   }
 }
 
-const app = new NewsPlatformApp();
+window.app = new NewsApp();
