@@ -1,7 +1,7 @@
 /若已上傳自訂字體檔（例如 myfont.ttf），取消下方註解即可啟用
 @font-face {
   font-family: "MyCustomFont";
-  src: url("./.ttf") format("truetype");
+  src: url("./jf-openhuninn-2.1.ttf") format("truetype");
   font-weight: normal;
   font-style: normal;
   font-display: swap;
