@@ -404,34 +404,41 @@ class NewsApp {
     }
   }
 
-  async fetchFeed(src, customUrl = null) {
+    async fetchFeed(src, customUrl = null) {
     const url = customUrl || src.url;
-    try {
-      const r = await this.fetchTimeout(`https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(url)}`);
-      const d = await r.json();
-      if (d.status === "ok" && d.items?.length) {
-        return d.items.slice(0, 15).map((it) => this.normalizeItem(src, it.title, it.link, it.description || it.content, it.pubDate?.replace(" ", "T") + "Z"));
-      }
-    } catch {}
+    const parseXml = (xmlText) => {
+      const doc = new DOMParser().parseFromString(xmlText, "text/xml");
+      const nodes = [...doc.querySelectorAll("item, entry")].slice(0, 15);
+      if (!nodes.length) throw new Error("empty");
+      return nodes.map((n) => this.normalizeItem(
+        src,
+        n.querySelector("title")?.textContent,
+        n.querySelector("link")?.textContent || n.querySelector("link")?.getAttribute("href"),
+        n.querySelector("description, summary, content")?.textContent,
+        n.querySelector("pubDate, updated, published")?.textContent
+      ));
+    };
 
-    for (const proxy of [`https://api.allorigins.win/raw?url=${encodeURIComponent(url)}`, `https://corsproxy.io/?${encodeURIComponent(url)}`]) {
-      try {
-        const r = await this.fetchTimeout(proxy);
-        if (!r.ok) continue;
-        const doc = new DOMParser().parseFromString(await r.text(), "text/xml");
-        const nodes = [...doc.querySelectorAll("item, entry")].slice(0, 15);
-        if (nodes.length) {
-          return nodes.map((n) => this.normalizeItem(
-            src,
-            n.querySelector("title")?.textContent,
-            n.querySelector("link")?.textContent || n.querySelector("link")?.getAttribute("href"),
-            n.querySelector("description, summary, content")?.textContent,
-            n.querySelector("pubDate, updated, published")?.textContent
-          ));
-        }
-      } catch {}
+    const tasks = [
+      this.fetchTimeout(`https://api.allorigins.win/get?url=${encodeURIComponent(url)}`, 9000)
+        .then((r) => r.json())
+        .then((d) => { if (!d?.contents) throw new Error("no-contents"); return parseXml(d.contents); }),
+      this.fetchTimeout(`https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(url)}`, 9000)
+        .then((r) => { if (!r.ok) throw new Error("bad-status"); return r.text(); })
+        .then(parseXml),
+      this.fetchTimeout(`https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(url)}`, 8000)
+        .then((r) => r.json())
+        .then((d) => {
+          if (d.status !== "ok" || !d.items?.length) throw new Error("rss2json-fail");
+          return d.items.slice(0, 15).map((it) => this.normalizeItem(src, it.title, it.link, it.description || it.content, it.pubDate?.replace(" ", "T") + "Z"));
+        })
+    ];
+
+    try {
+      return await Promise.any(tasks);
+    } catch {
+      return [];
     }
-    return [];
   }
 
   normalizeItem(src, rawTitle, rawLink, rawDesc, rawDate) {
