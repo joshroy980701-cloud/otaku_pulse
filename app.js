@@ -643,50 +643,64 @@ class NewsApp {
 }
 
 window.app = new NewsApp();
-/* 自動裁切並匯出嚴格 512x512 標準 icon.png */
+/* 匯出真正 PNG 二進位編碼的 512x512 icon.png */
 (() => {
   const modal = document.getElementById("rss-modal");
-  if (!modal) return;
+  if (!modal || document.getElementById("icon-tools-box")) return;
+
   const box = document.createElement("div");
-  box.style.cssText = "margin-top:14px;padding-top:12px;border-top:1px solid rgba(255,255,255,.08);display:flex;justify-content:space-between;align-items:center;gap:8px";
+  box.id = "icon-tools-box";
+  box.style.cssText = "margin-top:14px;padding-top:12px;border-top:1px solid rgba(255,255,255,.08);display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center";
   box.innerHTML = `
-    <span style="font-size:0.76rem;color:#7f8ea3">App 安裝圖示標準化：</span>
     <label class="chip-btn is-blue" style="cursor:pointer">
-      🖼️ 轉成標準 512×512 icon.png
+      🖼️ 選圖轉 512×512 PNG
       <input type="file" id="icon-resizer-input" accept="image/*" hidden />
     </label>
+    <button type="button" class="chip-btn is-green" id="btn-gen-default-icon">✨ 產生預設 512×512 PNG</button>
   `;
   modal.appendChild(box);
+
+  const downloadCanvasPng = (canvas) => {
+    canvas.toBlob((blob) => {
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "icon.png";
+      a.click();
+      modal.close();
+      window.app?.setStatus("已匯出標準 512×512 PNG，請上傳至 GitHub 覆蓋 icon.png");
+    }, "image/png");
+  };
 
   box.querySelector("#icon-resizer-input").onchange = (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
     const img = new Image();
     img.onload = () => {
-      const canvas = document.createElement("canvas");
-      canvas.width = 512;
-      canvas.height = 512;
-      const size = Math.min(img.width, img.height);
-      canvas.getContext("2d").drawImage(
-        img,
-        (img.width - size) / 2,
-        (img.height - size) / 2,
-        size,
-        size,
-        0,
-        0,
-        512,
-        512
-      );
-      canvas.toBlob((blob) => {
-        const a = document.createElement("a");
-        a.href = URL.createObjectURL(blob);
-        a.download = "icon.png";
-        a.click();
-        modal.close();
-        window.app?.setStatus("已下載標準 512×512 的 icon.png，請上傳至 GitHub 覆蓋");
-      }, "image/png");
+      const canvas = Object.assign(document.createElement("canvas"), { width: 512, height: 512 });
+      const s = Math.min(img.width, img.height);
+      canvas.getContext("2d").drawImage(img, (img.width - s) / 2, (img.height - s) / 2, s, s, 0, 0, 512, 512);
+      downloadCanvasPng(canvas);
     };
     img.src = URL.createObjectURL(file);
+  };
+
+  box.querySelector("#btn-gen-default-icon").onclick = () => {
+    const canvas = Object.assign(document.createElement("canvas"), { width: 512, height: 512 });
+    const ctx = canvas.getContext("2d");
+    ctx.fillStyle = "#0b0e16";
+    ctx.fillRect(0, 0, 512, 512);
+    const g = ctx.createLinearGradient(0, 0, 512, 512);
+    g.addColorStop(0, "#38bdf8");
+    g.addColorStop(1, "#f472b6");
+    ctx.strokeStyle = g;
+    ctx.lineWidth = 28;
+    ctx.beginPath();
+    ctx.arc(256, 256, 148, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(256, 256, 56, 0, Math.PI * 2);
+    ctx.fill();
+    downloadCanvasPng(canvas);
   };
 })();
