@@ -30,6 +30,7 @@ class NewsApp {
     this.mountDynamicUI();
     this.initViewport();
     this.bindEvents();
+    this.initIconTools();
     this.initCloud();
     this.initData();
   }
@@ -156,7 +157,7 @@ class NewsApp {
     }, { passive: true });
   }
 
-  /* 3. 事件綁定（分類、防抖搜尋、卡片動作、RSS 設定） */
+  /* 3. 事件綁定 */
   bindEvents() {
     let timer;
     $("category-tabs").onclick = (e) => {
@@ -203,6 +204,60 @@ class NewsApp {
       e.target.reset();
       this.fetchLiveRSS(false);
     };
+  }
+
+  /* 3.5 內建標準 512x512 PNG 圖示匯出工具 */
+  initIconTools() {
+    const fileInput = $("icon-resizer-input");
+    const genBtn = $("btn-gen-default-icon");
+    const downloadPng = (canvas) => {
+      canvas.toBlob((blob) => {
+        if (!blob) return;
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "icon.png";
+        a.click();
+        $("rss-modal")?.close();
+        this.setStatus("已匯出標準 512×512 PNG，請上傳至 GitHub 覆蓋 icon.png");
+      }, "image/png");
+    };
+
+    if (fileInput) {
+      fileInput.onchange = (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const img = new Image();
+        img.onload = () => {
+          const canvas = Object.assign(document.createElement("canvas"), { width: 512, height: 512 });
+          const s = Math.min(img.width, img.height);
+          canvas.getContext("2d").drawImage(img, (img.width - s) / 2, (img.height - s) / 2, s, s, 0, 0, 512, 512);
+          downloadPng(canvas);
+        };
+        img.src = URL.createObjectURL(file);
+      };
+    }
+
+    if (genBtn) {
+      genBtn.onclick = () => {
+        const canvas = Object.assign(document.createElement("canvas"), { width: 512, height: 512 });
+        const ctx = canvas.getContext("2d");
+        ctx.fillStyle = "#0b0e16";
+        ctx.fillRect(0, 0, 512, 512);
+        const g = ctx.createLinearGradient(0, 0, 512, 512);
+        g.addColorStop(0, "#38bdf8");
+        g.addColorStop(1, "#f472b6");
+        ctx.strokeStyle = g;
+        ctx.lineWidth = 28;
+        ctx.beginPath();
+        ctx.arc(256, 256, 148, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(256, 256, 56, 0, Math.PI * 2);
+        ctx.fill();
+        downloadPng(canvas);
+      };
+    }
   }
 
   /* 4. Google 帳號頭像顯示與雲端雙向同步 */
@@ -643,64 +698,3 @@ class NewsApp {
 }
 
 window.app = new NewsApp();
-/* 匯出真正 PNG 二進位編碼的 512x512 icon.png */
-(() => {
-  const modal = document.getElementById("rss-modal");
-  if (!modal || document.getElementById("icon-tools-box")) return;
-
-  const box = document.createElement("div");
-  box.id = "icon-tools-box";
-  box.style.cssText = "margin-top:14px;padding-top:12px;border-top:1px solid rgba(255,255,255,.08);display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center";
-  box.innerHTML = `
-    <label class="chip-btn is-blue" style="cursor:pointer">
-      🖼️ 選圖轉 512×512 PNG
-      <input type="file" id="icon-resizer-input" accept="image/*" hidden />
-    </label>
-    <button type="button" class="chip-btn is-green" id="btn-gen-default-icon">✨ 產生預設 512×512 PNG</button>
-  `;
-  modal.appendChild(box);
-
-  const downloadCanvasPng = (canvas) => {
-    canvas.toBlob((blob) => {
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = "icon.png";
-      a.click();
-      modal.close();
-      window.app?.setStatus("已匯出標準 512×512 PNG，請上傳至 GitHub 覆蓋 Screenshot_2026-12-02-10-21-19-667_com.miui.gallery.png");
-    }, "image/png");
-  };
-
-  box.querySelector("#icon-resizer-input").onchange = (e) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    const img = new Image();
-    img.onload = () => {
-      const canvas = Object.assign(document.createElement("canvas"), { width: 512, height: 512 });
-      const s = Math.min(img.width, img.height);
-      canvas.getContext("2d").drawImage(img, (img.width - s) / 2, (img.height - s) / 2, s, s, 0, 0, 512, 512);
-      downloadCanvasPng(canvas);
-    };
-    img.src = URL.createObjectURL(file);
-  };
-
-  box.querySelector("#btn-gen-default-icon").onclick = () => {
-    const canvas = Object.assign(document.createElement("canvas"), { width: 512, height: 512 });
-    const ctx = canvas.getContext("2d");
-    ctx.fillStyle = "#0b0e16";
-    ctx.fillRect(0, 0, 512, 512);
-    const g = ctx.createLinearGradient(0, 0, 512, 512);
-    g.addColorStop(0, "#38bdf8");
-    g.addColorStop(1, "#f472b6");
-    ctx.strokeStyle = g;
-    ctx.lineWidth = 28;
-    ctx.beginPath();
-    ctx.arc(256, 256, 148, 0, Math.PI * 2);
-    ctx.stroke();
-    ctx.fillStyle = g;
-    ctx.beginPath();
-    ctx.arc(256, 256, 56, 0, Math.PI * 2);
-    ctx.fill();
-    downloadCanvasPng(canvas);
-  };
-})();
