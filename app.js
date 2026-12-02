@@ -173,7 +173,17 @@ class NewsApp {
     $("search-input").oninput = (e) => {
       clearTimeout(timer);
       const val = e.target.value.trim();
-      timer = setTimeout(() => { this.query = val; this.onQueryOrTabChange(); }, 160);
+      timer = setTimeout(() => { this.query = val; this.onQueryOrTabChange(); }, 180);
+    };
+
+    $("search-input").onkeydown = (e) => {
+      if (e.key === "Enter" && this.query && this.cat !== "saved") {
+        e.preventDefault();
+        this.forceOnline = true;
+        this.onlineCache.delete(this.query.toLowerCase());
+        this.searchingOnline = true;
+        this.searchGoogleOnline(this.query);
+      }
     };
 
     $("news-list").onclick = (e) => {
@@ -348,8 +358,8 @@ class NewsApp {
     }
   }
 
-  /* 5. 資料載入、多通道並發 RSS 解析與 Google 線上搜尋備援 */
-  async fetchTimeout(url, ms = 8500) {
+/* 5. 資料載入、多通道並發 RSS 解析與雙引擎線上搜尋 */
+  async fetchTimeout(url, ms = 9000) {
     const ac = new AbortController();
     const t = setTimeout(() => ac.abort(), ms);
     try { return await fetch(url, { signal: ac.signal, cache: "no-store" }); } finally { clearTimeout(t); }
@@ -412,33 +422,55 @@ class NewsApp {
     }
   }
 
+  unwrapLink(raw) {
+    try {
+      const u = new URL(raw);
+      if (u.hostname.includes("bing.com") && u.searchParams.get("url")) return u.searchParams.get("url");
+    } catch {}
+    return raw;
+  }
+
   async fetchFeed(src, customUrl = null) {
     const url = customUrl || src.url;
     const parseXml = (xmlText) => {
       const doc = new DOMParser().parseFromString(xmlText, "text/xml");
       const nodes = [...doc.querySelectorAll("item, entry")].slice(0, 15);
       if (!nodes.length) throw new Error("empty");
-      return nodes.map((n) => this.normalizeItem(
-        src,
-        n.querySelector("title")?.textContent,
-        n.querySelector("link")?.textContent || n.querySelector("link")?.getAttribute("href"),
-        n.querySelector("description, summary, content")?.textContent,
-        n.querySelector("pubDate, updated, published")?.textContent
-      ));
+      return nodes.map((n) => {
+        const rawLink = n.querySelector("link")?.textContent || n.querySelector("link")?.getAttribute("href") || "#";
+        const pubTag = n.getElementsByTagName("News:Source")[0]?.textContent || n.querySelector("source")?.textContent;
+        const itemSrc = pubTag ? { ...src, name: pubTag.trim() } : src;
+        return this.normalizeItem(
+          itemSrc,
+          n.querySelector("title")?.textContent,
+          this.unwrapLink(rawLink.trim()),
+          n.querySelector("description, summary, content")?.textContent,
+          n.querySelector("pubDate, updated, published")?.textContent
+        );
+      });
     };
 
     const tasks = [
-      this.fetchTimeout(`https://api.allorigins.win/get?url=${encodeURIComponent(url)}`, 9000)
+      this.fetchTimeout(`https://api.allorigins.win/get?url=${encodeURIComponent(url)}`, 9500)
         .then((r) => r.json())
         .then((d) => { if (!d?.contents) throw new Error("no-contents"); return parseXml(d.contents); }),
-      this.fetchTimeout(`https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(url)}`, 9000)
+      this.fetchTimeout(`https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(url)}`, 9500)
         .then((r) => { if (!r.ok) throw new Error("bad-status"); return r.text(); })
         .then(parseXml),
-      this.fetchTimeout(`https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(url)}`, 8000)
+      this.fetchTimeout(`https://corsproxy.io/?url=${encodeURIComponent(url)}`, 9000)
+        .then((r) => { if (!r.ok) throw new Error("corsproxy-fail"); return r.text(); })
+        .then(parseXml),
+      this.fetchTimeout(`https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(url)}`, 8500)
         .then((r) => r.json())
         .then((d) => {
           if (d.status !== "ok" || !d.items?.length) throw new Error("rss2json-fail");
-          return d.items.slice(0, 15).map((it) => this.normalizeItem(src, it.title, it.link, it.description || it.content, it.pubDate?.replace(" ", "T") + "Z"));
+          return d.items.slice(0, 15).map((it) => this.normalizeItem(
+            src,
+            it.title,
+            this.unwrapLink(it.link),
+            it.description || it.content,
+            it.pubDate?.replace(" ", "T") + "Z"
+          ));
         })
     ];
 
@@ -478,7 +510,7 @@ class NewsApp {
     return [];
   }
 
-  /* 6. 搜尋與 Google 線上備援 */
+  /* 6. 搜尋與雙引擎線上備援（Google 新聞 + Bing 新聞） */
   getFiltered() {
     const q = this.query.toLowerCase();
     const pool = this.cat === "saved" ? this.saved : this.articles;
@@ -512,25 +544,35 @@ class NewsApp {
 
   async searchGoogleOnline(q) {
     const seq = ++this.searchSeq;
-    this.setStatus(`正在 Google 線上搜尋「${q}」...`, true);
+    this.setStatus(`正在線上搜尋「${q}」最新報導...`, true);
     this.renderSkeleton(3);
 
-    const url = `https://news.google.com/rss/search?q=${encodeURIComponent(q)}&hl=zh-TW&gl=TW&ceid=TW:zh-Hant`;
-    const raw = await this.fetchFeed({ id: "google-live", category: "google", name: "Google 線上" }, url);
+    const gUrl = `https://news.google.com/rss/search?q=${encodeURIComponent(q)}&hl=zh-TW&gl=TW&ceid=TW:zh-Hant`;
+    const bUrl = `https://www.bing.com/news/search?q=${encodeURIComponent(q)}&format=rss&mkt=zh-TW`;
+
+    const [gRes, bRes] = await Promise.allSettled([
+      this.fetchFeed({ id: "google-live", category: "google", name: "Google 新聞" }, gUrl),
+      this.fetchFeed({ id: "bing-live", category: "google", name: "Bing 新聞" }, bUrl)
+    ]);
     if (seq !== this.searchSeq) return;
 
-    const cleaned = raw.map((it) => {
+    const raw = [
+      ...(gRes.status === "fulfilled" ? gRes.value : []),
+      ...(bRes.status === "fulfilled" ? bRes.value : [])
+    ];
+
+    const cleaned = this.merge([], raw.map((it) => {
       const idx = it.title.lastIndexOf(" - ");
-      const publisher = idx > 0 && idx > it.title.length - 28 ? it.title.slice(idx + 3).trim() : "Google 線上搜尋";
+      const publisher = idx > 0 && idx > it.title.length - 28 ? it.title.slice(idx + 3).trim() : it.sourceName;
       const title = idx > 0 && idx > it.title.length - 28 ? it.title.slice(0, idx).trim() : it.title;
       const txt = `${title} ${it.summary}`;
       const type = /Cosplay|CWT|FF\d+|PF\d+|場次/i.test(txt) ? "cosplay" : /動畫|新番|漫畫|劇場版|第二季/.test(txt) ? "anime" : /演唱會|新曲|單曲|J-POP|巡演/i.test(txt) ? "jpop" : "google";
       return { ...it, title, sourceName: publisher, tags: this.extractTags(type, txt) };
-    });
+    }));
 
     this.onlineCache.set(q.toLowerCase(), cleaned);
     this.searchingOnline = false;
-    this.setStatus(cleaned.length ? `Google 線上搜尋結果：「${q}」` : `無「${q}」直接報導`, false, cleaned.length);
+    this.setStatus(cleaned.length ? `線上搜尋結果：「${q}」` : `無「${q}」直接報導`, false, cleaned.length);
     this.render(true);
   }
 
@@ -637,7 +679,7 @@ class NewsApp {
   }
 
   cardHTML(it, isFavTab = false) {
-    const map = { anime: ["日本動漫", "anime"], cosplay: ["台灣 Cosplay", "cosplay"], jpop: ["J-POP 藝人", "jpop"], google: ["🌐 Google 線上", "google"] };
+    const map = { anime: ["日本動漫", "anime"], cosplay: ["台灣 Cosplay", "cosplay"], jpop: ["J-POP 藝人", "jpop"], google: ["🌐 線上搜尋", "google"] };
     const [label, cls] = map[it.category] || map.anime;
     const saved = this.saved.find((x) => x.id === it.id);
     const fetching = saved?.offlineStatus === "fetching";
@@ -674,7 +716,7 @@ class NewsApp {
       const online = this.onlineCache.get(this.query.toLowerCase()) || [];
       const webUrl = `https://www.google.com/search?q=${encodeURIComponent(this.query)}`;
       $("news-list").innerHTML = online.length
-        ? `<div class="google-search-notice"><span>已自動從 Google 線上擷取相關結果</span></div>${online.map((it) => this.cardHTML(it)).join("")}<a class="google-web-btn" href="${webUrl}" target="_blank" rel="noopener">前往 Google 查看更多「${esc(this.query)}」↗</a>`
+        ? `<div class="google-search-notice"><span>已從線上新聞頻道擷取最新報導</span></div>${online.map((it) => this.cardHTML(it)).join("")}<a class="google-web-btn" href="${webUrl}" target="_blank" rel="noopener">前往 Google 查看更多「${esc(this.query)}」↗</a>`
         : `<div class="empty-card"><div>找不到「${esc(this.query)}」的直接報導</div><a class="google-web-btn" href="${webUrl}" target="_blank" rel="noopener">直接用 Google 網頁搜尋「${esc(this.query)}」↗</a></div>`;
       return;
     }
@@ -684,7 +726,7 @@ class NewsApp {
     this.lastHash = sig;
 
     const onlineBar = this.query
-      ? `<div class="google-search-notice"><span>本機找到 ${list.length} 則相關情報</span><button class="chip-btn is-green" id="btn-force-google">🌐 改用 Google 線上搜尋</button></div>`
+      ? `<div class="google-search-notice"><span>本機找到 ${list.length} 則相關情報</span><button class="chip-btn is-green" id="btn-force-google">🌐 改用線上新聞搜尋</button></div>`
       : "";
     $("news-list").innerHTML = list.length
       ? `${onlineBar}${list.map((it) => this.cardHTML(it)).join("")}`
