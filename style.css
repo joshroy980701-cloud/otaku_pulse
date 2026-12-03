@@ -1,10 +1,9 @@
-/* 若已上傳自訂字體檔（例如 myfont.ttf），取消下方註解即可套用
+若已上傳自訂字體檔（例如 myfont.ttf），取消下方註解即可套用
 @font-face {
   font-family: "MyCustomFont";
-  src: url("./myfont.ttf") format("truetype");
+  src: url("./jf-openhuninn-2.1.ttf") format("truetype");
   font-display: swap;
 }
-*/
 
 :root {
   --bg: #07090e;
