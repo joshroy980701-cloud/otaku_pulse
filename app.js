@@ -21,6 +21,17 @@ const RULES = {
   }
 };
 
+/* 精簡 1.8px 向量微圖示庫 */
+const svg = (d, fill = "none") => `<svg viewBox="0 0 24 24" fill="${fill}" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+const ICO = {
+  mark: svg('<path d="M19 21l-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>'),
+  marked: svg('<path d="M19 21l-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>', "currentColor"),
+  book: svg('<path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>'),
+  sync: svg('<path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/>'),
+  ext: svg('<path d="M7 17L17 7"/><path d="M7 7h10v10"/>'),
+  trash: svg('<path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>')
+};
+
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const store = {
@@ -71,11 +82,11 @@ class NewsApp {
       id: "offline-reader-modal",
       innerHTML: `
         <div class="reader-shell">
-          <div class="reader-header"><span class="ghost-btn is-saved" id="reader-tag">★ 離線收藏</span><button class="icon-btn" id="btn-close-reader">✕</button></div>
+          <div class="reader-header"><span class="pill-btn is-saved" id="reader-tag">${ICO.marked}<span>離線收藏</span></span><button class="icon-btn" id="btn-close-reader">✕</button></div>
           <div class="reader-body" id="reader-body"></div>
           <div class="reader-footer">
-            <button class="ghost-btn is-danger" id="btn-reader-remove">移除收藏</button>
-            <div style="display:flex;gap:8px"><button class="ghost-btn is-green" id="btn-reader-redownload">↻ 重新抓取</button><a class="ghost-btn is-blue" id="btn-reader-origin" target="_blank" rel="noopener">原文 ↗</a></div>
+            <button class="pill-btn is-danger" id="btn-reader-remove">${ICO.trash}<span>移除收藏</span></button>
+            <div style="display:flex;gap:8px"><button class="pill-btn is-sync" id="btn-reader-redownload">${ICO.sync}<span>重新抓取</span></button><a class="pill-btn is-read" id="btn-reader-origin" target="_blank" rel="noopener"><span>原文</span>${ICO.ext}</a></div>
           </div>
         </div>`
     });
@@ -549,12 +560,12 @@ class NewsApp {
     const it = this.findArticle(id);
     if (!it) return;
     const paras = it.offlineParagraphs || [];
-    $("reader-tag").textContent = paras.length ? `★ 離線全文 · ${paras.length} 段` : "★ 離線摘要";
+    $("reader-tag").innerHTML = `${ICO.marked}<span>${paras.length ? `離線全文 · ${paras.length} 段` : "離線摘要"}</span>`;
     $("reader-body").innerHTML = `
       <div class="card-meta"><span>${esc(it.sourceName)}</span><span>${new Date(it.savedAt || it.pubDate).toLocaleString("zh-TW", { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" })}</span></div>
       <h2 class="reader-title">${esc(it.title)}</h2>
       ${it.tags?.length ? `<div class="card-tags">${it.tags.map((t) => `<span class="info-pill">${esc(t)}</span>`).join("")}</div>` : ""}
-      <div class="reader-content">${paras.length ? paras.map((p) => `<p>${esc(p)}</p>`).join("") : `<p>${esc(it.summary)}</p><div class="reader-notice">若從其他裝置同步此篇收藏，可點下方「↻ 重新抓取」下載完整內文。</div>`}</div>`;
+      <div class="reader-content">${paras.length ? paras.map((p) => `<p>${esc(p)}</p>`).join("") : `<p>${esc(it.summary)}</p><div class="reader-notice">若從其他裝置同步此篇收藏，可點下方「重新抓取」下載完整內文。</div>`}</div>`;
     $("btn-reader-origin").href = it.link || "#";
     $("btn-reader-remove").onclick = () => { this.toggleFavorite(it.id); this.reader.close(); };
     $("btn-reader-redownload").onclick = () => this.redownloadOne(it.id, true);
@@ -574,6 +585,8 @@ class NewsApp {
     const cls = ["anime", "cosplay", "jpop", "google"].includes(it.category) ? it.category : "anime";
     const saved = this.saved.find((x) => x.id === it.id), fetching = saved?.offlineStatus === "fetching";
     const time = new Date(it.pubDate).toLocaleDateString("zh-TW", { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
+    const saveInner = fetching ? `<span class="btn-spin"></span><span>保存中</span>` : saved ? `${ICO.marked}<span>已收藏</span>` : `${ICO.mark}<span>收藏</span>`;
+
     return `
       <article class="news-card card-${cls} ${saved ? "is-saved" : ""}" data-id="${esc(it.id)}">
         <div class="card-meta"><span class="source-tag"><span class="cat-dot"></span><span class="source-name">${esc(it.sourceName)}</span></span><span class="card-time">${time}</span></div>
@@ -582,11 +595,11 @@ class NewsApp {
         ${it.tags?.length ? `<div class="card-tags">${it.tags.map((t) => `<span class="info-pill">${esc(t)}</span>`).join("")}</div>` : ""}
         <div class="card-footer">
           <div class="card-actions-left">
-            <button class="action-link ${fetching ? "is-blue" : saved ? "is-saved" : ""}" data-act="save" data-id="${esc(it.id)}">${fetching ? "⏳ 保存中" : saved ? "★ 已收藏" : "☆ 收藏"}</button>
-            ${saved ? `<button class="action-link is-blue" data-act="read" data-id="${esc(it.id)}">📖 離線閱讀</button>` : ""}
-            ${saved && isFav ? `<button class="action-link is-green" data-act="redl" data-id="${esc(it.id)}">↻ 重新抓取</button>` : ""}
+            <button class="pill-btn ${fetching ? "is-fetching" : saved ? "is-saved" : ""}" data-act="save" data-id="${esc(it.id)}">${saveInner}</button>
+            ${saved ? `<button class="pill-btn is-read" data-act="read" data-id="${esc(it.id)}">${ICO.book}<span>離線閱讀</span></button>` : ""}
+            ${saved && isFav ? `<button class="pill-btn is-sync" data-act="redl" data-id="${esc(it.id)}">${ICO.sync}<span>重新抓取</span></button>` : ""}
           </div>
-          <a class="action-link" href="${esc(it.link)}" target="_blank" rel="noopener">原文 ↗</a>
+          <a class="pill-btn is-origin" href="${esc(it.link)}" target="_blank" rel="noopener"><span>原文</span>${ICO.ext}</a>
         </div>
       </article>`;
   }
@@ -595,8 +608,8 @@ class NewsApp {
     const list = this.getFiltered();
     if (this.cat === "saved") {
       $("news-list").innerHTML = list.length
-        ? `<div class="favorites-toolbar"><span>${this.user ? "☁️ 已連結 Google 雲端同步" : "登入 Google 可跨裝置同步收藏"}</span><button class="ghost-btn is-saved" id="btn-batch-redownload">↻ 全部更新</button></div>${list.map((it) => this.cardHTML(it, true)).join("")}`
-        : `<div class="empty-card"><div>尚無收藏文章，點擊卡片左下角「☆ 收藏」即可離線保存</div></div>`;
+        ? `<div class="favorites-toolbar"><span>${this.user ? "☁️ 已連結 Google 雲端同步" : "登入 Google 可跨裝置同步收藏"}</span><button class="pill-btn is-saved" id="btn-batch-redownload">${ICO.sync}<span>全部更新</span></button></div>${list.map((it) => this.cardHTML(it, true)).join("")}`
+        : `<div class="empty-card"><div>尚無收藏文章，點擊卡片左下角「收藏」即可離線保存</div></div>`;
       return;
     }
 
@@ -613,12 +626,12 @@ class NewsApp {
     if (!force && sig === this.lastHash) return;
     this.lastHash = sig;
 
-    const bar = this.query ? `<div class="google-search-notice"><span>本機符合 ${list.length} 則</span><button class="ghost-btn is-green" id="btn-force-google">🌐 改用線上新聞搜尋</button></div>` : "";
+    const bar = this.query ? `<div class="google-search-notice"><span>本機符合 ${list.length} 則</span><button class="pill-btn is-sync" id="btn-force-google">${ICO.sync}<span>改用線上新聞搜尋</span></button></div>` : "";
     $("news-list").innerHTML = list.length ? `${bar}${list.map((it) => this.cardHTML(it)).join("")}` : `<div class="empty-card"><div>此分類暫無符合主體的情報，可下拉刷新或點擊右上角 ⚙️ 新增來源</div></div>`;
   }
 
   saveSources() { store.set("custom_rss_sources_v1", this.sources); if (this.user) window.cloudSync?.syncSources(this.sources).catch(() => {}); }
-  renderSources() { $("rss-source-list").innerHTML = this.sources.map((s, i) => `<li class="rss-source-item"><span>[${esc(s.category.toUpperCase())}] ${esc(s.name)}</span><button class="ghost-btn is-danger" onclick="app.removeSource(${i})">刪除</button></li>`).join(""); }
+  renderSources() { $("rss-source-list").innerHTML = this.sources.map((s, i) => `<li class="rss-source-item"><span>[${esc(s.category.toUpperCase())}] ${esc(s.name)}</span><button class="pill-btn is-danger" onclick="app.removeSource(${i})">刪除</button></li>`).join(""); }
   removeSource(i) {
     const rm = this.sources.splice(i, 1)[0];
     if (!rm) return;
