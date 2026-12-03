@@ -27,6 +27,7 @@ const FONT_SCALES = [
   { label: "標準", size: "0.96rem" },
   { label: "大字", size: "1.06rem" }
 ];
+const PAGE_SIZE = 20;
 
 const svg = (d, fill = "none") => `<svg viewBox="0 0 24 24" fill="${fill}" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
 const ICO = {
@@ -40,6 +41,7 @@ const ICO = {
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const cssEsc = (s) => (window.CSS?.escape ? CSS.escape(s) : String(s).replace(/"/g, '\\"'));
 const store = {
   get: (k, fb) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : fb; } catch { return fb; } },
   set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
@@ -50,7 +52,10 @@ class NewsApp {
     this.sources = store.get("custom_rss_sources_v1", [...DEFAULT_SOURCES]);
     this.articles = [];
     this.saved = store.get("saved_offline_articles_v1", []);
+    this.savedMap = new Map(this.saved.map((x) => [x.id, x]));
     this.onlineCache = new Map();
+    this.parser = new DOMParser();
+
     this.cat = "all";
     this.query = "";
     this.user = null;
@@ -58,6 +63,7 @@ class NewsApp {
     this.fetching = this.searchingOnline = this.forceOnline = false;
     this.searchSeq = 0;
     this.lastHash = "";
+    this.batchState = { items: [], cursor: 0, isFav: false };
 
     this.mountUI();
     this.initViewport();
@@ -111,9 +117,15 @@ class NewsApp {
     this.reader.onclick = (e) => { if (e.target === this.reader) this.reader.close(); };
 
     const bodyEl = $("reader-body"), barEl = $("reader-progress");
+    let progRaf = false;
     bodyEl.addEventListener("scroll", () => {
-      const max = bodyEl.scrollHeight - bodyEl.clientHeight;
-      barEl.style.transform = `scaleX(${max > 0 ? Math.min(1, bodyEl.scrollTop / max) : 0})`;
+      if (progRaf) return;
+      progRaf = true;
+      requestAnimationFrame(() => {
+        progRaf = false;
+        const max = bodyEl.scrollHeight - bodyEl.clientHeight;
+        barEl.style.transform = `scaleX(${max > 0 ? Math.min(1, bodyEl.scrollTop / max) : 0})`;
+      });
     }, { passive: true });
 
     $("btn-reader-font").onclick = () => {
@@ -127,23 +139,41 @@ class NewsApp {
 
   initViewport() {
     const vp = $("scroll-viewport"), content = $("scroll-content"), topBtn = $("btn-top"), badge = $("hz-badge");
-    let frames = 0, lastT = performance.now(), curHz = 60, topShown = false;
+    let curHz = 60, topShown = false;
 
-    const tick = (now) => {
-      frames++;
-      if (now - lastT >= 500) {
-        const raw = Math.round((frames * 1000) / (now - lastT));
-        const hz = [60, 90, 120, 144].reduce((a, b) => Math.abs(b - raw) < Math.abs(a - raw) ? b : a);
-        if (hz !== curHz) badge.textContent = `${(curHz = hz)} Hz`;
-        frames = 0; lastT = now;
-      }
+    /* 隨選螢幕刷新率偵測：取樣 1.4 秒後自動休眠，零待機耗電 */
+    const sampleHz = () => {
+      let frames = 0, start = performance.now(), active = true;
+      setTimeout(() => { active = false; }, 1400);
+      const tick = (now) => {
+        frames++;
+        if (now - start >= 450) {
+          const raw = Math.round((frames * 1000) / (now - start));
+          const hz = [60, 90, 120, 144].reduce((a, b) => Math.abs(b - raw) < Math.abs(a - raw) ? b : a);
+          if (hz !== curHz) badge.textContent = `${(curHz = hz)} Hz`;
+          frames = 0; start = now;
+        }
+        if (active) requestAnimationFrame(tick);
+      };
       requestAnimationFrame(tick);
     };
-    requestAnimationFrame(tick);
+    sampleHz();
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) sampleHz(); });
 
+    /* 漸進式分批渲染觀察器 */
+    this.io = new IntersectionObserver((entries) => {
+      if (entries[0]?.isIntersecting) this.appendNextBatch();
+    }, { root: vp, rootMargin: "320px" });
+
+    let scrollRaf = false;
     vp.addEventListener("scroll", () => {
-      const show = vp.scrollTop >= 320;
-      if (show !== topShown) topBtn.classList.toggle("hidden", !(topShown = show));
+      if (scrollRaf) return;
+      scrollRaf = true;
+      requestAnimationFrame(() => {
+        scrollRaf = false;
+        const show = vp.scrollTop >= 320;
+        if (show !== topShown) topBtn.classList.toggle("hidden", !(topShown = show));
+      });
     }, { passive: true });
     topBtn.onclick = () => vp.scrollTo({ top: 0, behavior: "smooth" });
 
@@ -244,12 +274,16 @@ class NewsApp {
       const link = e.target.closest(".card-title-link");
       if (link && (this.cat === "saved" || !navigator.onLine)) {
         const id = link.closest(".news-card")?.dataset.id;
-        if (id && this.saved.some((x) => x.id === id)) { e.preventDefault(); this.openReader(id); }
+        if (id && this.savedMap.has(id)) { e.preventDefault(); this.openReader(id); }
       }
     };
 
     $("btn-rss-settings").onclick = () => { this.renderSources(); $("rss-modal").showModal(); };
     $("btn-close-modal").onclick = () => $("rss-modal").close();
+    $("rss-source-list").onclick = (e) => {
+      const del = e.target.closest("[data-del]");
+      if (del) this.removeSource(Number(del.dataset.del));
+    };
     $("add-rss-form").onsubmit = (e) => {
       e.preventDefault();
       this.sources.push({ id: `custom-${Date.now()}`, category: $("rss-category").value, name: $("rss-name").value.trim(), url: $("rss-url").value.trim() });
@@ -349,18 +383,22 @@ class NewsApp {
     } catch (e) { this.setStatus(`同步錯誤：${e?.message || "請檢查資料庫規則"}`); }
   }
 
-  async fetchTimeout(url, ms = 9000) {
+  fetchTimeout(url, ms = 8500, parentSig = null) {
     const ac = new AbortController(), t = setTimeout(() => ac.abort(), ms);
-    try { return await fetch(url, { signal: ac.signal, cache: "no-store" }); } finally { clearTimeout(t); }
+    if (parentSig) parentSig.addEventListener("abort", () => ac.abort(), { once: true });
+    return fetch(url, { signal: ac.signal, cache: "no-store" }).finally(() => clearTimeout(t));
   }
 
-  raceText(url, ms = 9000) {
-    const enc = encodeURIComponent(url), ok = (r) => { if (!r.ok) throw 0; return r.text(); };
+  /* 競速擷取並自動熔斷落敗連線 */
+  raceText(url, ms = 8500, parentSig = null) {
+    const enc = encodeURIComponent(url), group = new AbortController();
+    if (parentSig) parentSig.addEventListener("abort", () => group.abort(), { once: true });
+    const ok = (r) => { if (!r.ok) throw 0; return r.text(); };
     return Promise.any([
-      this.fetchTimeout(`https://api.allorigins.win/get?url=${enc}`, ms).then((r) => r.json()).then((d) => { if (!d?.contents) throw 0; return d.contents; }),
-      this.fetchTimeout(`https://api.codetabs.com/v1/proxy?quest=${enc}`, ms).then(ok),
-      this.fetchTimeout(`https://corsproxy.io/?url=${enc}`, ms).then(ok)
-    ]);
+      this.fetchTimeout(`https://api.allorigins.win/get?url=${enc}`, ms, group.signal).then((r) => r.json()).then((d) => { if (!d?.contents) throw 0; return d.contents; }),
+      this.fetchTimeout(`https://api.codetabs.com/v1/proxy?quest=${enc}`, ms, group.signal).then(ok),
+      this.fetchTimeout(`https://corsproxy.io/?url=${enc}`, ms, group.signal).then(ok)
+    ]).finally(() => group.abort());
   }
 
   filterValid(list) {
@@ -383,7 +421,9 @@ class NewsApp {
         this.render();
       }
     } catch {}
-    await this.fetchLiveRSS(this.articles.length > 0);
+    const bg = this.articles.length > 0;
+    if (bg && "requestIdleCallback" in window) requestIdleCallback(() => this.fetchLiveRSS(true), { timeout: 1500 });
+    else await this.fetchLiveRSS(bg);
   }
 
   refreshAll() {
@@ -421,15 +461,15 @@ class NewsApp {
   }
 
   async fetchFeed(src, customUrl = null, filter = false) {
-    const url = customUrl || src.url;
+    const url = customUrl || src.url, feedGroup = new AbortController();
     const finish = (items) => {
       if (!filter) return items;
       const kept = items.filter((it) => this.isRelevant(src, it.title, it.summary));
       return { items: kept, dropped: items.length - kept.length };
     };
 
-    const xmlTask = this.raceText(url).then((xml) => {
-      const nodes = [...new DOMParser().parseFromString(xml, "text/xml").querySelectorAll("item, entry")].slice(0, 22);
+    const xmlTask = this.raceText(url, 8500, feedGroup.signal).then((xml) => {
+      const nodes = [...this.parser.parseFromString(xml, "text/xml").querySelectorAll("item, entry")].slice(0, 22);
       if (!nodes.length) throw 0;
       return finish(nodes.map((n) => {
         const pub = n.getElementsByTagName("News:Source")[0]?.textContent || n.querySelector("source")?.textContent;
@@ -443,13 +483,16 @@ class NewsApp {
       }));
     });
 
-    const jsonTask = this.fetchTimeout(`https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(url)}`, 8500).then((r) => r.json()).then((d) => {
-      if (d.status !== "ok" || !d.items?.length) throw 0;
-      return finish(d.items.slice(0, 22).map((it) => this.normalizeItem(src, it.title, this.unwrapLink(it.link), it.description || it.content, it.pubDate?.replace(" ", "T") + "Z")));
-    });
+    const jsonTask = this.fetchTimeout(`https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(url)}`, 8000, feedGroup.signal)
+      .then((r) => r.json())
+      .then((d) => {
+        if (d.status !== "ok" || !d.items?.length) throw 0;
+        return finish(d.items.slice(0, 22).map((it) => this.normalizeItem(src, it.title, this.unwrapLink(it.link), it.description || it.content, it.pubDate?.replace(" ", "T") + "Z")));
+      });
 
     try { return await Promise.any([xmlTask, jsonTask]); }
     catch { return filter ? { items: [], dropped: 0 } : []; }
+    finally { feedGroup.abort(); }
   }
 
   normalizeItem(src, rawTitle, rawLink, rawDesc, rawDate) {
@@ -531,54 +574,69 @@ class NewsApp {
     this.render(true);
   }
 
-  saveFavs() { store.set("saved_offline_articles_v1", this.saved); this.updateSavedTab(); }
+  saveFavs() {
+    this.savedMap = new Map(this.saved.map((x) => [x.id, x]));
+    store.set("saved_offline_articles_v1", this.saved);
+    this.updateSavedTab();
+  }
   updateSavedTab() { const t = document.querySelector('[data-category="saved"]'); if (t) t.textContent = `已收藏 (${this.saved.length})`; }
-  findArticle(id) { return this.saved.find((x) => x.id === id) || this.articles.find((x) => x.id === id) || [...this.onlineCache.values()].flat().find((x) => x.id === id); }
+  findArticle(id) { return this.savedMap.get(id) || this.articles.find((x) => x.id === id) || [...this.onlineCache.values()].flat().find((x) => x.id === id); }
+
+  /* 單卡局部 DOM 修補，避免整頁重繪 */
+  patchCard(id) {
+    if (this.cat === "saved") return this.render(true);
+    const el = $("news-list")?.querySelector(`.news-card[data-id="${cssEsc(id)}"]`);
+    const item = this.findArticle(id);
+    if (el && item) el.outerHTML = this.cardHTML(item, false);
+  }
 
   async toggleFavorite(id) {
     const idx = this.saved.findIndex((x) => x.id === id);
     if (idx !== -1) {
-      this.saved.splice(idx, 1); this.saveFavs(); this.render(true); this.setStatus("已移除收藏");
+      this.saved.splice(idx, 1); this.saveFavs(); this.patchCard(id); this.setStatus("已移除收藏");
       window.cloudSync?.removeFavoriteItem(id).catch(() => {});
       return;
     }
     const target = this.findArticle(id);
     if (!target) return;
     const entry = { ...target, savedAt: Date.now(), offlineStatus: "fetching", offlineParagraphs: [] };
-    this.saved.unshift(entry); this.saveFavs(); this.render(true);
+    this.saved.unshift(entry); this.saveFavs(); this.patchCard(id);
     this.setStatus("已加入收藏，正在離線保存內文...", true);
     await this.downloadArticle(entry);
   }
 
   async downloadArticle(item, refreshReader = false) {
     const paras = await this.fetchFullText(item.link);
-    const cur = this.saved.find((x) => x.id === item.id);
+    const cur = this.savedMap.get(item.id);
     if (!cur) return;
     Object.assign(cur, { offlineParagraphs: paras, offlineStatus: paras.length ? "ready" : "summary-only", savedAt: Date.now() });
-    this.saveFavs(); this.render(true);
+    this.saveFavs(); this.patchCard(item.id);
     if (this.user) window.cloudSync?.syncFavoriteItem(cur).catch(() => {});
     this.setStatus(paras.length ? `已離線保存全文（${paras.length} 段）` : "已保存摘要並同步");
     if (refreshReader && this.reader.open) this.openReader(item.id);
   }
 
   async redownloadOne(id, refreshReader = false) {
-    const item = this.saved.find((x) => x.id === id);
+    const item = this.savedMap.get(id);
     if (!item || !navigator.onLine) return this.setStatus("請先連線網路再重新抓取");
-    item.offlineStatus = "fetching"; this.render(true);
+    item.offlineStatus = "fetching"; this.patchCard(id);
     await this.downloadArticle(item, refreshReader);
   }
 
+  /* 3 路併發池批次更新離線文章 */
   async redownloadAll() {
     if (!navigator.onLine) return this.setStatus("目前為離線狀態");
-    this.setStatus(`正在批次更新離線內容（${this.saved.length} 則）...`, true);
-    for (const it of [...this.saved]) await this.redownloadOne(it.id);
+    const queue = [...this.saved];
+    this.setStatus(`正在批次更新離線內容（${queue.length} 則）...`, true);
+    const worker = async () => { while (queue.length) await this.redownloadOne(queue.shift().id); };
+    await Promise.all([worker(), worker(), worker()]);
     this.setStatus("全部收藏離線內容已更新");
   }
 
   async fetchFullText(url) {
     if (!url || url === "#" || !navigator.onLine) return [];
     try {
-      const doc = new DOMParser().parseFromString(await this.raceText(url, 8000), "text/html");
+      const doc = this.parser.parseFromString(await this.raceText(url, 8000), "text/html");
       doc.querySelectorAll("script,style,nav,header,footer,aside,iframe").forEach((e) => e.remove());
       const root = doc.querySelector("article, main, .article-content, .news-content, .entry-content") || doc.body;
       const paras = [...new Set([...root.querySelectorAll("p, h2, h3")].map((n) => n.textContent.replace(/\s+/g, " ").trim()).filter((t) => t.length >= 16 && t.length <= 800))];
@@ -621,12 +679,13 @@ class NewsApp {
   }
 
   renderSkeleton(n) {
+    this.io?.disconnect();
     $("news-list").innerHTML = Array.from({ length: n }, () => `<div class="skeleton-card"><div class="skeleton-line w-35"></div><div class="skeleton-line w-90"></div><div class="skeleton-line w-70"></div></div>`).join("");
   }
 
   cardHTML(it, isFav = false) {
     const cls = ["anime", "cosplay", "jpop", "google"].includes(it.category) ? it.category : "anime";
-    const saved = this.saved.find((x) => x.id === it.id), fetching = saved?.offlineStatus === "fetching";
+    const saved = this.savedMap.get(it.id), fetching = saved?.offlineStatus === "fetching";
     const time = new Date(it.pubDate).toLocaleDateString("zh-TW", { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
     const saveInner = fetching ? `<span class="btn-spin"></span><span>保存中</span>` : saved ? `${ICO.marked}<span>已收藏</span>` : `${ICO.mark}<span>收藏</span>`;
 
@@ -650,21 +709,57 @@ class NewsApp {
       </article>`;
   }
 
+  /* 漸進式分批掛載列表 */
+  mountBatch(items, { prefix = "", suffix = "", isFav = false } = {}) {
+    this.io?.disconnect();
+    const first = items.slice(0, PAGE_SIZE);
+    this.batchState = { items, cursor: first.length, isFav };
+    const hasMore = this.batchState.cursor < items.length;
+    $("news-list").innerHTML = `${prefix}${first.map((it) => this.cardHTML(it, isFav)).join("")}${hasMore ? '<div class="scroll-sentinel" id="scroll-sentinel"></div>' : ""}${suffix}`;
+    const sentinel = $("scroll-sentinel");
+    if (sentinel) this.io?.observe(sentinel);
+  }
+
+  appendNextBatch() {
+    const { items, cursor, isFav } = this.batchState;
+    const sentinel = $("scroll-sentinel");
+    if (!sentinel || cursor >= items.length) return this.io?.disconnect();
+    const next = items.slice(cursor, cursor + PAGE_SIZE);
+    this.batchState.cursor += next.length;
+    sentinel.insertAdjacentHTML("beforebegin", next.map((it) => this.cardHTML(it, isFav)).join(""));
+    if (this.batchState.cursor >= items.length) {
+      this.io?.disconnect();
+      sentinel.remove();
+    }
+  }
+
   render(force = false) {
     const list = this.getFiltered();
     if (this.cat === "saved") {
-      $("news-list").innerHTML = list.length
-        ? `<div class="favorites-toolbar"><span>${this.user ? "☁️ 已連結 Google 雲端同步" : "登入 Google 可跨裝置同步收藏"}</span><button class="pill-btn is-saved" id="btn-batch-redownload">${ICO.sync}<span>全部更新</span></button></div>${list.map((it) => this.cardHTML(it, true)).join("")}`
-        : `<div class="empty-card"><div>尚無收藏文章，點擊卡片左下角「收藏」即可離線保存</div></div>`;
+      this.io?.disconnect();
+      if (!list.length) {
+        $("news-list").innerHTML = `<div class="empty-card"><div>尚無收藏文章，點擊卡片左下角「收藏」即可離線保存</div></div>`;
+        return;
+      }
+      this.mountBatch(list, {
+        prefix: `<div class="favorites-toolbar"><span>${this.user ? "☁️ 已連結 Google 雲端同步" : "登入 Google 可跨裝置同步收藏"}</span><button class="pill-btn is-saved" id="btn-batch-redownload">${ICO.sync}<span>全部更新</span></button></div>`,
+        isFav: true
+      });
       return;
     }
 
     if (this.query && (!list.length || this.forceOnline)) {
       if (this.searchingOnline) return this.renderSkeleton(3);
       const online = this.onlineCache.get(this.query.toLowerCase()) || [], webUrl = `https://www.google.com/search?q=${encodeURIComponent(this.query)}`;
-      $("news-list").innerHTML = online.length
-        ? `<div class="google-search-notice"><span>線上新聞頻道搜尋結果（${online.length} 則）</span></div>${online.map((it) => this.cardHTML(it)).join("")}<a class="google-web-btn" href="${webUrl}" target="_blank" rel="noopener">前往 Google 查看更多「${esc(this.query)}」↗</a>`
-        : `<div class="empty-card"><div>查無「${esc(this.query)}」的直接報導</div><a class="google-web-btn" href="${webUrl}" target="_blank" rel="noopener">直接用 Google 網頁搜尋「${esc(this.query)}」↗</a></div>`;
+      if (!online.length) {
+        this.io?.disconnect();
+        $("news-list").innerHTML = `<div class="empty-card"><div>查無「${esc(this.query)}」的直接報導</div><a class="google-web-btn" href="${webUrl}" target="_blank" rel="noopener">直接用 Google 網頁搜尋「${esc(this.query)}」↗</a></div>`;
+        return;
+      }
+      this.mountBatch(online, {
+        prefix: `<div class="google-search-notice"><span>線上新聞頻道搜尋結果（${online.length} 則）</span></div>`,
+        suffix: `<a class="google-web-btn" href="${webUrl}" target="_blank" rel="noopener">前往 Google 查看更多「${esc(this.query)}」↗</a>`
+      });
       return;
     }
 
@@ -672,12 +767,18 @@ class NewsApp {
     if (!force && sig === this.lastHash) return;
     this.lastHash = sig;
 
+    if (!list.length) {
+      this.io?.disconnect();
+      $("news-list").innerHTML = `<div class="empty-card"><div>此分類暫無符合主體的情報，可下拉刷新或點擊右上角 ⚙️ 新增來源</div></div>`;
+      return;
+    }
+
     const bar = this.query ? `<div class="google-search-notice"><span>本機符合 ${list.length} 則</span><button class="pill-btn is-sync" id="btn-force-google">${ICO.sync}<span>改用線上新聞搜尋</span></button></div>` : "";
-    $("news-list").innerHTML = list.length ? `${bar}${list.map((it) => this.cardHTML(it)).join("")}` : `<div class="empty-card"><div>此分類暫無符合主體的情報，可下拉刷新或點擊右上角 ⚙️ 新增來源</div></div>`;
+    this.mountBatch(list, { prefix: bar });
   }
 
   saveSources() { store.set("custom_rss_sources_v1", this.sources); if (this.user) window.cloudSync?.syncSources(this.sources).catch(() => {}); }
-  renderSources() { $("rss-source-list").innerHTML = this.sources.map((s, i) => `<li class="rss-source-item"><span>[${esc(s.category.toUpperCase())}] ${esc(s.name)}</span><button class="pill-btn is-danger" onclick="app.removeSource(${i})">刪除</button></li>`).join(""); }
+  renderSources() { $("rss-source-list").innerHTML = this.sources.map((s, i) => `<li class="rss-source-item"><span>[${esc(s.category.toUpperCase())}] ${esc(s.name)}</span><button class="pill-btn is-danger" data-del="${i}">刪除</button></li>`).join(""); }
   removeSource(i) {
     const rm = this.sources.splice(i, 1)[0];
     if (!rm) return;
