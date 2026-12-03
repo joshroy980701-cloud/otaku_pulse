@@ -1,4 +1,6 @@
-@font-face { font-family: "MyCustomFont"; src: url("./jf-openhuninn-2.1.ttf") format("truetype"); font-display: swap; }
+/* 自訂字體範例：上傳 myfont.ttf 後取消註解即可套用
+@font-face { font-family: "MyCustomFont"; src: url("./myfont.ttf") format("truetype"); font-display: swap; }
+*/
 
 :root {
   --bg: #080a0f; --header: rgba(11, 14, 21, 0.88); --card: #0f131c; --card-hover: #141925; --elevated: #171d2b;
@@ -17,7 +19,7 @@ input, button, select { font-family: inherit; }
 
 .app-shell { display: flex; flex-direction: column; height: 100dvh; max-width: 680px; margin: 0 auto; contain: layout style; }
 
-/* 獨立合成層頂部導覽 */
+/* 頂部導覽 */
 .app-header {
   padding: calc(14px + env(safe-area-inset-top, 0px)) 18px 12px;
   background: var(--header); backdrop-filter: blur(16px); border-bottom: 1px solid var(--line);
@@ -68,20 +70,20 @@ input, button, select { font-family: inherit; }
 @keyframes spin { to { transform: rotate(360deg); } }
 
 /* 狀態列 */
-.status-banner, .favorites-toolbar, .google-search-notice {
+.status-banner, .favorites-toolbar, .google-search-notice, .modal-sync-bar {
   display: flex; align-items: center; justify-content: space-between; gap: 10px;
   padding: 8px 12px; margin-bottom: 14px; border-radius: 11px; font-size: 0.75rem;
   background: rgba(255, 255, 255, 0.02); border: 1px solid var(--line); color: var(--muted);
 }
 .favorites-toolbar { background: linear-gradient(180deg, rgba(251, 191, 36, 0.08), rgba(251, 191, 36, 0.03)); border-color: rgba(251, 191, 36, 0.22); color: var(--sub); }
-.google-search-notice { background: linear-gradient(180deg, rgba(52, 211, 153, 0.08), rgba(52, 211, 153, 0.03)); border-color: rgba(52, 211, 153, 0.22); color: var(--sub); }
+.google-search-notice, .modal-sync-bar.is-online { background: linear-gradient(180deg, rgba(52, 211, 153, 0.08), rgba(52, 211, 153, 0.03)); border-color: rgba(52, 211, 153, 0.22); color: var(--sub); }
 .status-left { display: flex; align-items: center; gap: 8px; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .status-dot { width: 6px; height: 6px; border-radius: 50%; flex: none; background: var(--google); }
 .status-banner.is-syncing .status-dot { background: var(--anime); animation: pulse 1s infinite; }
 .status-sync-btn { background: transparent; border: none; color: var(--anime); font-size: 0.74rem; font-weight: 700; cursor: pointer; }
 @keyframes pulse { 50% { opacity: 0.3; } }
 
-/* 雜誌編輯風情報卡片（GPU 友善渲染） */
+/* 雜誌編輯風情報卡片 */
 .news-list { display: flex; flex-direction: column; gap: 15px; }
 .news-card {
   position: relative; overflow: hidden;
@@ -127,7 +129,7 @@ input, button, select { font-family: inherit; }
   display: inline-flex; align-items: center; justify-content: center; gap: 5px;
   height: 30px; padding: 0 11px; border-radius: 9px;
   font-size: 0.73rem; font-weight: 700; letter-spacing: 0.01em;
-  color: var(--sub); text-decoration: none; cursor: pointer; user-select: none;
+  color: var(--sub); text-decoration: none; cursor: pointer; user-select: none; white-space: nowrap;
   background: linear-gradient(180deg, rgba(255, 255, 255, 0.055), rgba(255, 255, 255, 0.02));
   border: 1px solid rgba(255, 255, 255, 0.08);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
@@ -165,14 +167,36 @@ dialog[open] { animation: modalIn 0.18s cubic-bezier(0.22, 1, 0.36, 1); }
 @keyframes modalIn { from { opacity: 0; transform: translateY(8px) scale(0.985); } to { opacity: 1; transform: translateY(0) scale(1); } }
 dialog::backdrop { background: rgba(3, 5, 9, 0.84); backdrop-filter: blur(6px); }
 
-.rss-modal { padding: 20px; overflow-y: auto; }
-.modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+/* 設定與訂閱彈窗 */
+.rss-modal { padding: 20px; overflow-y: auto; max-height: 88dvh; }
+.modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
 .modal-header h2 { font-size: 1rem; font-weight: 800; }
-.rss-form { display: flex; flex-direction: column; gap: 9px; margin-bottom: 16px; }
-.rss-form select, .rss-form input { padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--text); font-size: 0.86rem; }
+.modal-section-title { font-size: 0.74rem; font-weight: 800; color: var(--sub); letter-spacing: 0.03em; margin-bottom: 8px; }
+.modal-section-head { display: flex; justify-content: space-between; align-items: center; margin: 16px 0 8px; }
+
+.settings-grid { display: flex; flex-direction: column; gap: 8px; padding: 12px; border-radius: 14px; background: var(--card); border: 1px solid var(--line); }
+.setting-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 0.82rem; color: var(--text); }
+.setting-row input[type="text"], .setting-row select {
+  width: 168px; padding: 6px 10px; border-radius: 8px; border: 1px solid var(--line);
+  background: var(--bg); color: var(--text); font-size: 0.8rem; outline: none;
+}
+.setting-row input[type="text"]:focus, .setting-row select:focus { border-color: rgba(56, 189, 248, 0.45); }
+.toggle-switch {
+  appearance: none; width: 38px; height: 22px; border-radius: 999px; background: rgba(255, 255, 255, 0.12);
+  position: relative; cursor: pointer; transition: background 0.18s ease; flex: none;
+}
+.toggle-switch::after {
+  content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%;
+  background: var(--text); transition: transform 0.18s ease;
+}
+.toggle-switch:checked { background: var(--google); }
+.toggle-switch:checked::after { transform: translateX(16px); background: #05130e; }
+
+.rss-form { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
+.rss-form select, .rss-form input { padding: 9px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--text); font-size: 0.84rem; }
 .btn-primary { padding: 10px; border-radius: 10px; border: none; background: var(--text); color: var(--bg); font-weight: 700; cursor: pointer; }
-.rss-source-list { list-style: none; max-height: 200px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
-.rss-source-item { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 0.82rem; padding: 9px 12px; border-radius: 10px; background: var(--elevated); }
+.rss-source-list { list-style: none; max-height: 180px; overflow-y: auto; display: flex; flex-direction: column; gap: 7px; }
+.rss-source-item { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 0.81rem; padding: 8px 11px; border-radius: 10px; background: var(--elevated); }
 .icon-tools-box { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; }
 
 /* 雜誌級離線閱讀器 */
