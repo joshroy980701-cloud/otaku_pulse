@@ -1,24 +1,8 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-import {
-  getAuth,
-  GoogleAuthProvider,
-  signInWithPopup,
-  signInWithRedirect,
-  getRedirectResult,
-  signOut,
-  onAuthStateChanged
-} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-import {
-  getFirestore,
-  doc,
-  setDoc,
-  getDoc,
-  deleteDoc,
-  collection,
-  getDocs
-} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import { getFirestore, doc, setDoc, getDoc, deleteDoc, collection, getDocs } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
-// ▼▼▼ 請將這裡替換為你在 Firebase 專案設定複製的 firebaseConfig ▼▼▼
+// 請將下方替換為你自己的 Firebase 專案設定碼
 const firebaseConfig = {
   apiKey: "AIzaSyADmsiPXV8K2pTch5_mO5VUFzYTu_210NM",
   authDomain: "otaku-pulse.firebaseapp.com",
@@ -28,145 +12,74 @@ const firebaseConfig = {
   appId: "1:444762943616:web:0e8e795c7f8e2edf553665",
   measurementId: "G-TWE8V2DN2Y"
 };
-// ▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲
+//
 
-class GoogleCloudSyncService {
-  constructor() {
-    this.isConfigured = Boolean(
-      firebaseConfig.apiKey && !firebaseConfig.apiKey.includes("請填入")
-    );
-    this.user = null;
-    this.auth = null;
-    this.db = null;
-    this.provider = null;
-    this.onAuthChangeCallback = null;
+const isConfigured = Boolean(firebaseConfig.apiKey && !firebaseConfig.apiKey.startsWith("YOUR_"));
+let auth = null, db = null, currentUser = null;
 
-    if (this.isConfigured) {
-      const fbApp = initializeApp(firebaseConfig);
-      this.auth = getAuth(fbApp);
-      this.db = getFirestore(fbApp);
-      this.provider = new GoogleAuthProvider();
-      this.provider.setCustomParameters({ prompt: "select_account" });
-    }
-  }
-
-  init(onAuthChange) {
-    this.onAuthChangeCallback = onAuthChange;
-    if (!this.isConfigured) return;
-
-    // 處理手機瀏覽器重新導向登入的回傳結果
-    getRedirectResult(this.auth).catch((err) => {
-      console.warn("Google Redirect Login:", err?.message);
-    });
-
-    onAuthStateChanged(this.auth, (user) => {
-      this.user = user || null;
-      if (this.onAuthChangeCallback) {
-        this.onAuthChangeCallback(this.user);
-      }
-    });
-  }
-
-  async login() {
-    if (!this.isConfigured) {
-      throw new Error("尚未在 firebase-sync.js 填入 Firebase 設定碼");
-    }
-    try {
-      await signInWithPopup(this.auth, this.provider);
-    } catch (err) {
-      // 若手機 PWA / 內嵌瀏覽器阻擋彈窗，自動改用整頁跳轉登入
-      if (
-        err?.code === "auth/popup-blocked" ||
-        err?.code === "auth/operation-not-supported-in-this-environment"
-      ) {
-        await signInWithRedirect(this.auth, this.provider);
-      } else {
-        throw err;
-      }
-    }
-  }
-
-  async logout() {
-    if (!this.auth) return;
-    await signOut(this.auth);
-  }
-
-  // 將文章 ID 轉為 Firestore 安全的文件鍵名
-  toSafeDocId(rawId) {
-    const encoded = btoa(unescape(encodeURIComponent(String(rawId))))
-      .replace(/\+/g, "-")
-      .replace(/\//g, "_")
-      .replace(/=+$/, "");
-    return encoded.slice(0, 120);
-  }
-
-  // 上傳或更新單筆「我的最愛」至 Google 雲端
-  async syncFavoriteItem(item) {
-    if (!this.user || !this.db || !item?.id) return;
-    const docId = this.toSafeDocId(item.id);
-    const ref = doc(this.db, "users", this.user.uid, "favorites", docId);
-
-    // 限制單筆雲端段落大小，避免超過 Firestore 1MB 限制
-    const compactParagraphs = Array.isArray(item.offlineParagraphs)
-      ? item.offlineParagraphs.slice(0, 25).map((p) => String(p).slice(0, 600))
-      : [];
-
-    await setDoc(ref, {
-      id: item.id,
-      category: item.category || "anime",
-      sourceName: item.sourceName || "RSS 情報",
-      title: item.title || "無標題",
-      link: item.link || "#",
-      summary: item.summary || "",
-      pubDate: item.pubDate || Date.now(),
-      tags: Array.isArray(item.tags) ? item.tags : [],
-      savedAt: item.savedAt || Date.now(),
-      offlineParagraphs: compactParagraphs,
-      updatedAt: Date.now()
-    }, { merge: true });
-  }
-
-  // 從 Google 雲端移除單筆「我的最愛」
-  async removeFavoriteItem(articleId) {
-    if (!this.user || !this.db || !articleId) return;
-    const docId = this.toSafeDocId(articleId);
-    const ref = doc(this.db, "users", this.user.uid, "favorites", docId);
-    await deleteDoc(ref);
-  }
-
-  // 從 Google 雲端讀取所有「我的最愛」
-  async fetchAllFavorites() {
-    if (!this.user || !this.db) return [];
-    const colRef = collection(this.db, "users", this.user.uid, "favorites");
-    const snap = await getDocs(colRef);
-    const list = [];
-    snap.forEach((d) => {
-      const data = d.data();
-      if (data && data.id) {
-        list.push(data);
-      }
-    });
-    return list.sort((a, b) => (b.savedAt || 0) - (a.savedAt || 0));
-  }
-
-  // 同步自訂 RSS 訂閱來源清單
-  async syncSources(sources) {
-    if (!this.user || !this.db || !Array.isArray(sources)) return;
-    const ref = doc(this.db, "users", this.user.uid, "settings", "rssSources");
-    await setDoc(ref, {
-      sources,
-      updatedAt: Date.now()
-    });
-  }
-
-  async fetchSources() {
-    if (!this.user || !this.db) return null;
-    const ref = doc(this.db, "users", this.user.uid, "settings", "rssSources");
-    const snap = await getDoc(ref);
-    if (!snap.exists()) return null;
-    const data = snap.data();
-    return Array.isArray(data?.sources) ? data.sources : null;
-  }
+if (isConfigured) {
+  const app = initializeApp(firebaseConfig);
+  auth = getAuth(app);
+  db = getFirestore(app);
 }
 
-window.cloudSync = new GoogleCloudSyncService();
+const safeDocId = (raw) => encodeURIComponent(String(raw)).replace(/\./g, "%2E").slice(0, 450);
+
+window.cloudSync = {
+  isConfigured,
+
+  init(onChange) {
+    if (!auth) return onChange?.(null);
+    onAuthStateChanged(auth, (u) => { currentUser = u; onChange?.(u); });
+  },
+
+  login() {
+    if (!auth) return Promise.reject(new Error("Firebase 尚未設定"));
+    const provider = new GoogleAuthProvider();
+    provider.setCustomParameters({ prompt: "select_account" });
+    return signInWithPopup(auth, provider);
+  },
+
+  logout() {
+    return auth ? signOut(auth) : Promise.resolve();
+  },
+
+  /* 收藏文章同步 */
+  async fetchAllFavorites() {
+    if (!db || !currentUser) return [];
+    const snap = await getDocs(collection(db, "users", currentUser.uid, "favorites"));
+    return snap.docs.map((d) => d.data());
+  },
+
+  async syncFavoriteItem(item) {
+    if (!db || !currentUser || !item?.id) return;
+    await setDoc(doc(db, "users", currentUser.uid, "favorites", safeDocId(item.id)), item, { merge: true });
+  },
+
+  async removeFavoriteItem(id) {
+    if (!db || !currentUser || !id) return;
+    await deleteDoc(doc(db, "users", currentUser.uid, "favorites", safeDocId(id)));
+  },
+
+  /* 訂閱來源 + App 偏好設定同步 */
+  async fetchUserConfig() {
+    if (!db || !currentUser) return null;
+    const snap = await getDoc(doc(db, "users", currentUser.uid, "meta", "config"));
+    return snap.exists() ? snap.data() : null;
+  },
+
+  async syncUserConfig(payload) {
+    if (!db || !currentUser) return;
+    await setDoc(doc(db, "users", currentUser.uid, "meta", "config"), payload, { merge: true });
+  },
+
+  /* 相容舊版呼叫介面 */
+  async fetchSources() {
+    const cfg = await this.fetchUserConfig();
+    return cfg?.sources || [];
+  },
+
+  async syncSources(sources) {
+    await this.syncUserConfig({ sources, sourceMeta: { updatedAt: Date.now() } });
+  }
+};
