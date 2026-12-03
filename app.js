@@ -21,7 +21,13 @@ const RULES = {
   }
 };
 
-/* 精簡 1.8px 向量微圖示庫 */
+const CAT_LABELS = { anime: "動漫", cosplay: "Cosplay", jpop: "J-POP", google: "線上" };
+const FONT_SCALES = [
+  { label: "緊湊", size: "0.9rem" },
+  { label: "標準", size: "0.96rem" },
+  { label: "大字", size: "1.06rem" }
+];
+
 const svg = (d, fill = "none") => `<svg viewBox="0 0 24 24" fill="${fill}" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
 const ICO = {
   mark: svg('<path d="M19 21l-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>'),
@@ -48,6 +54,7 @@ class NewsApp {
     this.cat = "all";
     this.query = "";
     this.user = null;
+    this.fontIdx = store.get("reader_font_idx_v1", 1);
     this.fetching = this.searchingOnline = this.forceOnline = false;
     this.searchSeq = 0;
     this.lastHash = "";
@@ -78,12 +85,20 @@ class NewsApp {
     $("category-tabs")?.appendChild(savedTab);
     this.updateSavedTab();
 
+    const curScale = FONT_SCALES[this.fontIdx] || FONT_SCALES[1];
     this.reader = Object.assign(document.createElement("dialog"), {
       id: "offline-reader-modal",
       innerHTML: `
         <div class="reader-shell">
-          <div class="reader-header"><span class="pill-btn is-saved" id="reader-tag">${ICO.marked}<span>離線收藏</span></span><button class="icon-btn" id="btn-close-reader">✕</button></div>
-          <div class="reader-body" id="reader-body"></div>
+          <div class="reader-header">
+            <span class="pill-btn is-saved" id="reader-tag">${ICO.marked}<span>離線收藏</span></span>
+            <div class="reader-head-tools">
+              <button type="button" class="pill-btn" id="btn-reader-font">字級 · ${curScale.label}</button>
+              <button class="icon-btn" id="btn-close-reader">✕</button>
+            </div>
+            <div class="reader-progress" id="reader-progress"></div>
+          </div>
+          <div class="reader-body" id="reader-body" style="--reader-size:${curScale.size}"></div>
           <div class="reader-footer">
             <button class="pill-btn is-danger" id="btn-reader-remove">${ICO.trash}<span>移除收藏</span></button>
             <div style="display:flex;gap:8px"><button class="pill-btn is-sync" id="btn-reader-redownload">${ICO.sync}<span>重新抓取</span></button><a class="pill-btn is-read" id="btn-reader-origin" target="_blank" rel="noopener"><span>原文</span>${ICO.ext}</a></div>
@@ -91,8 +106,23 @@ class NewsApp {
         </div>`
     });
     document.body.appendChild(this.reader);
+
     $("btn-close-reader").onclick = () => this.reader.close();
     this.reader.onclick = (e) => { if (e.target === this.reader) this.reader.close(); };
+
+    const bodyEl = $("reader-body"), barEl = $("reader-progress");
+    bodyEl.addEventListener("scroll", () => {
+      const max = bodyEl.scrollHeight - bodyEl.clientHeight;
+      barEl.style.transform = `scaleX(${max > 0 ? Math.min(1, bodyEl.scrollTop / max) : 0})`;
+    }, { passive: true });
+
+    $("btn-reader-font").onclick = () => {
+      this.fontIdx = (this.fontIdx + 1) % FONT_SCALES.length;
+      store.set("reader_font_idx_v1", this.fontIdx);
+      const next = FONT_SCALES[this.fontIdx];
+      bodyEl.style.setProperty("--reader-size", next.size);
+      $("btn-reader-font").textContent = `字級 · ${next.label}`;
+    };
   }
 
   initViewport() {
@@ -560,16 +590,29 @@ class NewsApp {
     const it = this.findArticle(id);
     if (!it) return;
     const paras = it.offlineParagraphs || [];
+    const chars = (paras.length ? paras.join("") : it.summary || "").length;
+    const mins = Math.max(1, Math.round(chars / 380));
+    const dateStr = new Date(it.savedAt || it.pubDate).toLocaleString("zh-TW", { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
+
     $("reader-tag").innerHTML = `${ICO.marked}<span>${paras.length ? `離線全文 · ${paras.length} 段` : "離線摘要"}</span>`;
+    $("reader-progress").style.transform = "scaleX(0)";
+
+    const bodyHtml = paras.length
+      ? paras.map((p) => (p.length < 34 && !/[。！？.!?」』）)]$/.test(p) ? `<h3>${esc(p)}</h3>` : `<p>${esc(p)}</p>`)).join("")
+      : `<p>${esc(it.summary)}</p><div class="reader-notice">若從其他裝置同步此篇收藏，可點下方「重新抓取」下載完整離線內文。</div>`;
+
     $("reader-body").innerHTML = `
-      <div class="card-meta"><span>${esc(it.sourceName)}</span><span>${new Date(it.savedAt || it.pubDate).toLocaleString("zh-TW", { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" })}</span></div>
+      <div class="reader-kicker"><strong>${esc(it.sourceName)}</strong><span>·</span><span>${dateStr}</span><span>·</span><span>約 ${mins} 分鐘閱讀</span></div>
       <h2 class="reader-title">${esc(it.title)}</h2>
       ${it.tags?.length ? `<div class="card-tags">${it.tags.map((t) => `<span class="info-pill">${esc(t)}</span>`).join("")}</div>` : ""}
-      <div class="reader-content">${paras.length ? paras.map((p) => `<p>${esc(p)}</p>`).join("") : `<p>${esc(it.summary)}</p><div class="reader-notice">若從其他裝置同步此篇收藏，可點下方「重新抓取」下載完整內文。</div>`}</div>`;
+      <div class="reader-divider"></div>
+      <div class="reader-content">${bodyHtml}</div>`;
+
     $("btn-reader-origin").href = it.link || "#";
     $("btn-reader-remove").onclick = () => { this.toggleFavorite(it.id); this.reader.close(); };
     $("btn-reader-redownload").onclick = () => this.redownloadOne(it.id, true);
     this.reader.showModal();
+    $("reader-body").scrollTop = 0;
   }
 
   setStatus(text, syncing = false) {
@@ -589,7 +632,10 @@ class NewsApp {
 
     return `
       <article class="news-card card-${cls} ${saved ? "is-saved" : ""}" data-id="${esc(it.id)}">
-        <div class="card-meta"><span class="source-tag"><span class="cat-dot"></span><span class="source-name">${esc(it.sourceName)}</span></span><span class="card-time">${time}</span></div>
+        <div class="card-meta">
+          <span class="source-tag"><span class="cat-pill">${CAT_LABELS[cls]}</span><span class="source-name">${esc(it.sourceName)}</span></span>
+          <span class="card-time">${time}</span>
+        </div>
         <a class="card-title-link" href="${esc(it.link)}" target="_blank" rel="noopener"><h2 class="card-title">${esc(it.title)}</h2></a>
         ${it.summary ? `<p class="card-summary">${esc(it.summary)}</p>` : ""}
         ${it.tags?.length ? `<div class="card-tags">${it.tags.map((t) => `<span class="info-pill">${esc(t)}</span>`).join("")}</div>` : ""}
