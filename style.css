@@ -1,5 +1,6 @@
- 自訂字體範例：上傳 myfont.ttf 後取消註解即可套用
-@font-face { font-family: "MyCustomFont"; src: url("./jf-openhuninn-2.1.ttf") format("truetype"); font-display: swap; }
+/* 自訂字體範例：上傳 myfont.ttf 後取消註解即可套用
+@font-face { font-family: "MyCustomFont"; src: url("./myfont.ttf") format("truetype"); font-display: swap; }
+*/
 
 :root {
   --bg: #080a0f; --header: rgba(11, 14, 21, 0.88); --card: #0f131c; --card-hover: #141925; --elevated: #171d2b;
@@ -16,12 +17,13 @@ html, body {
 }
 input, button, select { font-family: inherit; }
 
-.app-shell { display: flex; flex-direction: column; height: 100dvh; max-width: 680px; margin: 0 auto; }
+.app-shell { display: flex; flex-direction: column; height: 100dvh; max-width: 680px; margin: 0 auto; contain: layout style; }
 
-/* 頂部導覽與搜尋 */
+/* 獨立合成層頂部導覽 */
 .app-header {
   padding: calc(14px + env(safe-area-inset-top, 0px)) 18px 12px;
-  background: var(--header); backdrop-filter: blur(16px); border-bottom: 1px solid var(--line); z-index: 10;
+  background: var(--header); backdrop-filter: blur(16px); border-bottom: 1px solid var(--line);
+  transform: translateZ(0); z-index: 10;
 }
 .header-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px; }
 .brand, .header-actions { display: flex; align-items: center; gap: 8px; }
@@ -58,7 +60,7 @@ input, button, select { font-family: inherit; }
 
 /* 120Hz 滾動與下拉刷新 */
 .scroll-viewport { flex: 1; overflow-y: auto; overscroll-behavior-y: contain; -webkit-overflow-scrolling: touch; transform: translateZ(0); position: relative; padding: 14px 18px calc(32px + env(safe-area-inset-bottom, 0px)); }
-.scroll-content { transform: translate3d(0, 0, 0); }
+.scroll-content { transform: translate3d(0, 0, 0); will-change: transform; }
 .is-snapping { transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease; }
 
 .ptr-indicator { position: absolute; top: 0; left: 0; right: 0; height: 48px; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 0.8rem; font-weight: 600; color: var(--anime); pointer-events: none; opacity: 0; transform: translate3d(0, -48px, 0); z-index: 5; }
@@ -81,19 +83,18 @@ input, button, select { font-family: inherit; }
 .status-sync-btn { background: transparent; border: none; color: var(--anime); font-size: 0.74rem; font-weight: 700; cursor: pointer; }
 @keyframes pulse { 50% { opacity: 0.3; } }
 
-/* 雜誌編輯風情報卡片 */
+/* 雜誌編輯風情報卡片（GPU 友善渲染） */
 .news-list { display: flex; flex-direction: column; gap: 15px; }
 .news-card {
   position: relative; overflow: hidden;
   background: linear-gradient(180deg, #121722 0%, #0d1118 100%);
   border: 1px solid var(--line);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 8px 24px -12px rgba(0, 0, 0, 0.6);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
   border-radius: 17px; padding: 18px 19px 15px;
   display: flex; flex-direction: column; gap: 10px;
-  transition: transform 0.18s ease, border-color 0.18s ease, background 0.18s ease;
-  content-visibility: auto; contain-intrinsic-size: 172px;
+  contain: content; content-visibility: auto; contain-intrinsic-size: 172px;
 }
-.news-card:hover { background: linear-gradient(180deg, #151b28 0%, #10151e 100%); border-color: var(--line-hi); }
+.news-card:hover { border-color: var(--line-hi); }
 .news-card.is-saved {
   border-color: rgba(251, 191, 36, 0.26);
   background: radial-gradient(120% 80% at 100% 0%, rgba(251, 191, 36, 0.07) 0%, transparent 55%), linear-gradient(180deg, #121722 0%, #0d1118 100%);
@@ -132,23 +133,24 @@ input, button, select { font-family: inherit; }
   background: linear-gradient(180deg, rgba(255, 255, 255, 0.055), rgba(255, 255, 255, 0.02));
   border: 1px solid rgba(255, 255, 255, 0.08);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
-  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), background 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+  transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .pill-btn svg, .pill-btn span { pointer-events: none; }
 .pill-btn svg { width: 13px; height: 13px; flex: none; }
 .pill-btn:hover { color: var(--text); border-color: rgba(255, 255, 255, 0.16); background: rgba(255, 255, 255, 0.08); }
 .pill-btn:active { transform: scale(0.95); }
 
-.pill-btn.is-saved { color: var(--saved); background: linear-gradient(180deg, rgba(251, 191, 36, 0.18), rgba(251, 191, 36, 0.07)); border-color: rgba(251, 191, 36, 0.34); box-shadow: inset 0 1px 0 rgba(251, 191, 36, 0.22), 0 2px 10px rgba(251, 191, 36, 0.08); }
+.pill-btn.is-saved { color: var(--saved); background: linear-gradient(180deg, rgba(251, 191, 36, 0.18), rgba(251, 191, 36, 0.07)); border-color: rgba(251, 191, 36, 0.34); box-shadow: inset 0 1px 0 rgba(251, 191, 36, 0.22); }
 .pill-btn.is-fetching { color: var(--anime); background: linear-gradient(180deg, rgba(56, 189, 248, 0.15), rgba(56, 189, 248, 0.05)); border-color: rgba(56, 189, 248, 0.3); }
-.pill-btn.is-read { color: #7dd3fc; background: linear-gradient(180deg, rgba(56, 189, 248, 0.14), rgba(56, 189, 248, 0.05)); border-color: rgba(56, 189, 248, 0.28); box-shadow: inset 0 1px 0 rgba(56, 189, 248, 0.16); }
-.pill-btn.is-sync { color: #6ee7b7; background: linear-gradient(180deg, rgba(52, 211, 153, 0.14), rgba(52, 211, 153, 0.05)); border-color: rgba(52, 211, 153, 0.28); box-shadow: inset 0 1px 0 rgba(52, 211, 153, 0.16); }
+.pill-btn.is-read { color: #7dd3fc; background: linear-gradient(180deg, rgba(56, 189, 248, 0.14), rgba(56, 189, 248, 0.05)); border-color: rgba(56, 189, 248, 0.28); }
+.pill-btn.is-sync { color: #6ee7b7; background: linear-gradient(180deg, rgba(52, 211, 153, 0.14), rgba(52, 211, 153, 0.05)); border-color: rgba(52, 211, 153, 0.28); }
 .pill-btn.is-danger { color: #fda4af; background: linear-gradient(180deg, rgba(244, 63, 94, 0.15), rgba(244, 63, 94, 0.05)); border-color: rgba(244, 63, 94, 0.28); }
 .pill-btn.is-origin { padding: 0 9px; color: var(--muted); background: transparent; border-color: transparent; box-shadow: none; }
 .pill-btn.is-origin:hover { color: var(--text); background: rgba(255, 255, 255, 0.05); border-color: var(--line); }
 
 .btn-spin { width: 12px; height: 12px; border-radius: 50%; border: 1.8px solid rgba(56, 189, 248, 0.25); border-top-color: var(--anime); animation: spin 0.7s linear infinite; }
 .google-web-btn { display: block; padding: 12px 16px; border-radius: 12px; text-align: center; background: rgba(52, 211, 153, 0.08); border: 1px solid rgba(52, 211, 153, 0.25); color: var(--google); font-size: 0.83rem; font-weight: 700; text-decoration: none; }
+.scroll-sentinel { height: 1px; pointer-events: none; }
 
 /* 骨架屏、懸浮鈕與彈窗 */
 .skeleton-card, .empty-card { background: var(--card); border: 1px solid var(--line); border-radius: 17px; padding: 20px; display: flex; flex-direction: column; gap: 12px; }
@@ -157,12 +159,12 @@ input, button, select { font-family: inherit; }
 .skeleton-line.w-35 { width: 35%; height: 14px; } .skeleton-line.w-90 { width: 90%; height: 16px; } .skeleton-line.w-70 { width: 70%; }
 @keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
 
-.btn-top { position: fixed; right: 18px; bottom: calc(22px + env(safe-area-inset-bottom, 0px)); width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--line-hi); background: var(--elevated); color: var(--text); font-weight: 800; cursor: pointer; z-index: 20; }
+.btn-top { position: fixed; right: 18px; bottom: calc(22px + env(safe-area-inset-bottom, 0px)); width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--line-hi); background: var(--elevated); color: var(--text); font-weight: 800; cursor: pointer; z-index: 20; transform: translateZ(0); }
 .hidden { display: none !important; }
 
 dialog { margin: auto; width: min(94vw, 560px); max-height: 88dvh; border-radius: 22px; border: 1px solid var(--line-hi); background: #0c1018; color: var(--text); padding: 0; overflow: hidden; box-shadow: 0 28px 70px rgba(0, 0, 0, 0.72); }
-dialog[open] { animation: modalIn 0.2s cubic-bezier(0.22, 1, 0.36, 1); }
-@keyframes modalIn { from { opacity: 0; transform: translateY(10px) scale(0.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
+dialog[open] { animation: modalIn 0.18s cubic-bezier(0.22, 1, 0.36, 1); }
+@keyframes modalIn { from { opacity: 0; transform: translateY(8px) scale(0.985); } to { opacity: 1; transform: translateY(0) scale(1); } }
 dialog::backdrop { background: rgba(3, 5, 9, 0.84); backdrop-filter: blur(6px); }
 
 .rss-modal { padding: 20px; overflow-y: auto; }
@@ -185,7 +187,7 @@ dialog::backdrop { background: rgba(3, 5, 9, 0.84); backdrop-filter: blur(6px); 
 .reader-progress {
   position: absolute; left: 0; right: 0; bottom: -1px; height: 2px;
   background: linear-gradient(90deg, var(--anime), var(--cosplay));
-  transform-origin: 0 50%; transform: scaleX(0); transition: transform 0.08s linear;
+  transform-origin: 0 50%; transform: scaleX(0); will-change: transform;
 }
 .reader-head-tools { display: flex; align-items: center; gap: 7px; }
 .reader-footer {
