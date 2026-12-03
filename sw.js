@@ -1,5 +1,5 @@
-const CACHE_NAME = "acg-pulse-v15";
-const CORE_ASSETS = ["./", "./index.html", "./style.css?v=15", "./app.js?v=15", "./manifest.json", "./icon.png"];
+const CACHE_NAME = "acg-pulse-v16";
+const CORE_ASSETS = ["./", "./index.html", "./style.css?v=16", "./app.js?v=16", "./manifest.json", "./icon.png"];
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE_NAME).then((c) => Promise.allSettled(CORE_ASSETS.map((u) => c.add(u)))).then(() => self.skipWaiting()));
