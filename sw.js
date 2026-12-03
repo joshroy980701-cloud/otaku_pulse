@@ -1,9 +1,9 @@
-const CACHE_NAME = "acg-pulse-v13";
+const CACHE_NAME = "acg-pulse-v14";
 const CORE_ASSETS = [
   "./",
   "./index.html",
-  "./style.css?v=13",
-  "./app.js?v=13",
+  "./style.css?v=14",
+  "./app.js?v=14",
   "./manifest.json",
   "./icon.png"
 ];
