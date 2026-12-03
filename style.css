@@ -6,7 +6,7 @@
   --bg: #080a0f; --header: rgba(11, 14, 21, 0.88); --card: #0f131c; --card-hover: #141925; --elevated: #171d2b;
   --text: #f1f5f9; --sub: #94a3b8; --muted: #64748b;
   --anime: #38bdf8; --cosplay: #f472b6; --jpop: #a78bfa; --google: #34d399; --saved: #fbbf24;
-  --line: rgba(255, 255, 255, 0.06); --line-hi: rgba(255, 255, 255, 0.11);
+  --line: rgba(255, 255, 255, 0.06); --line-hi: rgba(255, 255, 255, 0.12);
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
@@ -71,11 +71,11 @@ input, button, select { font-family: inherit; }
 /* 狀態列與情報卡片 */
 .status-banner, .favorites-toolbar, .google-search-notice {
   display: flex; align-items: center; justify-content: space-between; gap: 10px;
-  padding: 8px 12px; margin-bottom: 14px; border-radius: 10px; font-size: 0.75rem;
+  padding: 8px 12px; margin-bottom: 14px; border-radius: 11px; font-size: 0.75rem;
   background: rgba(255, 255, 255, 0.02); border: 1px solid var(--line); color: var(--muted);
 }
-.favorites-toolbar { background: rgba(251, 191, 36, 0.06); border-color: rgba(251, 191, 36, 0.2); color: var(--sub); }
-.google-search-notice { background: rgba(52, 211, 153, 0.06); border-color: rgba(52, 211, 153, 0.2); color: var(--sub); }
+.favorites-toolbar { background: linear-gradient(180deg, rgba(251, 191, 36, 0.08), rgba(251, 191, 36, 0.03)); border-color: rgba(251, 191, 36, 0.22); color: var(--sub); }
+.google-search-notice { background: linear-gradient(180deg, rgba(52, 211, 153, 0.08), rgba(52, 211, 153, 0.03)); border-color: rgba(52, 211, 153, 0.22); color: var(--sub); }
 .status-left { display: flex; align-items: center; gap: 8px; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .status-dot { width: 6px; height: 6px; border-radius: 50%; flex: none; background: var(--google); }
 .status-banner.is-syncing .status-dot { background: var(--anime); animation: pulse 1s infinite; }
@@ -83,9 +83,9 @@ input, button, select { font-family: inherit; }
 @keyframes pulse { 50% { opacity: 0.3; } }
 
 .news-list { display: flex; flex-direction: column; gap: 14px; }
-.news-card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 17px 18px 15px; display: flex; flex-direction: column; gap: 9px; content-visibility: auto; contain-intrinsic-size: 160px; }
+.news-card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 17px 18px 14px; display: flex; flex-direction: column; gap: 9px; content-visibility: auto; contain-intrinsic-size: 165px; }
 .news-card:hover { background: var(--card-hover); border-color: var(--line-hi); }
-.news-card.is-saved { border-color: rgba(251, 191, 36, 0.26); }
+.news-card.is-saved { border-color: rgba(251, 191, 36, 0.28); }
 
 .card-meta { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 0.73rem; }
 .source-tag { display: inline-flex; align-items: center; gap: 7px; font-weight: 600; color: var(--sub); min-width: 0; }
@@ -102,16 +102,72 @@ input, button, select { font-family: inherit; }
 .card-tags { display: flex; flex-wrap: wrap; gap: 6px; padding-top: 2px; }
 .info-pill { font-size: 0.71rem; font-weight: 600; padding: 3px 9px; border-radius: 6px; background: rgba(255, 255, 255, 0.035); color: var(--sub); }
 
-.card-footer { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 4px; padding-top: 10px; border-top: 1px solid rgba(255, 255, 255, 0.045); }
-.card-actions-left { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
-.action-link { display: inline-flex; align-items: center; gap: 4px; background: transparent; border: none; font-size: 0.75rem; font-weight: 700; color: var(--muted); cursor: pointer; text-decoration: none; }
-.action-link:hover { color: var(--text); }
-.action-link.is-saved, .ghost-btn.is-saved { color: var(--saved); }
-.action-link.is-blue, .ghost-btn.is-blue { color: var(--anime); }
-.action-link.is-green, .ghost-btn.is-green { color: var(--google); }
+/* 高質感微玻璃膠囊按鈕系統 */
+.card-footer {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  margin-top: 5px; padding-top: 11px; border-top: 1px solid rgba(255, 255, 255, 0.045);
+}
+.card-actions-left { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
 
-.ghost-btn { display: inline-flex; align-items: center; gap: 4px; padding: 5px 10px; border-radius: 8px; font-size: 0.73rem; font-weight: 700; cursor: pointer; text-decoration: none; border: 1px solid var(--line); background: rgba(255, 255, 255, 0.04); color: var(--sub); }
-.ghost-btn.is-danger { color: #fda4af; border-color: rgba(244, 63, 94, 0.25); }
+.pill-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+  height: 30px; padding: 0 11px; border-radius: 9px;
+  font-size: 0.73rem; font-weight: 700; letter-spacing: 0.01em;
+  color: var(--sub); text-decoration: none; cursor: pointer; user-select: none;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.055), rgba(255, 255, 255, 0.02));
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), background 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+}
+.pill-btn svg, .pill-btn span { pointer-events: none; }
+.pill-btn svg { width: 13px; height: 13px; flex: none; }
+.pill-btn:hover { color: var(--text); border-color: rgba(255, 255, 255, 0.16); background: rgba(255, 255, 255, 0.08); }
+.pill-btn:active { transform: scale(0.95); }
+
+/* 語意狀態：已收藏（香檳金）、保存中（微光藍）、離線閱讀（冰晶藍）、同步更新（薄荷綠）、原文（極簡透明） */
+.pill-btn.is-saved {
+  color: var(--saved);
+  background: linear-gradient(180deg, rgba(251, 191, 36, 0.18), rgba(251, 191, 36, 0.07));
+  border-color: rgba(251, 191, 36, 0.34);
+  box-shadow: inset 0 1px 0 rgba(251, 191, 36, 0.22), 0 2px 10px rgba(251, 191, 36, 0.08);
+}
+.pill-btn.is-fetching {
+  color: var(--anime);
+  background: linear-gradient(180deg, rgba(56, 189, 248, 0.15), rgba(56, 189, 248, 0.05));
+  border-color: rgba(56, 189, 248, 0.3);
+}
+.pill-btn.is-read {
+  color: #7dd3fc;
+  background: linear-gradient(180deg, rgba(56, 189, 248, 0.14), rgba(56, 189, 248, 0.05));
+  border-color: rgba(56, 189, 248, 0.28);
+  box-shadow: inset 0 1px 0 rgba(56, 189, 248, 0.16);
+}
+.pill-btn.is-sync {
+  color: #6ee7b7;
+  background: linear-gradient(180deg, rgba(52, 211, 153, 0.14), rgba(52, 211, 153, 0.05));
+  border-color: rgba(52, 211, 153, 0.28);
+  box-shadow: inset 0 1px 0 rgba(52, 211, 153, 0.16);
+}
+.pill-btn.is-danger {
+  color: #fda4af;
+  background: linear-gradient(180deg, rgba(244, 63, 94, 0.15), rgba(244, 63, 94, 0.05));
+  border-color: rgba(244, 63, 94, 0.28);
+}
+.pill-btn.is-origin {
+  padding: 0 9px;
+  color: var(--muted);
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+}
+.pill-btn.is-origin:hover { color: var(--text); background: rgba(255, 255, 255, 0.05); border-color: var(--line); }
+
+.btn-spin {
+  width: 12px; height: 12px; border-radius: 50%;
+  border: 1.8px solid rgba(56, 189, 248, 0.25); border-top-color: var(--anime);
+  animation: spin 0.7s linear infinite;
+}
+
 .google-web-btn { display: block; padding: 12px 16px; border-radius: 12px; text-align: center; background: rgba(52, 211, 153, 0.08); border: 1px solid rgba(52, 211, 153, 0.25); color: var(--google); font-size: 0.83rem; font-weight: 700; text-decoration: none; }
 
 /* 骨架屏、懸浮鈕與彈窗 */
