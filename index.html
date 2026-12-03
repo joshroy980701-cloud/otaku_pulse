@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./style.css?v=15" />
+  <link rel="stylesheet" href="./style.css?v=16" />
 </head>
 <body>
   <div class="app-shell">
@@ -69,14 +69,14 @@
     </form>
     <ul class="rss-source-list" id="rss-source-list"></ul>
     <div class="icon-tools-box">
-      <label class="ghost-btn is-blue" style="cursor:pointer">🖼️ 轉檔 512×512 PNG<input type="file" id="icon-resizer-input" accept="image/*" hidden /></label>
-      <button type="button" class="ghost-btn is-green" id="btn-gen-default-icon">✨ 產生預設 PNG</button>
+      <label class="pill-btn is-read" style="cursor:pointer">🖼️ 轉檔 512×512 PNG<input type="file" id="icon-resizer-input" accept="image/*" hidden /></label>
+      <button type="button" class="pill-btn is-sync" id="btn-gen-default-icon">✨ 產生預設 PNG</button>
     </div>
   </dialog>
 
   <script>
     if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
   </script>
-  <script src="./app.js?v=15" defer></script>
+  <script src="./app.js?v=16" defer></script>
 </body>
 </html>
