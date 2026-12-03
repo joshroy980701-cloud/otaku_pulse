@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./style.css?v=18" />
+  <link rel="stylesheet" href="./style.css?v=19" />
 </head>
 <body>
   <div class="app-shell">
@@ -19,7 +19,7 @@
       <div class="header-top">
         <div class="brand">
           <span class="brand-dot"></span>
-          <h1>ACG × J-POP</h1>
+          <h1 id="app-brand-title">ACG × J-POP</h1>
           <span class="hz-badge" id="hz-badge">-- Hz</span>
         </div>
         <div class="header-actions" id="header-actions">
@@ -57,6 +57,46 @@
       <h2>訂閱來源與 App 設定</h2>
       <button class="icon-btn" id="btn-close-modal" aria-label="關閉">✕</button>
     </div>
+
+    <div class="modal-sync-bar">
+      <span id="modal-sync-status">本機模式（登入 Google 可同步設定與來源）</span>
+      <button type="button" class="pill-btn is-sync" id="btn-modal-sync-now">↻ 立即同步</button>
+    </div>
+
+    <div class="modal-section-title">App 偏好設定（自動跨裝置同步）</div>
+    <div class="settings-grid">
+      <label class="setting-row">
+        <span>App 顯示標題</span>
+        <input type="text" id="set-app-title" maxlength="24" placeholder="ACG × J-POP" />
+      </label>
+      <label class="setting-row">
+        <span>預設開啟分頁</span>
+        <select id="set-default-cat">
+          <option value="all">全部情報</option>
+          <option value="anime">動漫</option>
+          <option value="cosplay">Cosplay</option>
+          <option value="jpop">J-POP</option>
+          <option value="saved">已收藏</option>
+        </select>
+      </label>
+      <label class="setting-row">
+        <span>閱讀器預設字級</span>
+        <select id="set-font-idx">
+          <option value="0">緊湊（0.90rem）</option>
+          <option value="1">標準（0.96rem）</option>
+          <option value="2">大字（1.06rem）</option>
+        </select>
+      </label>
+      <label class="setting-row">
+        <span>收藏時自動下載離線全文</span>
+        <input type="checkbox" class="toggle-switch" id="set-auto-offline" checked />
+      </label>
+    </div>
+
+    <div class="modal-section-head">
+      <span class="modal-section-title" style="margin:0">RSS 訂閱來源</span>
+      <button type="button" class="pill-btn" id="btn-reset-sources">恢復預設</button>
+    </div>
     <form class="rss-form" id="add-rss-form">
       <select id="rss-category" required>
         <option value="anime">日本動漫</option>
@@ -68,6 +108,7 @@
       <button type="submit" class="btn-primary">＋ 新增訂閱來源</button>
     </form>
     <ul class="rss-source-list" id="rss-source-list"></ul>
+
     <div class="icon-tools-box">
       <label class="pill-btn is-read" style="cursor:pointer">🖼️ 轉檔 512×512 PNG<input type="file" id="icon-resizer-input" accept="image/*" hidden /></label>
       <button type="button" class="pill-btn is-sync" id="btn-gen-default-icon">✨ 產生預設 PNG</button>
@@ -77,6 +118,6 @@
   <script>
     if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
   </script>
-  <script src="./app.js?v=18" defer></script>
+  <script src="./app.js?v=19" defer></script>
 </body>
 </html>
