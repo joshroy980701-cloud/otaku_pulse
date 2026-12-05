@@ -1,4 +1,4 @@
-@font-face { font-family: "MyCustomFont"; src: url("./myfont.ttf") format("truetype"); font-display: swap; }
+@font-face { font-family: "MyCustomFont"; src: url("./jf-openhuninn-2.1.ttf") format("truetype"); font-display: swap; }
 
 :root {
   --bg: #080a0f; --header: rgba(11, 14, 21, 0.88); --card: #0f131c; --card-hover: #141925; --elevated: #171d2b;
