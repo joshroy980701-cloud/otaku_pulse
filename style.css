@@ -24,7 +24,7 @@ input, button, select, textarea { font-family: inherit; }
   transform: translateZ(0); z-index: 10;
 }
 .header-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px; }
-.brand, .header-actions { display: flex; align-items: center; gap: 8px; }
+.brand, .header-actions { display: flex; align-items: center; gap: 7px; }
 .brand-dot { width: 8px; height: 8px; border-radius: 50%; background: linear-gradient(135deg, var(--anime), var(--cosplay)); box-shadow: 0 0 12px rgba(56, 189, 248, 0.55); }
 .brand h1 { font-size: 1.06rem; font-weight: 800; white-space: nowrap; }
 .hz-badge { font-size: 0.66rem; font-weight: 700; font-variant-numeric: tabular-nums; padding: 2px 7px; border-radius: 999px; background: rgba(255, 255, 255, 0.04); color: var(--muted); border: 1px solid var(--line); }
@@ -32,9 +32,12 @@ input, button, select, textarea { font-family: inherit; }
 .icon-btn, .auth-pill-btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 6px;
   background: rgba(255, 255, 255, 0.04); color: var(--text); border: 1px solid var(--line);
-  border-radius: 10px; height: 32px; padding: 0 10px; font-size: 0.84rem; cursor: pointer;
+  border-radius: 10px; height: 32px; padding: 0 10px; font-size: 0.86rem; cursor: pointer;
 }
 .icon-btn:active, .auth-pill-btn:active { transform: scale(0.95); }
+.icon-btn.is-spinning { color: var(--anime); border-color: rgba(56, 189, 248, 0.35); pointer-events: none; }
+.icon-btn.is-spinning .reload-glyph { display: inline-block; animation: spin 0.75s linear infinite; }
+
 .auth-pill-btn { border-radius: 999px; font-size: 0.74rem; font-weight: 700; padding: 0 12px; white-space: nowrap; }
 .auth-pill-btn.is-logged-in { padding: 0 11px 0 5px; background: rgba(52, 211, 153, 0.1); border-color: rgba(52, 211, 153, 0.28); color: var(--google); }
 .auth-avatar { width: 22px; height: 22px; border-radius: 50%; object-fit: cover; }
