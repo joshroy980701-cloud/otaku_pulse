@@ -1,10 +1,10 @@
-const CACHE_NAME = "acg-pulse-v23";
+const CACHE_NAME = "acg-pulse-v24";
 const CORE_ASSETS = [
   "./",
   "./index.html",
   "./style.css?v=22",
-  "./tool-module.js?v=22",
-  "./app.js?v=23",
+  "./tool-module.js?v=24",
+  "./app.js?v=24",
   "./firebase-sync.js",
   "./manifest.json",
   "./icon.png",
