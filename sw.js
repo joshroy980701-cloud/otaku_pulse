@@ -1,5 +1,15 @@
-const CACHE_NAME = "acg-pulse-v19";
-const CORE_ASSETS = ["./", "./index.html", "./style.css?v=19", "./app.js?v=19", "./firebase-sync.js", "./manifest.json", "./icon.png"];
+const CACHE_NAME = "acg-pulse-v21";
+const CORE_ASSETS = [
+  "./",
+  "./index.html",
+  "./style.css?v=21",
+  "./tool-module.js?v=21",
+  "./app.js?v=21",
+  "./firebase-sync.js",
+  "./manifest.json",
+  "./icon.png",
+  "/otaku-countdown/"
+];
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE_NAME).then((c) => Promise.allSettled(CORE_ASSETS.map((u) => c.add(u)))).then(() => self.skipWaiting()));
