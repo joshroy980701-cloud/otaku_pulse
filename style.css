@@ -1,9 +1,9 @@
-@font-face { font-family: "MyCustomFont"; src: url("./jf-openhuninn-2.1.ttf") format("truetype"); font-display: swap; }
+@font-face { font-family: "MyCustomFont"; src: url("./myfont.ttf") format("truetype"); font-display: swap; }
 
 :root {
   --bg: #080a0f; --header: rgba(11, 14, 21, 0.88); --card: #0f131c; --card-hover: #141925; --elevated: #171d2b;
   --text: #f1f5f9; --sub: #94a3b8; --muted: #64748b;
-  --anime: #38bdf8; --cosplay: #f472b6; --jpop: #a78bfa; --google: #34d399; --saved: #fbbf24;
+  --anime: #38bdf8; --cosplay: #f472b6; --jpop: #a78bfa; --google: #34d399; --saved: #fbbf24; --tool: #2dd4bf;
   --line: rgba(255, 255, 255, 0.06); --line-hi: rgba(255, 255, 255, 0.12);
 }
 
@@ -13,7 +13,7 @@ html, body {
   font-family: "MyCustomFont", "Plus Jakarta Sans", "Noto Sans TC", -apple-system, sans-serif;
   -webkit-font-smoothing: antialiased; letter-spacing: -0.01em;
 }
-input, button, select { font-family: inherit; }
+input, button, select, textarea { font-family: inherit; }
 
 .app-shell { display: flex; flex-direction: column; height: 100dvh; max-width: 680px; margin: 0 auto; contain: layout style; }
 
@@ -54,6 +54,7 @@ input, button, select { font-family: inherit; }
 .category-tabs::-webkit-scrollbar { display: none; }
 .tab { flex: none; padding: 6px 14px; border-radius: 999px; border: none; background: transparent; color: var(--muted); font-size: 0.82rem; font-weight: 600; cursor: pointer; }
 .tab.active { background: var(--text); color: var(--bg); font-weight: 700; }
+.tab[data-category="tool"].active { background: var(--tool); color: #051614; }
 .tab[data-category="saved"].active { background: var(--saved); color: #090b10; }
 
 /* 120Hz 滾動與下拉刷新 */
@@ -116,6 +117,11 @@ input, button, select { font-family: inherit; }
 .card-tags { display: flex; flex-wrap: wrap; gap: 6px; padding-top: 2px; }
 .info-pill { font-size: 0.7rem; font-weight: 600; padding: 3px 9px; border-radius: 6px; background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.05); color: var(--sub); }
 
+/* 整合外部專案視窗（全滿版無縫嵌入） */
+.tool-viewport { display: flex; flex-direction: column; gap: 14px; }
+.tool-viewport.is-embed { padding: 0; gap: 0; overflow: hidden; }
+.tool-embed-frame { width: 100%; flex: 1; border: none; background: var(--bg); display: block; color-scheme: dark; }
+
 /* 微玻璃膠囊按鈕系統 */
 .card-footer {
   display: flex; align-items: center; justify-content: space-between; gap: 8px;
@@ -142,6 +148,7 @@ input, button, select { font-family: inherit; }
 .pill-btn.is-fetching { color: var(--anime); background: linear-gradient(180deg, rgba(56, 189, 248, 0.15), rgba(56, 189, 248, 0.05)); border-color: rgba(56, 189, 248, 0.3); }
 .pill-btn.is-read { color: #7dd3fc; background: linear-gradient(180deg, rgba(56, 189, 248, 0.14), rgba(56, 189, 248, 0.05)); border-color: rgba(56, 189, 248, 0.28); }
 .pill-btn.is-sync { color: #6ee7b7; background: linear-gradient(180deg, rgba(52, 211, 153, 0.14), rgba(52, 211, 153, 0.05)); border-color: rgba(52, 211, 153, 0.28); }
+.pill-btn.is-tool { color: #5eead4; background: linear-gradient(180deg, rgba(45, 212, 191, 0.16), rgba(45, 212, 191, 0.05)); border-color: rgba(45, 212, 191, 0.3); }
 .pill-btn.is-danger { color: #fda4af; background: linear-gradient(180deg, rgba(244, 63, 94, 0.15), rgba(244, 63, 94, 0.05)); border-color: rgba(244, 63, 94, 0.28); }
 .pill-btn.is-origin { padding: 0 9px; color: var(--muted); background: transparent; border-color: transparent; box-shadow: none; }
 .pill-btn.is-origin:hover { color: var(--text); background: rgba(255, 255, 255, 0.05); border-color: var(--line); }
