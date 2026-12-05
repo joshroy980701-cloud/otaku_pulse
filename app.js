@@ -315,7 +315,7 @@ class NewsApp {
     let timer;
     const searchEl = $("search-input"), clearBtn = $("btn-clear-search");
 
-    $("btn-global-reload")?.addEventListener("click", () => this.reloadAllApps());
+    $("btn-global-reload")?.addEventListener("click", () => this.reloadEntirePage());
 
     $("category-tabs").onclick = (e) => {
       if (!e.target.classList.contains("tab")) return;
@@ -339,7 +339,7 @@ class NewsApp {
 
     clearBtn.onclick = () => { searchEl.value = this.query = ""; clearBtn.classList.add("hidden"); this.onQueryOrTabChange(); searchEl.focus(); };
     searchEl.onkeydown = (e) => { if (e.key === "Enter" && this.query && this.cat !== "saved") { e.preventDefault(); this.triggerOnlineSearch(); } };
-    $("status-banner").onclick = (e) => { if (e.target.closest("#btn-inline-refresh")) this.reloadAllApps(); };
+    $("status-banner").onclick = (e) => { if (e.target.closest("#btn-inline-refresh")) this.refreshAll(); };
 
     $("news-list").onclick = (e) => {
       if (e.target.closest("#btn-force-google")) return this.triggerOnlineSearch();
@@ -398,38 +398,17 @@ class NewsApp {
     };
   }
 
-  /* 同時重新載入主情報 App 與嵌入的宅宅倒數工具 */
-  async reloadAllApps() {
+  /* 整個網頁重跑（主頁與內嵌宅宅倒數會同步重新載入） */
+  reloadEntirePage() {
     const btn = $("btn-global-reload");
-    if (btn?.classList.contains("is-spinning")) return;
     btn?.classList.add("is-spinning");
-    this.setStatus("正在同時重新載入情報與宅宅倒數...", true);
-
-    const tasks = [
-      window.IntegratedTool?.reload?.(),
-      this.fetchTimeout(`./data/feeds.json?t=${Date.now()}`, 4500)
-        .then((r) => (r.ok ? r.json() : null))
-        .then((d) => {
-          if (d?.items) {
-            this.articles = this.merge(this.articles, this.filterValid(d.items));
-            store.set("cached_articles_v2", this.articles.slice(0, 120));
-          }
-        })
-        .catch(() => {}),
-      this.query && (!this.getFiltered().length || this.forceOnline)
-        ? this.searchGoogleOnline(this.query)
-        : this.fetchLiveRSS(false)
-    ];
-
-    if (this.user) tasks.push(this.syncCloud());
-
-    try {
-      await Promise.allSettled(tasks);
-      if (this.cat !== "tool") this.render(true);
-      this.setStatus(`雙系統已重新載入 · 共 ${this.articles.length} 則情報`);
-    } finally {
-      btn?.classList.remove("is-spinning");
+    this.setStatus("正在重新載入整個網頁...", true);
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.getRegistration().then((reg) => reg?.update()).catch(() => {});
     }
+    setTimeout(() => {
+      window.location.reload();
+    }, 120);
   }
 
   initIconTools() {
@@ -522,7 +501,7 @@ class NewsApp {
     }
   }
 
-  async syncCloud() {
+async syncCloud() {
     if (!this.user || !window.cloudSync) return;
     this.setStatus("正在同步雲端收藏、來源與設定...", true);
     this.updateModalSyncUI("☁️ 正在與雲端比對並同步...");
@@ -651,7 +630,7 @@ class NewsApp {
   }
 
   refreshAll() {
-    if (this.cat === "tool") return this.reloadAllApps();
+    if (this.cat === "tool") return window.IntegratedTool?.reload?.();
     if (this.cat === "saved") return this.user ? this.syncCloud() : this.render(true);
     if (this.query && (!this.getFiltered().length || this.forceOnline)) return this.triggerOnlineSearch();
     return this.fetchLiveRSS(false);
