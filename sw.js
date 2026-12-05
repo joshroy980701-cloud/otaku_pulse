@@ -1,10 +1,10 @@
-const CACHE_NAME = "acg-pulse-v21";
+const CACHE_NAME = "acg-pulse-v22";
 const CORE_ASSETS = [
   "./",
   "./index.html",
-  "./style.css?v=21",
-  "./tool-module.js?v=21",
-  "./app.js?v=21",
+  "./style.css?v=22",
+  "./tool-module.js?v=22",
+  "./app.js?v=22",
   "./firebase-sync.js",
   "./manifest.json",
   "./icon.png",
@@ -23,12 +23,12 @@ self.addEventListener("fetch", (e) => {
   const { request } = e;
   if (request.method !== "GET" || !request.url.startsWith(self.location.origin)) return;
 
-  if (request.url.includes("/data/feeds.json")) {
+  if (request.url.includes("/data/feeds.json") || request.url.includes("/otaku-countdown/")) {
     e.respondWith(
       fetch(request).then((res) => {
         if (res.ok) { const copy = res.clone(); caches.open(CACHE_NAME).then((c) => c.put(request, copy)); }
         return res;
-      }).catch(() => caches.match(request))
+      }).catch(() => caches.match(request).then((m) => m || caches.match("/otaku-countdown/")))
     );
     return;
   }
