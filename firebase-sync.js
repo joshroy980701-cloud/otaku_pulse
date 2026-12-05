@@ -2,7 +2,6 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/fireba
 import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 import { getFirestore, doc, setDoc, getDoc, deleteDoc, collection, getDocs } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
-// 請將下方替換為你自己的 Firebase 專案設定碼
 const firebaseConfig = {
   apiKey: "AIzaSyADmsiPXV8K2pTch5_mO5VUFzYTu_210NM",
   authDomain: "otaku-pulse.firebaseapp.com",
@@ -12,7 +11,6 @@ const firebaseConfig = {
   appId: "1:444762943616:web:0e8e795c7f8e2edf553665",
   measurementId: "G-TWE8V2DN2Y"
 };
-//
 
 const isConfigured = Boolean(firebaseConfig.apiKey && !firebaseConfig.apiKey.startsWith("YOUR_"));
 let auth = null, db = null, currentUser = null;
@@ -44,7 +42,6 @@ window.cloudSync = {
     return auth ? signOut(auth) : Promise.resolve();
   },
 
-  /* 收藏文章同步 */
   async fetchAllFavorites() {
     if (!db || !currentUser) return [];
     const snap = await getDocs(collection(db, "users", currentUser.uid, "favorites"));
@@ -61,7 +58,6 @@ window.cloudSync = {
     await deleteDoc(doc(db, "users", currentUser.uid, "favorites", safeDocId(id)));
   },
 
-  /* 訂閱來源 + App 偏好設定同步 */
   async fetchUserConfig() {
     if (!db || !currentUser) return null;
     const snap = await getDoc(doc(db, "users", currentUser.uid, "meta", "config"));
@@ -73,7 +69,18 @@ window.cloudSync = {
     await setDoc(doc(db, "users", currentUser.uid, "meta", "config"), payload, { merge: true });
   },
 
-  /* 相容舊版呼叫介面 */
+  /* 宅宅倒數工具資料同步（共用同一個 Firebase 帳號） */
+  async fetchToolData() {
+    if (!db || !currentUser) return null;
+    const snap = await getDoc(doc(db, "users", currentUser.uid, "meta", "tool"));
+    return snap.exists() ? snap.data() : null;
+  },
+
+  async syncToolData(payload) {
+    if (!db || !currentUser || !payload) return;
+    await setDoc(doc(db, "users", currentUser.uid, "meta", "tool"), payload);
+  },
+
   async fetchSources() {
     const cfg = await this.fetchUserConfig();
     return cfg?.sources || [];
