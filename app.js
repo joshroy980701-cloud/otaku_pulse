@@ -8,6 +8,7 @@ const DEFAULT_SOURCES = [
 
 const DEFAULT_SETTINGS = {
   appTitle: "ACG × J-POP",
+  toolTitle: "宅宅倒數",
   defaultCat: "all",
   fontIdx: 1,
   autoOffline: true,
@@ -60,6 +61,7 @@ class NewsApp {
     this.sources = store.get("custom_rss_sources_v1", [...DEFAULT_SOURCES]);
     this.sourceMeta = store.get("rss_source_meta_v1", { updatedAt: 0, deletedIds: [] });
     this.settings = { ...DEFAULT_SETTINGS, fontIdx: store.get("reader_font_idx_v1", 1), ...store.get("app_settings_v1", {}) };
+    if (this.settings.toolTitle === "工具箱") this.settings.toolTitle = "宅宅倒數";
 
     this.articles = [];
     this.saved = store.get("saved_offline_articles_v1", []);
@@ -67,7 +69,7 @@ class NewsApp {
     this.onlineCache = new Map();
     this.parser = new DOMParser();
 
-    this.cat = ["all", "anime", "cosplay", "jpop", "saved"].includes(this.settings.defaultCat) ? this.settings.defaultCat : "all";
+    this.cat = ["all", "anime", "cosplay", "jpop", "tool", "saved"].includes(this.settings.defaultCat) ? this.settings.defaultCat : "all";
     this.userSwitchedTab = false;
     this.query = "";
     this.user = null;
@@ -75,9 +77,11 @@ class NewsApp {
     this.searchSeq = 0;
     this.lastHash = "";
     this.syncTimer = null;
+    this.toolSyncTimer = null;
     this.batchState = { items: [], cursor: 0, isFav: false };
 
     this.mountUI();
+    this.mountToolBridge();
     this.applySettings(true);
     this.initViewport();
     this.bindEvents();
@@ -147,10 +151,40 @@ class NewsApp {
     };
   }
 
-  /* 套用 App 設定至介面與彈窗表單 */
+  mountToolBridge() {
+    const bridge = {
+      esc,
+      store,
+      getUser: () => this.user,
+      notify: (msg, syncing = false) => this.setStatus(msg, syncing),
+      syncToolCloud: (data) => {
+        clearTimeout(this.toolSyncTimer);
+        if (!this.user || !window.cloudSync?.syncToolData) return;
+        this.toolSyncTimer = setTimeout(() => {
+          window.cloudSync.syncToolData(data).catch(() => {});
+        }, 500);
+      }
+    };
+    window.AppBridge = bridge;
+    window.IntegratedTool?.mount($("tool-viewport"), bridge);
+  }
+
+  syncViewMode() {
+    const isTool = this.cat === "tool";
+    $("scroll-viewport")?.classList.toggle("hidden", isTool);
+    $("search-bar-wrap")?.classList.toggle("hidden", isTool);
+    $("tool-viewport")?.classList.toggle("hidden", !isTool);
+    if (isTool) {
+      $("btn-top")?.classList.add("hidden");
+      window.IntegratedTool?.render();
+    }
+  }
+
   applySettings(syncActiveTab = false) {
     const title = (this.settings.appTitle || DEFAULT_SETTINGS.appTitle).trim() || DEFAULT_SETTINGS.appTitle;
+    const toolTitle = (this.settings.toolTitle || DEFAULT_SETTINGS.toolTitle).trim() || DEFAULT_SETTINGS.toolTitle;
     if ($("app-brand-title")) $("app-brand-title").textContent = title;
+    if ($("tab-tool")) $("tab-tool").textContent = toolTitle;
     document.title = `${title} 速報`;
 
     const idx = Math.min(FONT_SCALES.length - 1, Math.max(0, Number(this.settings.fontIdx ?? 1)));
@@ -159,6 +193,7 @@ class NewsApp {
     if ($("btn-reader-font")) $("btn-reader-font").textContent = `字級 · ${scale.label}`;
 
     if ($("set-app-title") && document.activeElement !== $("set-app-title")) $("set-app-title").value = title;
+    if ($("set-tool-title") && document.activeElement !== $("set-tool-title")) $("set-tool-title").value = toolTitle;
     if ($("set-default-cat")) $("set-default-cat").value = this.settings.defaultCat || "all";
     if ($("set-font-idx")) $("set-font-idx").value = String(idx);
     if ($("set-auto-offline")) $("set-auto-offline").checked = this.settings.autoOffline !== false;
@@ -167,6 +202,7 @@ class NewsApp {
       this.cat = this.settings.defaultCat;
       document.querySelectorAll(".tab").forEach((t) => t.classList.toggle("active", t.dataset.category === this.cat));
     }
+    this.syncViewMode();
   }
 
   updateSetting(key, val) {
@@ -206,7 +242,7 @@ class NewsApp {
 
     let scrollRaf = false;
     vp.addEventListener("scroll", () => {
-      if (scrollRaf) return;
+      if (scrollRaf || this.cat === "tool") return;
       scrollRaf = true;
       requestAnimationFrame(() => {
         scrollRaf = false;
@@ -284,8 +320,11 @@ class NewsApp {
       document.querySelectorAll(".tab").forEach((t) => t.classList.remove("active"));
       e.target.classList.add("active");
       this.cat = e.target.dataset.category;
-      $("scroll-viewport").scrollTo({ top: 0, behavior: "smooth" });
-      this.onQueryOrTabChange();
+      this.syncViewMode();
+      if (this.cat !== "tool") {
+        $("scroll-viewport").scrollTo({ top: 0, behavior: "smooth" });
+        this.onQueryOrTabChange();
+      }
     };
 
     searchEl.oninput = (e) => {
@@ -318,7 +357,6 @@ class NewsApp {
       }
     };
 
-    /* 設定與訂閱來源彈窗綁定 */
     $("btn-rss-settings").onclick = () => {
       this.applySettings(false);
       this.renderSources();
@@ -330,6 +368,7 @@ class NewsApp {
     $("btn-modal-sync-now").onclick = () => (this.user ? this.syncCloud() : this.toggleAuth());
 
     $("set-app-title").oninput = (e) => this.updateSetting("appTitle", e.target.value);
+    $("set-tool-title").oninput = (e) => this.updateSetting("toolTitle", e.target.value);
     $("set-default-cat").onchange = (e) => this.updateSetting("defaultCat", e.target.value);
     $("set-font-idx").onchange = (e) => this.updateSetting("fontIdx", Number(e.target.value));
     $("set-auto-offline").onchange = (e) => this.updateSetting("autoOffline", e.target.checked);
@@ -410,7 +449,9 @@ class NewsApp {
         this.authBtn.classList.remove("is-logged-in");
         this.authBtn.textContent = "Google 登入";
         this.updateModalSyncUI();
-        this.render(true);
+        window.IntegratedTool?.onCloudSync(null, null);
+        if (this.cat === "tool") window.IntegratedTool?.render();
+        else this.render(true);
       }
     });
   }
@@ -425,7 +466,6 @@ class NewsApp {
     catch (e) { this.setStatus(`登入失敗：${e?.message || "請重試"}`); }
   }
 
-  /* 防抖動推送訂閱來源與 App 設定至雲端 */
   queueConfigSync() {
     clearTimeout(this.syncTimer);
     if (!this.user || !window.cloudSync) return;
@@ -450,7 +490,6 @@ class NewsApp {
     this.setStatus("正在同步雲端收藏、來源與設定...", true);
     this.updateModalSyncUI("☁️ 正在與雲端比對並同步...");
     try {
-      /* 1. 雙向同步收藏文章 */
       const cloudFavs = await window.cloudSync.fetchAllFavorites();
       const map = new Map(cloudFavs.map((it) => [it.id, { ...it, offlineStatus: it.offlineParagraphs?.length ? "ready" : "cloud-only" }]));
       const toUpload = [];
@@ -469,7 +508,6 @@ class NewsApp {
       this.saveFavs();
       if (toUpload.length) await Promise.allSettled(toUpload.map((x) => window.cloudSync.syncFavoriteItem(x)));
 
-      /* 2. 雙向同步訂閱來源與 App 設定 */
       const cfg = window.cloudSync.fetchUserConfig
         ? await window.cloudSync.fetchUserConfig()
         : { sources: await window.cloudSync.fetchSources?.() };
@@ -515,7 +553,14 @@ class NewsApp {
 
       if (needPushCfg) await this.pushConfigToCloud();
 
-      this.render(true);
+      if (window.cloudSync.fetchToolData && window.IntegratedTool && !window.IntegratedTool.isEmbed) {
+        const cloudTool = await window.cloudSync.fetchToolData();
+        const shouldPushTool = window.IntegratedTool.onCloudSync(this.user, cloudTool);
+        if (shouldPushTool) await window.cloudSync.syncToolData(window.IntegratedTool.state);
+        if (this.cat === "tool") window.IntegratedTool.render();
+      }
+
+      if (this.cat !== "tool") this.render(true);
       this.updateModalSyncUI(`☁️ 雲端已同步（來源 ${this.sources.length} 個）`);
       this.setStatus(`雲端已同步 · 收藏 ${this.saved.length} 則 · 來源 ${this.sources.length} 個`);
     } catch (e) {
@@ -552,13 +597,15 @@ class NewsApp {
 
   async initData() {
     this.articles = this.filterValid(store.get("cached_articles_v2", []));
-    this.articles.length ? this.render(true) : this.renderSkeleton(4);
+    if (this.cat !== "tool") {
+      this.articles.length ? this.render(true) : this.renderSkeleton(4);
+    }
     try {
       const r = await this.fetchTimeout(`./data/feeds.json?t=${Date.now()}`, 4500);
       if (r.ok) {
         this.articles = this.merge(this.articles, this.filterValid((await r.json()).items));
         store.set("cached_articles_v2", this.articles.slice(0, 120));
-        this.render();
+        if (this.cat !== "tool") this.render();
       }
     } catch {}
     const bg = this.articles.length > 0;
@@ -567,6 +614,7 @@ class NewsApp {
   }
 
   refreshAll() {
+    if (this.cat === "tool") return this.user ? this.syncCloud() : window.IntegratedTool?.render();
     if (this.cat === "saved") return this.user ? this.syncCloud() : this.render(true);
     if (this.query && (!this.getFiltered().length || this.forceOnline)) return this.triggerOnlineSearch();
     return this.fetchLiveRSS(false);
@@ -574,7 +622,7 @@ class NewsApp {
 
   async fetchLiveRSS(bg = false) {
     this.articles = this.filterValid(this.articles);
-    if (!this.sources.length) { store.set("cached_articles_v2", []); this.setStatus("尚未訂閱來源，請點右上角 ⚙️ 新增"); return this.render(true); }
+    if (!this.sources.length) { store.set("cached_articles_v2", []); this.setStatus("尚未訂閱來源，請點右上角 ⚙️ 新增"); return this.cat !== "tool" && this.render(true); }
     if (this.fetching) return;
     this.fetching = true;
     this.setStatus(bg ? "背景過濾並同步中..." : "正在抓取並過濾主體情報...", true);
@@ -588,10 +636,10 @@ class NewsApp {
       this.articles = this.filterValid(this.merge(this.articles, incoming));
       store.set("cached_articles_v2", this.articles.slice(0, 120));
       this.setStatus(`${dropped > 0 ? `已過濾 ${dropped} 則非主體` : "已同步最新精選"} · 共 ${this.articles.length} 則`);
-      this.render();
+      if (this.cat !== "tool") this.render();
     } else {
       this.setStatus(this.articles.length ? `已顯示快取精選（${this.articles.length} 則）` : "離線模式（可檢視已收藏內容）");
-      this.render(true);
+      if (this.cat !== "tool") this.render(true);
     }
   }
 
@@ -673,6 +721,7 @@ class NewsApp {
   }
 
   onQueryOrTabChange() {
+    if (this.cat === "tool") return;
     this.forceOnline = false;
     const matches = this.getFiltered();
     if (this.cat === "saved") {
@@ -879,6 +928,7 @@ class NewsApp {
   }
 
   render(force = false) {
+    if (this.cat === "tool") return;
     const list = this.getFiltered();
     if (this.cat === "saved") {
       this.io?.disconnect();
