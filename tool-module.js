@@ -1,4 +1,4 @@
-const OTAKU_COUNTDOWN_URL = "https://joshroy980701-cloud.github.io/otaku-countdown/";
+const OTAKU_COUNTDOWN_URL = "./otaku-countdown/";
 
 window.IntegratedTool = {
   isEmbed: true,
