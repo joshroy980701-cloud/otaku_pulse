@@ -107,7 +107,11 @@ class NewsApp {
   mountToolBridge() {
     window.AppBridge = {
       esc, store, getUser: () => this.user, notify: (m, s = false) => this.setStatus(m, s),
-      syncToolCloud: (data) => { clearTimeout(this.toolSyncTimer); if (this.user && window.cloudSync?.syncToolData) this.toolSyncTimer = setTimeout(() => window.cloudSync.syncToolData(data).catch(() => {}), 500); }
+      syncToolCloud: (data) => {
+        clearTimeout(this.toolSyncTimer);
+        if (!this.user || !window.cloudSync?.syncToolData) return;
+        this.toolSyncTimer = setTimeout(() => window.cloudSync.syncToolData(data).catch(() => {}), 500);
+      }
     };
     window.IntegratedTool?.mount($("tool-viewport"), window.AppBridge);
   }
@@ -309,7 +313,7 @@ class NewsApp {
     $("btn-modal-sync-now").textContent = this.user ? "↻ 立即同步" : "Google 登入";
   }
 
- async initCloud() {
+  async initCloud() {
     try { await import("./firebase-sync.js"); } catch { return; }
     window.cloudSync?.init(async (user) => {
       this.user = user;
@@ -385,9 +389,18 @@ class NewsApp {
       } else if (this.sources.length) needPush = true;
 
       if (needPush) await this.pushConfigToCloud();
+
+      /* 同步宅宅倒數資料至同一個 Firebase 帳號 */
+      if (window.cloudSync.fetchToolData && window.IntegratedTool) {
+        const cloudTool = await window.cloudSync.fetchToolData();
+        if (window.IntegratedTool.onCloudSync(this.user, cloudTool)) {
+          await window.cloudSync.syncToolData(window.IntegratedTool.state);
+        }
+      }
+
       if (this.cat !== "tool") this.render(true);
       this.updateModalSyncUI(`☁️ 雲端已同步（來源 ${this.sources.length} 個）`);
-      this.setStatus(`雲端已同步 · 收藏 ${this.saved.length} 則`);
+      this.setStatus(`雲端已同步 · 收藏 ${this.saved.length} 則 · 倒數已連線`);
     } catch (e) { this.setStatus(`同步錯誤：${e?.message || "請檢查權限"}`); this.updateModalSyncUI("同步失敗"); }
   }
 
