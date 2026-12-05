@@ -40,6 +40,26 @@ window.IntegratedTool = {
     } catch {}
   },
 
+  reload() {
+    if (!this.container) return;
+    if (!this.frame) return this.render();
+    const bustUrl = `${OTAKU_COUNTDOWN_URL}&_t=${Date.now()}`;
+    return new Promise((resolve) => {
+      let done = false;
+      const finish = () => {
+        if (done) return;
+        done = true;
+        this.injectEmbedStyle();
+        setTimeout(() => this.injectEmbedStyle(), 350);
+        setTimeout(() => this.injectEmbedStyle(), 1000);
+        resolve();
+      };
+      this.frame.addEventListener("load", finish, { once: true });
+      setTimeout(finish, 4000);
+      this.frame.src = bustUrl;
+    });
+  },
+
   render() {
     if (!this.container || this.frame) return;
     this.frame = Object.assign(document.createElement("iframe"), {
