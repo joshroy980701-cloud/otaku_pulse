@@ -1,4 +1,15 @@
-const OTAKU_COUNTDOWN_URL = "./otaku-countdown/";
+const OTAKU_COUNTDOWN_URL = "https://joshroy980701-cloud.github.io/otaku-countdown/?embed=1";
+const MAIN_APP_KEYS = new Set([
+  "custom_rss_sources_v1",
+  "rss_source_meta_v1",
+  "app_settings_v1",
+  "reader_font_idx_v1",
+  "saved_offline_articles_v1",
+  "cached_articles_v2",
+  "otaku_tool_meta_v1"
+]);
+
+const isToolKey = (k) => Boolean(k) && !MAIN_APP_KEYS.has(k) && !k.startsWith("firebase:");
 
 window.IntegratedTool = {
   isEmbed: true,
@@ -6,17 +17,104 @@ window.IntegratedTool = {
   bridge: null,
   frame: null,
   observer: null,
-  state: { items: [], updatedAt: 0 },
+  state: { storage: {}, updatedAt: 0 },
 
   mount(container, bridge) {
     this.container = container;
     this.bridge = bridge;
     container.classList.add("is-embed");
+    this.state = this.buildPayload();
     this.render();
   },
 
-  onCloudSync() {
+  getMeta() {
+    return this.bridge?.store?.get("otaku_tool_meta_v1", { updatedAt: 0 }) || { updatedAt: 0 };
+  },
+
+  setMeta(updatedAt) {
+    this.bridge?.store?.set("otaku_tool_meta_v1", { updatedAt });
+  },
+
+  readCountdownStorage() {
+    const storage = {};
+    try {
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (isToolKey(k)) storage[k] = localStorage.getItem(k);
+      }
+    } catch {}
+    return storage;
+  },
+
+  buildPayload(forceTs = null) {
+    const storage = this.readCountdownStorage();
+    const meta = this.getMeta();
+    const updatedAt = forceTs ?? (meta.updatedAt || (Object.keys(storage).length ? 1 : 0));
+    return { storage, updatedAt };
+  },
+
+  pushLocalChange() {
+    const ts = Date.now();
+    this.setMeta(ts);
+    this.state = this.buildPayload(ts);
+    this.bridge?.syncToolCloud(this.state);
+  },
+
+  onCloudSync(user, cloudData) {
+    if (!user) return false;
+    const local = this.buildPayload();
+    const cloudStorage = cloudData?.storage || {};
+    const cloudTs = Number(cloudData?.updatedAt || 0);
+    const hasCloud = Object.keys(cloudStorage).length > 0 && cloudTs > 0;
+    const hasLocal = Object.keys(local.storage).length > 0;
+
+    if (hasCloud && cloudTs > local.updatedAt) {
+      try {
+        const toRemove = [];
+        for (let i = 0; i < localStorage.length; i++) {
+          const k = localStorage.key(i);
+          if (isToolKey(k) && !(k in cloudStorage)) toRemove.push(k);
+        }
+        toRemove.forEach((k) => localStorage.removeItem(k));
+        Object.entries(cloudStorage).forEach(([k, v]) => {
+          if (isToolKey(k) && typeof v === "string") localStorage.setItem(k, v);
+        });
+      } catch {}
+      this.setMeta(cloudTs);
+      this.state = { storage: cloudStorage, updatedAt: cloudTs };
+      if (this.frame) this.reload();
+      return false;
+    }
+
+    if (hasLocal && local.updatedAt >= cloudTs) {
+      this.state = local;
+      return true;
+    }
     return false;
+  },
+
+  hookFrameStorage() {
+    try {
+      const win = this.frame?.contentWindow;
+      if (!win || win.__otakuStorageHooked) return;
+      win.__otakuStorageHooked = true;
+      const proto = win.Storage.prototype;
+      const origSet = proto.setItem;
+      const origRemove = proto.removeItem;
+      const self = this;
+
+      proto.setItem = function (k, v) {
+        const prev = this.getItem(k);
+        origSet.apply(this, arguments);
+        if (isToolKey(k) && prev !== String(v)) self.pushLocalChange();
+      };
+
+      proto.removeItem = function (k) {
+        const existed = this.getItem(k) !== null;
+        origRemove.apply(this, arguments);
+        if (isToolKey(k) && existed) self.pushLocalChange();
+      };
+    } catch {}
   },
 
   injectEmbedStyle() {
@@ -55,35 +153,23 @@ window.IntegratedTool = {
         );
 
         let bar = titleEl?.parentElement || keepBtn.parentElement;
-        while (bar && bar !== doc.body && !bar.contains(keepBtn)) {
-          bar = bar.parentElement;
-        }
+        while (bar && bar !== doc.body && !bar.contains(keepBtn)) bar = bar.parentElement;
         if (!bar || bar === doc.body) return;
 
         bar.setAttribute("data-embed-bar", "true");
-        if (bar.parentElement?.tagName === "HEADER") {
-          bar.parentElement.setAttribute("data-embed-wrap", "true");
-        }
+        if (bar.parentElement?.tagName === "HEADER") bar.parentElement.setAttribute("data-embed-wrap", "true");
 
         const isKeptNode = (node) =>
           (rssBtn && (node === rssBtn || node.contains(rssBtn))) ||
           (addBtn && (node === addBtn || node.contains(addBtn)));
 
         [...bar.children].forEach((child) => {
-          if (!isKeptNode(child)) {
-            child.setAttribute("data-embed-hide", "true");
-          } else {
-            [...child.children].forEach((sub) => {
-              if (!isKeptNode(sub)) {
-                sub.setAttribute("data-embed-hide", "true");
-              }
-            });
-          }
+          if (!isKeptNode(child)) child.setAttribute("data-embed-hide", "true");
+          else [...child.children].forEach((sub) => { if (!isKeptNode(sub)) sub.setAttribute("data-embed-hide", "true"); });
         });
       };
 
       applyHide();
-
       if (!this.observer) {
         this.observer = new MutationObserver(() => applyHide());
         this.observer.observe(doc.body, { childList: true, subtree: true });
@@ -102,6 +188,7 @@ window.IntegratedTool = {
       const finish = () => {
         if (done) return;
         done = true;
+        this.hookFrameStorage();
         this.injectEmbedStyle();
         setTimeout(() => this.injectEmbedStyle(), 350);
         setTimeout(() => this.injectEmbedStyle(), 1000);
@@ -125,6 +212,7 @@ window.IntegratedTool = {
     this.frame.addEventListener("load", () => {
       this.observer?.disconnect();
       this.observer = null;
+      this.hookFrameStorage();
       this.injectEmbedStyle();
       setTimeout(() => this.injectEmbedStyle(), 350);
       setTimeout(() => this.injectEmbedStyle(), 1000);
