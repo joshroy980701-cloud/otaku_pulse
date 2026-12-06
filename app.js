@@ -569,7 +569,7 @@ class NewsApp {
     if (refreshReader && this.reader.open) this.openReader(item.id);
   }
 
-  async redownloadOne(id, refreshReader = false) { const item = this.savedMap.get(id); if (!item || !navigator.onLine) return this.setStatus("請先連線網路"); item.offlineStatus = "fetching"; this.patchCard(id); await this.downloadArticle(item, refreshReader); }
+async redownloadOne(id, refreshReader = false) { const item = this.savedMap.get(id); if (!item || !navigator.onLine) return this.setStatus("請先連線網路"); item.offlineStatus = "fetching"; this.patchCard(id); await this.downloadArticle(item, refreshReader); }
   async redownloadAll() {
     if (!navigator.onLine) return this.setStatus("目前為離線狀態");
     const q = [...this.saved]; this.setStatus(`正在批次更新（${q.length} 則）...`, true);
