@@ -282,6 +282,17 @@ class NewsApp {
       this.sources.push({ id: `custom-${Date.now()}`, category: $("rss-category").value, name: $("rss-name").value.trim(), url });
       this.sourceMeta.updatedAt = Date.now(); this.saveSources(); this.renderSources(); e.target.reset(); this.fetchLiveRSS(false);
     };
+
+    /* 監聽宅宅倒數視窗對共用 RSS 清單的即時變更 */
+    window.addEventListener("storage", (e) => {
+      if (e.key === "custom_rss_sources_v1" && e.newValue) {
+        this.sources = store.get("custom_rss_sources_v1", [...DEFAULT_SOURCES]);
+        this.sourceMeta = store.get("rss_source_meta_v1", { updatedAt: 0, deletedIds: [] });
+        this.articles = this.filterValid(this.articles);
+        if ($("rss-modal")?.open) this.renderSources();
+        this.fetchLiveRSS(true);
+      }
+    });
   }
 
   reloadEntirePage() {
@@ -390,7 +401,6 @@ class NewsApp {
 
       if (needPush) await this.pushConfigToCloud();
 
-      /* 同步宅宅倒數資料至同一個 Firebase 帳號 */
       if (window.cloudSync.fetchToolData && window.IntegratedTool) {
         const cloudTool = await window.cloudSync.fetchToolData();
         if (window.IntegratedTool.onCloudSync(this.user, cloudTool)) {
@@ -399,8 +409,8 @@ class NewsApp {
       }
 
       if (this.cat !== "tool") this.render(true);
-      this.updateModalSyncUI(`☁️ 雲端已同步（來源 ${this.sources.length} 個）`);
-      this.setStatus(`雲端已同步 · 收藏 ${this.saved.length} 則 · 倒數已連線`);
+      this.updateModalSyncUI(`☁️ 雲端已同步（共用來源 ${this.sources.length} 個）`);
+      this.setStatus(`雲端已同步 · 收藏 ${this.saved.length} 則 · 共用 RSS ${this.sources.length} 個`);
     } catch (e) { this.setStatus(`同步錯誤：${e?.message || "請檢查權限"}`); this.updateModalSyncUI("同步失敗"); }
   }
 
