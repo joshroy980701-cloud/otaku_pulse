@@ -283,7 +283,6 @@ class NewsApp {
       this.sourceMeta.updatedAt = Date.now(); this.saveSources(); this.renderSources(); e.target.reset(); this.fetchLiveRSS(false);
     };
 
-    /* 監聽宅宅倒數視窗對共用 RSS 清單的即時變更 */
     window.addEventListener("storage", (e) => {
       if (e.key === "custom_rss_sources_v1" && e.newValue) {
         this.sources = store.get("custom_rss_sources_v1", [...DEFAULT_SOURCES]);
@@ -440,7 +439,12 @@ class NewsApp {
     if (this.cat !== "tool") this.articles.length ? this.render(true) : this.renderSkeleton(4);
     try {
       const r = await this.fetchTimeout(`./data/feeds.json?t=${Date.now()}`, 4500);
-      if (r.ok) { this.articles = this.merge(this.articles, this.filterValid((await r.json()).items)); store.set("cached_articles_v2", this.articles.slice(0, 120)); if (this.cat !== "tool") this.render(); }
+      if (r.ok) {
+        this.articles = this.merge(this.articles, this.filterValid((await r.json()).items));
+        store.set("cached_articles_v2", this.articles.slice(0, 120));
+        window.IntegratedTool?.triggerSync?.(false);
+        if (this.cat !== "tool") this.render();
+      }
     } catch {}
     const bg = this.articles.length > 0;
     bg && "requestIdleCallback" in window ? requestIdleCallback(() => this.fetchLiveRSS(true), { timeout: 1500 }) : await this.fetchLiveRSS(bg);
@@ -463,6 +467,7 @@ class NewsApp {
     this.fetching = false;
     if (incoming.length) {
       this.articles = this.filterValid(this.merge(this.articles, incoming)); store.set("cached_articles_v2", this.articles.slice(0, 120));
+      window.IntegratedTool?.triggerSync?.(false);
       this.setStatus(`${dropped > 0 ? `已過濾 ${dropped} 則非主體` : "已同步最新精選"} · 共 ${this.articles.length} 則`);
       if (this.cat !== "tool") this.render();
     } else {
@@ -569,7 +574,7 @@ class NewsApp {
     if (refreshReader && this.reader.open) this.openReader(item.id);
   }
 
-async redownloadOne(id, refreshReader = false) { const item = this.savedMap.get(id); if (!item || !navigator.onLine) return this.setStatus("請先連線網路"); item.offlineStatus = "fetching"; this.patchCard(id); await this.downloadArticle(item, refreshReader); }
+  async redownloadOne(id, refreshReader = false) { const item = this.savedMap.get(id); if (!item || !navigator.onLine) return this.setStatus("請先連線網路"); item.offlineStatus = "fetching"; this.patchCard(id); await this.downloadArticle(item, refreshReader); }
   async redownloadAll() {
     if (!navigator.onLine) return this.setStatus("目前為離線狀態");
     const q = [...this.saved]; this.setStatus(`正在批次更新（${q.length} 則）...`, true);
@@ -652,7 +657,7 @@ async redownloadOne(id, refreshReader = false) { const item = this.savedMap.get(
     this.mountBatch(list, { prefix: this.query ? `<div class="google-search-notice"><span>本機符合 ${list.length} 則</span><button class="pill-btn is-sync" id="btn-force-google">${ICO.sync}<span>改用線上新聞搜尋</span></button></div>` : "" });
   }
 
-  saveSources() { store.set("custom_rss_sources_v1", this.sources); store.set("rss_source_meta_v1", this.sourceMeta); this.queueConfigSync(); }
+  saveSources() { store.set("custom_rss_sources_v1", this.sources); store.set("rss_source_meta_v1", this.sourceMeta); this.queueConfigSync(); window.IntegratedTool?.triggerSync?.(true); }
   renderSources() { $("rss-source-list").innerHTML = this.sources.length ? this.sources.map((s, i) => `<li class="rss-source-item"><span>[${esc(s.category.toUpperCase())}] ${esc(s.name)}</span><button class="pill-btn is-danger" data-del="${i}">刪除</button></li>`).join("") : `<li class="rss-source-item" style="color:var(--muted)">目前無訂閱來源</li>`; }
   removeSource(i) {
     const rm = this.sources.splice(i, 1)[0]; if (!rm) return;
