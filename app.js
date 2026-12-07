@@ -294,11 +294,22 @@ class NewsApp {
     });
   }
 
-  reloadEntirePage() {
+  async reloadEntirePage() {
     $("btn-global-reload")?.classList.add("is-spinning");
-    this.setStatus("正在重新載入整個網頁...", true);
-    if ("serviceWorker" in navigator) navigator.serviceWorker.getRegistration().then((r) => r?.update()).catch(() => {});
-    setTimeout(() => window.location.reload(), 120);
+    this.setStatus("正在清除舊快取並重新載入...", true);
+    try {
+      if ("caches" in window) {
+        const keys = await caches.keys();
+        await Promise.all(keys.map((k) => caches.delete(k)));
+      }
+      if ("serviceWorker" in navigator) {
+        const regs = await navigator.serviceWorker.getRegistrations();
+        await Promise.all(regs.map((r) => r.update().catch(() => {})));
+      }
+    } catch {}
+    const u = new URL(window.location.href);
+    u.searchParams.set("_v", Date.now());
+    window.location.replace(u.toString());
   }
 
   initIconTools() {
