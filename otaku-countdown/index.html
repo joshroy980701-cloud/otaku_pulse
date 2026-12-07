@@ -1,652 +1,200 @@
-<!DOCTYPE html>
-<html lang="zh-Hant">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>ACG &amp; J-POP 倒數站</title>
-  <meta name="theme-color" content="#09090b" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <link rel="manifest" href="manifest.json" />
-  <link rel="icon" href="icon-512.png" type="image/png" />
-  <link rel="apple-touch-icon" href="icon-512.png" />
-  <script>
-    if (new URLSearchParams(location.search).get("embed") === "1") {
-      document.documentElement.classList.add("is-embed");
-    }
-  </script>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <style>
-    @font-face { font-family: 'MyFont'; src: url('./custom.ttf'); font-display: swap; }
-    body, .font-mono { font-family: 'MyFont', system-ui, sans-serif; }
-    .tabular { font-variant-numeric: tabular-nums; }
-    .no-sb::-webkit-scrollbar { display: none; }
-    .btn { border: 1px solid rgba(255,255,255,.1); background: rgba(255,255,255,.05); border-radius: .75rem; padding: .35rem .6rem; font-size: 11px; color: #e4e4e7; transition: .15s; }
-    .btn:hover { background: rgba(255,255,255,.1); }
-    .btn-p { background: #4f46e5; border-color: transparent; color: #fff; font-weight: 600; }
-    .btn-p:hover { background: #6366f1; }
-    .inp { width: 100%; border: 1px solid rgba(255,255,255,.1); background: #09090b; border-radius: .75rem; padding: .5rem .75rem; color: #fff; outline: none; }
-    .modal { position: fixed; inset: 0; z-index: 50; display: none; align-items: center; justify-content: center; background: rgba(0,0,0,.8); padding: 1rem; backdrop-filter: blur(4px); }
-    .modal.open { display: flex; }
-    .box { width: 100%; max-width: 28rem; border-radius: 1.5rem; border: 1px solid rgba(255,255,255,.1); background: #18181b; padding: 1.25rem; }
-    html.is-embed #brandBox, html.is-embed #gBtn { display: none !important; }
-    html.is-embed #topRow { justify-content: flex-end; }
-    html.is-embed header { border-bottom-color: transparent; }
-  </style>
-</head>
-<body class="min-h-screen bg-[#09090b] text-zinc-100 antialiased">
+const OTAKU_COUNTDOWN_URL = "./otaku-countdown/?embed=1";
+const MAIN_APP_KEYS = new Set([
+  "custom_rss_sources_v1",
+  "rss_source_meta_v1",
+  "app_settings_v1",
+  "reader_font_idx_v1",
+  "saved_offline_articles_v1",
+  "cached_articles_v2",
+  "otaku_tool_meta_v1"
+]);
 
-  <header class="sticky top-0 z-40 border-b border-white/[0.07] bg-[#09090b]/85 backdrop-blur-xl">
-    <div class="mx-auto max-w-4xl px-3.5 pt-3 pb-2.5">
-      <div id="topRow" class="flex items-center justify-between gap-2">
-        <div id="brandBox" class="flex items-center gap-2 min-w-0">
-          <div class="flex h-7 w-7 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600">
-            <svg class="h-3.5 w-3.5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
-          </div>
-          <div class="min-w-0">
-            <h1 class="truncate text-sm font-bold text-white sm:text-base">ACG &amp; J-POP 倒數</h1>
-            <p id="badge" class="truncate text-[10px] text-zinc-400">載入中...</p>
-          </div>
-        </div>
-        <div class="flex shrink-0 items-center gap-1">
-          <button id="gBtn" class="btn flex items-center gap-1.5">
-            <img id="gAva" class="hidden h-3.5 w-3.5 rounded-full" referrerpolicy="no-referrer" alt="" />
-            <span id="gTxt">Google 登入</span>
-          </button>
-          <button id="feedBtn" class="btn">RSS</button>
-          <button id="addBtn" class="btn btn-p">＋新增</button>
-        </div>
-      </div>
-      <nav id="cats" class="no-sb mt-2.5 flex gap-1.5 overflow-x-auto"></nav>
-    </div>
-  </header>
+const isToolKey = (k) => Boolean(k) && !MAIN_APP_KEYS.has(k) && !k.startsWith("firebase:");
 
-  <main class="mx-auto max-w-4xl px-3.5 py-4">
-    <section id="spot" class="mb-5 hidden rounded-3xl border border-indigo-500/25 bg-gradient-to-br from-indigo-950/60 via-zinc-900 to-zinc-900 p-5">
-      <div class="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
-        <div class="min-w-0">
-          <span id="spotTag" class="inline-block rounded-full bg-indigo-500/15 px-2.5 py-0.5 text-[11px] font-medium text-indigo-300"></span>
-          <h2 id="spotTitle" class="mt-1.5 text-base font-bold leading-snug text-white sm:text-lg"></h2>
-          <p id="spotMeta" class="mt-1 text-xs text-zinc-300"></p>
-        </div>
-        <div id="spotTime" class="tabular shrink-0 font-mono text-2xl font-extrabold text-indigo-300 sm:text-3xl"></div>
-      </div>
-    </section>
+window.IntegratedTool = {
+  isEmbed: true,
+  container: null,
+  bridge: null,
+  frame: null,
+  state: { storage: {}, updatedAt: 0 },
 
-    <div class="mb-3.5 flex flex-wrap items-center justify-between gap-2">
-      <div class="text-xs text-zinc-400">
-        <span id="sum" class="font-medium"></span>
-        <span id="liveClk" class="tabular ml-2 text-[11px] text-indigo-300"></span>
-      </div>
-      <div id="tzBar" class="inline-flex rounded-xl border border-white/[0.08] bg-zinc-900 p-0.5 text-[11px]"></div>
-    </div>
+  updateSubServiceWorker() {
+    try {
+      navigator.serviceWorker?.getRegistrations?.().then((regs) => {
+        regs.forEach((r) => {
+          if (r.scope.includes("otaku-countdown")) r.update().catch(() => {});
+        });
+      });
+    } catch {}
+  },
 
-    <div id="grid" class="grid gap-3.5 md:grid-cols-2"></div>
-  </main>
+  mount(container, bridge) {
+    this.container = container;
+    this.bridge = bridge;
+    container.classList.add("is-embed");
+    this.injectHostStyle();
+    this.updateSubServiceWorker();
+    this.state = this.buildPayload();
+    this.render();
+  },
 
-  <!-- Firebase 共用帳號同步彈窗 -->
-  <div id="gModal" class="modal">
-    <div class="box text-xs">
-      <div class="mb-3 flex items-center justify-between">
-        <h3 class="text-sm font-bold text-white">Firebase 雲端帳號同步</h3>
-        <button onclick="ui('gModal',0)" class="text-zinc-400">✕</button>
-      </div>
-      <div id="gProf" class="mb-3 hidden items-center justify-between rounded-2xl border border-emerald-500/20 bg-emerald-500/10 p-3">
-        <div class="flex items-center gap-2.5 min-w-0">
-          <img id="mAva" class="h-8 w-8 rounded-full" referrerpolicy="no-referrer" alt="" />
-          <div class="min-w-0">
-            <p id="mName" class="truncate font-semibold text-white"></p>
-            <p id="mMail" class="truncate text-[11px] text-emerald-300"></p>
-          </div>
-        </div>
-        <button id="gOut" class="btn">登出</button>
-      </div>
-      <p class="text-zinc-400 leading-relaxed">與「ACG × J-POP 速報」共用同一個 Firebase 帳號，場次與 RSS 訂閱來源皆會自動即時同步。</p>
-      <button id="gSyncNow" class="btn btn-p mt-3 w-full py-2.5 text-xs">↻ 立即與雲端同步</button>
-      <p id="gMsg" class="mt-2 hidden text-[11px]"></p>
-      <div class="mt-4 flex items-center justify-between border-t border-white/[0.08] pt-3">
-        <span class="text-zinc-400">免登入移轉碼：</span>
-        <div class="flex gap-1.5">
-          <button id="cpCode" class="btn">複製備份碼</button>
-          <button id="imCode" class="btn">貼上還原</button>
-        </div>
-      </div>
-    </div>
-  </div>
+  injectHostStyle() {
+    if (document.getElementById("tool-viewport-fix")) return;
+    const style = document.createElement("style");
+    style.id = "tool-viewport-fix";
+    style.textContent = `
+      #tool-viewport:not(.hidden) {
+        flex: 1 1 auto !important;
+        min-height: 0 !important;
+        height: 100% !important;
+        width: 100% !important;
+        overflow: hidden !important;
+        display: flex !important;
+        flex-direction: column !important;
+      }
+      .tool-embed-frame {
+        flex: 1 1 auto !important;
+        min-height: 0 !important;
+        width: 100% !important;
+        height: 100% !important;
+        border: 0 !important;
+        display: block !important;
+      }
+    `;
+    document.head.appendChild(style);
+  },
 
-  <!-- 共用 RSS 管理彈窗 -->
-  <div id="fModal" class="modal">
-    <div class="box text-xs">
-      <div class="mb-2 flex items-center justify-between">
-        <h3 class="text-sm font-bold text-white">📡 共用 RSS 訂閱來源</h3>
-        <button onclick="ui('fModal',0)" class="text-zinc-400">✕</button>
-      </div>
-      <p class="text-zinc-400">此清單與「ACG × J-POP 速報」完全共用（每行一個網址）：</p>
-      <textarea id="rssIn" rows="5" class="inp mt-1.5"></textarea>
-      <p class="mt-2.5 text-zinc-400">Google 試算表 CSV 網址（選填）：</p>
-      <input id="csvIn" type="url" placeholder="https://docs.google.com/.../export?format=csv" class="inp mt-1" />
-      <div class="mt-4 flex justify-between">
-        <button id="rstFeed" class="btn">恢復預設</button>
-        <button id="savFeed" class="btn btn-p px-4 py-2">儲存並同步</button>
-      </div>
-    </div>
-  </div>
+  getMeta() {
+    return this.bridge?.store?.get("otaku_tool_meta_v1", { updatedAt: 0 }) || { updatedAt: 0 };
+  },
 
-  <!-- 新增活動彈窗 -->
-  <div id="aModal" class="modal">
-    <form id="aForm" class="box space-y-3 text-sm">
-      <div class="flex items-center justify-between font-bold text-white">
-        <span>新增倒數場次</span>
-        <button type="button" onclick="ui('aModal',0)" class="text-zinc-400">✕</button>
-      </div>
-      <input id="fTitle" required placeholder="活動名稱 *" class="inp" />
-      <div class="grid grid-cols-2 gap-2">
-        <select id="fCat" class="inp">
-          <option value="anime">動漫展會</option>
-          <option value="cosplay">Cosplay</option>
-          <option value="jpop">J-POP 公演</option>
-        </select>
-        <input id="fStage" value="開演 / 入場" class="inp" />
-      </div>
-      <div class="grid grid-cols-2 gap-2">
-        <input id="fDt" type="datetime-local" required class="inp" />
-        <select id="fTz" class="inp">
-          <option value="+08:00|Asia/Taipei|台北">台灣 (UTC+8)</option>
-          <option value="+09:00|Asia/Tokyo|東京">日本 (UTC+9)</option>
-        </select>
-      </div>
-      <input id="fVenue" required placeholder="場館 / 地點 *" class="inp" />
-      <input id="fUrl" type="url" placeholder="官方連結（選填）" class="inp" />
-      <div class="flex justify-end gap-2 pt-1">
-        <button type="button" onclick="ui('aModal',0)" class="btn px-4 py-2">取消</button>
-        <button type="submit" class="btn btn-p px-4 py-2">加入倒數</button>
-      </div>
-    </form>
-  </div>
+  setMeta(updatedAt) {
+    this.bridge?.store?.set("otaku_tool_meta_v1", { updatedAt });
+  },
 
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-    import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-    import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+  readCountdownStorage() {
+    const storage = {};
+    try {
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (isToolKey(k)) storage[k] = localStorage.getItem(k);
+      }
+    } catch {}
+    return storage;
+  },
 
-    navigator.serviceWorker?.register("./sw.js").catch(() => {});
+  buildPayload(forceTs = null) {
+    const storage = this.readCountdownStorage();
+    const meta = this.getMeta();
+    const updatedAt = forceTs ?? (meta.updatedAt || (Object.keys(storage).length ? 1 : 0));
+    return { storage, updatedAt };
+  },
 
-    const firebaseConfig = {
-      apiKey: "AIzaSyADmsiPXV8K2pTch5_mO5VUFzYTu_210NM",
-      authDomain: "otaku-pulse.firebaseapp.com",
-      projectId: "otaku-pulse",
-      storageBucket: "otaku-pulse.firebasestorage.app",
-      messagingSenderId: "444762943616",
-      appId: "1:444762943616:web:0e8e795c7f8e2edf553665",
-      measurementId: "G-TWE8V2DN2Y"
-    };
+  pushLocalChange() {
+    const ts = Date.now();
+    this.setMeta(ts);
+    this.state = this.buildPayload(ts);
+    this.bridge?.syncToolCloud(this.state);
+  },
 
-    const fbApp = initializeApp(firebaseConfig);
-    const auth = getAuth(fbApp);
-    const db = getFirestore(fbApp);
+  onCloudSync(user, cloudData) {
+    if (!user) return false;
+    const local = this.buildPayload();
+    const cloudStorage = cloudData?.storage || {};
+    const cloudTs = Number(cloudData?.updatedAt || 0);
+    const hasCloud = Object.keys(cloudStorage).length > 0 && cloudTs > 0;
+    const hasLocal = Object.keys(local.storage).length > 0;
 
-    const $ = (id) => document.getElementById(id);
-    const ui = (id, s) => $(id).classList.toggle("open", !!s);
-    window.ui = ui;
-
-    const CATS = {
-      all: { l: "全部" },
-      anime: { l: "動漫展會", c: "bg-sky-500/10 text-sky-300 border-sky-500/25" },
-      cosplay: { l: "Cosplay", c: "bg-fuchsia-500/10 text-fuchsia-300 border-fuchsia-500/25" },
-      jpop: { l: "J-POP 公演", c: "bg-amber-500/10 text-amber-300 border-amber-500/25" }
-    };
-    const TZS = [["event", "當地時間"], ["Asia/Taipei", "台灣 +8"], ["Asia/Tokyo", "日本 +9"]];
-
-    const BASE = [
-      { id: "cwt-74", title: "CWT-74《台北場》台灣同人誌販售會", category: "cosplay", stageLabel: "首日開場", targetIso: "2026-12-12T10:30:00+08:00", localTimezone: "Asia/Taipei", venue: "國立臺灣大學綜合體育館", city: "台北", sourceUrl: "https://www.comicworld.com.tw/" },
-      { id: "acosta-12", title: "acosta! @ 池袋太陽城 Cosplay 祭典", category: "cosplay", stageLabel: "一般入場", targetIso: "2026-12-19T10:00:00+09:00", localTimezone: "Asia/Tokyo", venue: "池袋陽光城展示廳 B・C・D", city: "東京", sourceUrl: "https://acosta.jp/" },
-      { id: "yonezu-tw", title: "米津玄師 臺北大巨蛋演唱會", category: "jpop", stageLabel: "首日開演", targetIso: "2026-12-26T18:00:00+08:00", localTimezone: "Asia/Taipei", venue: "臺北大巨蛋 Taipei Dome", city: "台北", sourceUrl: "https://reissuerecords.net/" },
-      { id: "c109", title: "Comic Market 109 (C109) 冬季同人展", category: "anime", stageLabel: "Day 1 開場", targetIso: "2026-12-29T10:30:00+09:00", localTimezone: "Asia/Tokyo", venue: "東京國際展示場 Tokyo Big Sight", city: "東京", sourceUrl: "https://www.comiket.co.jp/" },
-      { id: "yoasobi-tw", title: "YOASOBI ASIA TOUR 超惑星 IN TAIPEI", category: "jpop", stageLabel: "首日開演", targetIso: "2027-01-09T18:00:00+08:00", localTimezone: "Asia/Taipei", venue: "臺北大巨蛋 Taipei Dome", city: "台北", sourceUrl: "https://www.yoasobi-music.jp/" }
-    ];
-
-    /* 與主程式 ACG × J-POP 速報完全一致的預設 RSS 訂閱清單 */
-    const DEFAULT_SOURCES = [
-      { id: "gnn-acg", category: "anime", name: "巴哈姆特 GNN", url: "https://gnn.gamer.com.tw/rss.xml" },
-      { id: "ann-news", category: "anime", name: "Anime News Network", url: "https://www.animenewsnetwork.com/all/rss.xml" },
-      { id: "tw-cosplay", category: "cosplay", name: "台灣 Cosplay 場次", url: "https://news.google.com/rss/search?q=台灣+Cosplay+場次+OR+CWT+OR+開拓動漫祭&hl=zh-TW&gl=TW&ceid=TW:zh-Hant" },
-      { id: "natalie-music", category: "jpop", name: "音楽ナタリー", url: "https://natalie.mu/music/feed/news" },
-      { id: "jpop-tw", category: "jpop", name: "J-POP 演唱會情報", url: "https://news.google.com/rss/search?q=日本歌手+演唱會+OR+新曲+OR+J-POP&hl=zh-TW&gl=TW&ceid=TW:zh-Hant" }
-    ];
-
-    const SRC_KEY = "custom_rss_sources_v1";
-    const SRC_META_KEY = "rss_source_meta_v1";
-    const META_KEY = "otaku_tool_meta_v1";
-
-    const ALLOW = /(動漫|動畫|漫畫|輕小說|同人|聲優|VTuber|漫博|動漫節|開拓動漫|CWT|FF\d+|Comic Market|C\d{3}|AnimeJapan|快閃店|原畫展|Cosplay|Coser|外拍|acosta|J-POP|JPOP|日團|日本歌手|アニソン|ライブ|ツアー|公演|武道館|ドーム|アリーナ|Zepp|演唱會|見面會|巡迴)/i;
-    const BLOCK = /(手遊|改版|維護|虛寶|序號|抽卡|轉蛋|電競|聯賽|政治|選舉|地震|颱風|車展|旅展|美食展|週年慶|財報|股價|徵才|票房|上映|韓團|韓星|KPOP|K-POP|SEVENTEEN|BTS|BLACKPINK|TWICE|Stray Kids|aespa|IVE|NewJeans|LE SSERAFIM|EXO|NCT|TXT|ENHYPEN|ATEEZ|ITZY|G-IDLE|BABYMONSTER|RIIZE|ZEROBASEONE|SUPER JUNIOR|SHINee|IU|太妍|GD|G-DRAGON|BIGBANG)/i;
-
-    const ok = (t) => ALLOW.test(t) && !BLOCK.test(t);
-    const clean = (t) => t.replace(/\s*(?:[-–—｜|]\s*(?:Yahoo!ニュース|Yahoo奇摩.*|ETtoday.*|自由時報.*|聯合.*|TVBS.*|三立.*|中時.*|商周.*|活動旅遊全攻略.*|巴哈姆特.*|GNN.*|音楽ナタリー|コミックナタリー|ORICON.*|PR TIMES.*))+$/gi, "").replace(/（[^）]*(?:TALENTBANK|ナタリー|ORICON|PR TIMES|公式)[^）]*）/gi, "").trim();
-
-    const readJson = (k, fb) => { try { const v = localStorage.getItem(k); return v !== null ? JSON.parse(v) : fb; } catch { return fb; } };
-    const getSharedSources = () => {
-      const arr = readJson(SRC_KEY, null);
-      return Array.isArray(arr) ? arr : [...DEFAULT_SOURCES];
-    };
-    const getSrcMeta = () => readJson(SRC_META_KEY, { updatedAt: 0, deletedIds: [] });
-    const getLocalTs = () => Number(readJson(META_KEY, {}).updatedAt || 0);
-    const setLocalTs = (ts) => { try { localStorage.setItem(META_KEY, JSON.stringify({ updatedAt: ts })); } catch {} };
-
-    function guessSourceMeta(url, idx) {
-      let host = "自訂訂閱";
-      try { host = new URL(url).hostname.replace(/^www\./, ""); } catch {}
-      const category = /cosplay|cwt|ff\d+|acosta/i.test(url)
-        ? "cosplay"
-        : /music|jpop|natalie\.mu\/music/i.test(url)
-          ? "jpop"
-          : "anime";
-      return { id: `custom-${Date.now()}-${idx}`, category, name: host, url };
-    }
-
-    let S = Object.assign({ custom: [], hidden: [], cache: [], csv: "" }, readJson("otaku_v4", {}));
-    let cat = "all", tz = "event", fbUser = null, pushTimer = null;
-
-    const msg = (t, err = false) => {
-      const e = $("gMsg");
-      e.className = `mt-2 text-[11px] ${err ? "text-rose-400" : "text-emerald-400"}`;
-      e.textContent = t;
-    };
-
-    const packCloudStorage = () => ({
-      otaku_v4: JSON.stringify({ custom: S.custom, hidden: S.hidden, csv: S.csv })
-    });
-
-    async function pushFirebase(ts) {
-      if (!fbUser) return;
+    if (hasCloud && cloudTs > local.updatedAt) {
       try {
-        await setDoc(doc(db, "users", fbUser.uid, "meta", "tool"), { storage: packCloudStorage(), updatedAt: ts }, { merge: true });
+        const toRemove = [];
+        for (let i = 0; i < localStorage.length; i++) {
+          const k = localStorage.key(i);
+          if (isToolKey(k) && !(k in cloudStorage)) toRemove.push(k);
+        }
+        toRemove.forEach((k) => localStorage.removeItem(k));
+        Object.entries(cloudStorage).forEach(([k, v]) => {
+          if (isToolKey(k) && typeof v === "string") localStorage.setItem(k, v);
+        });
       } catch {}
+      this.setMeta(cloudTs);
+      this.state = { storage: cloudStorage, updatedAt: cloudTs };
+      if (this.frame) this.reload();
+      return false;
     }
 
-    function save(pushCloud = false) {
-      localStorage.setItem("otaku_v4", JSON.stringify(S));
-      if (pushCloud) {
-        const ts = Date.now();
-        setLocalTs(ts);
-        clearTimeout(pushTimer);
-        pushTimer = setTimeout(() => pushFirebase(ts), 400);
-      }
+    if (hasLocal && local.updatedAt >= cloudTs) {
+      this.state = local;
+      return true;
     }
+    return false;
+  },
 
-    function saveSharedSourcesFromUrls(urls, isReset = false) {
-      const prev = getSharedSources();
-      const prevMeta = getSrcMeta();
-      const nextSources = isReset
-        ? [...DEFAULT_SOURCES]
-        : urls.map((url, idx) => prev.find((s) => s.url === url) || guessSourceMeta(url, idx));
+  hookFrameStorage() {
+    try {
+      const win = this.frame?.contentWindow;
+      if (!win || win.__otakuStorageHooked) return;
+      win.__otakuStorageHooked = true;
+      const proto = win.Storage.prototype;
+      const origSet = proto.setItem;
+      const origRemove = proto.removeItem;
+      const self = this;
 
-      const keptIds = new Set(nextSources.map((s) => s.id));
-      const deleted = new Set(isReset ? [] : (prevMeta.deletedIds || []));
-      if (!isReset) prev.forEach((s) => { if (!keptIds.has(s.id) && s.id) deleted.add(s.id); });
+      proto.setItem = function (k, v) {
+        const prev = this.getItem(k);
+        origSet.apply(this, arguments);
+        if (isToolKey(k) && prev !== String(v)) self.pushLocalChange();
+      };
 
-      const nextMeta = { updatedAt: Date.now(), deletedIds: [...deleted].slice(-60) };
-      localStorage.setItem(SRC_KEY, JSON.stringify(nextSources));
-      localStorage.setItem(SRC_META_KEY, JSON.stringify(nextMeta));
+      proto.removeItem = function (k) {
+        const existed = this.getItem(k) !== null;
+        origRemove.apply(this, arguments);
+        if (isToolKey(k) && existed) self.pushLocalChange();
+      };
+    } catch {}
+  },
 
-      if (fbUser) {
-        setDoc(doc(db, "users", fbUser.uid, "meta", "config"), { sources: nextSources, sourceMeta: nextMeta }, { merge: true }).catch(() => {});
-      }
-    }
+  injectEmbedStyle() {
+    try {
+      this.injectHostStyle();
+      const doc = this.frame?.contentDocument;
+      if (doc?.documentElement) doc.documentElement.classList.add("is-embed");
+    } catch {}
+  },
 
-    function updG() {
-      const u = fbUser;
-      const photo = u?.photoURL || u?.providerData?.[0]?.photoURL || "";
-      const name = (u?.displayName || u?.email?.split("@")[0] || "已登入").split(" ")[0];
-      $("gAva").classList.toggle("hidden", !photo);
-      if (photo) $("gAva").src = $("mAva").src = photo;
-      $("gTxt").textContent = u ? name : "Google 登入";
-      $("mName").textContent = u?.displayName || name || "";
-      $("mMail").textContent = u?.email || "";
-      $("gProf").classList.toggle("hidden", !u);
-      $("gProf").classList.toggle("flex", !!u);
-    }
-
-    async function syncFirebase(manual = false) {
-      if (!fbUser) return;
-      if (manual) msg("⏳ 正在與 Firebase 雲端同步...");
-      try {
-        let needRssReload = false;
-
-        /* 1. 同步倒數場次資料 (users/{uid}/meta/tool) */
-        const toolSnap = await getDoc(doc(db, "users", fbUser.uid, "meta", "tool"));
-        const cloudTool = toolSnap.exists() ? toolSnap.data() : null;
-        const cloudToolTs = Number(cloudTool?.updatedAt || 0);
-        const localToolTs = getLocalTs();
-
-        if (cloudTool?.storage?.otaku_v4 && cloudToolTs > localToolTs) {
-          const parsed = JSON.parse(cloudTool.storage.otaku_v4);
-          S = Object.assign(S, {
-            custom: Array.isArray(parsed.custom) ? parsed.custom : [],
-            hidden: Array.isArray(parsed.hidden) ? parsed.hidden : [],
-            csv: typeof parsed.csv === "string" ? parsed.csv : S.csv
-          });
-          setLocalTs(cloudToolTs);
-          save(false);
-          needRssReload = true;
-        } else {
-          const ts = localToolTs || Date.now();
-          setLocalTs(ts);
-          await pushFirebase(ts);
-        }
-
-        /* 2. 同步共用 RSS 訂閱清單 (users/{uid}/meta/config) */
-        const cfgSnap = await getDoc(doc(db, "users", fbUser.uid, "meta", "config"));
-        const cfg = cfgSnap.exists() ? cfgSnap.data() : null;
-        let localSources = getSharedSources();
-        let localMeta = getSrcMeta();
-
-        if (cfg?.sources?.length) {
-          const cldMeta = cfg.sourceMeta || { updatedAt: 1, deletedIds: [] };
-          const deleted = new Set([...(localMeta.deletedIds || []), ...(cldMeta.deletedIds || [])]);
-          const prevUrls = localSources.map((s) => s.url).join("|");
-
-          if ((cldMeta.updatedAt || 0) >= (localMeta.updatedAt || 0)) {
-            const extras = localSources.filter((s) => s.id?.startsWith("custom-") && !deleted.has(s.id) && !cfg.sources.some((c) => c.url === s.url));
-            localSources = [...cfg.sources, ...extras].filter((s) => !deleted.has(s.id));
-            localMeta = { updatedAt: cldMeta.updatedAt, deletedIds: [...deleted].slice(-60) };
-            if (extras.length) {
-              await setDoc(doc(db, "users", fbUser.uid, "meta", "config"), { sources: localSources, sourceMeta: localMeta }, { merge: true });
-            }
-          } else {
-            localSources = localSources.filter((s) => !deleted.has(s.id));
-            localMeta.deletedIds = [...deleted].slice(-60);
-            await setDoc(doc(db, "users", fbUser.uid, "meta", "config"), { sources: localSources, sourceMeta: localMeta }, { merge: true });
-          }
-
-          localStorage.setItem(SRC_KEY, JSON.stringify(localSources));
-          localStorage.setItem(SRC_META_KEY, JSON.stringify(localMeta));
-          if (localSources.map((s) => s.url).join("|") !== prevUrls) needRssReload = true;
-        } else if (localSources.length) {
-          await setDoc(doc(db, "users", fbUser.uid, "meta", "config"), { sources: localSources, sourceMeta: localMeta }, { merge: true });
-        }
-
-        if (needRssReload) await sync();
-        if (manual) msg(`✅ 已與雲端同步（共用 RSS ${localSources.length} 個）`);
-      } catch (e) {
-        if (manual) msg(`❌ 同步失敗：${e?.message || "請檢查權限"}`, true);
-      }
-    }
-
-    onAuthStateChanged(auth, async (user) => {
-      fbUser = user;
-      updG();
-      if (user) await syncFirebase(false);
+  reload() {
+    if (!this.container) return;
+    this.updateSubServiceWorker();
+    if (!this.frame) return this.render();
+    const bustUrl = `${OTAKU_COUNTDOWN_URL}&_t=${Date.now()}`;
+    return new Promise((resolve) => {
+      let done = false;
+      const finish = () => {
+        if (done) return;
+        done = true;
+        this.hookFrameStorage();
+        this.injectEmbedStyle();
+        resolve();
+      };
+      this.frame.addEventListener("load", finish, { once: true });
+      setTimeout(finish, 4000);
+      this.frame.src = bustUrl;
     });
+  },
 
-    function events() {
-      const now = Date.now(), hid = new Set(S.hidden), map = new Map(), seen = new Set();
-      [...BASE, ...S.cache, ...S.custom].forEach((r) => {
-        if (!r?.targetIso || hid.has(r.id)) return;
-        const isBase = BASE.some((d) => d.id === r.id);
-        if (!r.isCustom && !isBase && (!ok(`${r.title} ${r.note || ""}`) || new Date(r.targetIso) < now)) return;
-        const title = clean(r.title), venue = (r.venue || "").replace(/^[台灣日本]會場（詳見原文）$/, "");
-        const k = `${title.replace(/[\s【】「」()（）《》・\-]/g, "").slice(0, 12)}_${r.targetIso.slice(0, 10)}`;
-        if (seen.has(k) && !map.has(r.id)) return;
-        seen.add(k);
-        map.set(r.id, { ...r, title, venue });
-      });
-      return [...map.values()].sort((a, b) => new Date(a.targetIso) - new Date(b.targetIso));
-    }
-
-    const evNativeTz = (ev) => ev.localTimezone || (String(ev.targetIso).includes("+09:00") ? "Asia/Tokyo" : "Asia/Taipei");
-
-    function fmt(iso, ev) {
-      const native = evNativeTz(ev), z = tz !== "event" ? tz : native;
-      const p = new Intl.DateTimeFormat("zh-TW", { timeZone: z, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hour12: false }).formatToParts(new Date(iso)).reduce((a, x) => ((a[x.type] = x.value), a), {});
-      const shifted = tz !== "event" && tz !== native;
-      return `<span class="${shifted ? "font-semibold text-indigo-300" : ""}">${p.year}/${p.month}/${p.day} ${p.hour}:${p.minute}（${z === "Asia/Tokyo" ? "日本 +9" : "台灣 +8"}${shifted ? "・已換算" : ""}）</span>`;
-    }
-
-    function parseRss(items, url) {
-      const now = new Date(), out = [];
-      items.forEach((el) => {
-        const title = clean(el.title || ""), link = (el.link || "").trim();
-        const txt = `${title} ${(el.description || el.content || "").replace(/<[^>]+>/g, " ")}`;
-        if (!ok(txt)) return;
-        const m1 = txt.match(/(202\d)\s*[-/.年]\s*(\d{1,2})\s*[-/.月]\s*(\d{1,2})/), m2 = txt.match(/(\d{1,2})\s*[月/]\s*(\d{1,2})\s*日?/);
-        if (!m1 && !m2) return;
-        const mo = +(m1 ? m1[2] : m2[1]), d = +(m1 ? m1[3] : m2[2]);
-        if (mo < 1 || mo > 12 || d < 1 || d > 31) return;
-        const y = m1 ? +m1[1] : now.getFullYear() + (mo < now.getMonth() + 1 ? 1 : 0);
-        const category = /cos|外拍|acosta|コスプレ/i.test(txt) ? "cosplay" : (/ライブ|ツアー|公演|演唱會|見面會|巡迴|アニソン/i.test(txt) || url.includes("music") ? "jpop" : "anime");
-        const mt = txt.match(/\b([01]?\d|2[0-3]):([0-5]\d)\b/);
-        const jp = url.includes("natalie.mu") || (/[\u3040-\u30ff]/.test(title) && !/台灣|台北|高雄/.test(txt));
-        const targetIso = `${y}-${String(mo).padStart(2, "0")}-${String(d).padStart(2, "0")}T${mt ? mt[1].padStart(2, "0") + ":" + mt[2] : (category === "jpop" ? "18:00" : "10:30")}:00${jp ? "+09:00" : "+08:00"}`;
-        if (new Date(targetIso) < now) return;
-        const mv = txt.match(/([^\s、。，「」【】()（）『』]+?(?:大巨蛋|小巨蛋|巨蛋|Zepp|武道館|ドーム|アリーナ|ホール|競技場|展示場|展覽館|體育館|爭艷館|世貿|駁二|文創園區|Legacy|TICC|流行音樂中心|高流|北流|會館|太陽城|サンシャインシティ|幕張メッセ|ビッグサイト))/i);
-        out.push({ id: `rss-${title.slice(0, 10)}-${mo}${d}`, title, category, stageLabel: "RSS 情報", targetIso, localTimezone: jp ? "Asia/Tokyo" : "Asia/Taipei", venue: mv ? mv[1] : "", city: jp ? "日本" : "台灣", sourceUrl: link });
-      });
-      return out;
-    }
-
-    async function fetchFeedItems(u) {
-      try {
-        const d = await (await fetch(`https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(u)}`)).json();
-        if (d.status === "ok" && d.items?.length) return d.items;
-      } catch {}
-      try {
-        const d = await (await fetch(`https://api.allorigins.win/get?url=${encodeURIComponent(u)}`)).json();
-        if (d?.contents) {
-          const docXml = new DOMParser().parseFromString(d.contents, "text/xml");
-          return [...docXml.querySelectorAll("item, entry")].slice(0, 22).map((n) => ({
-            title: n.querySelector("title")?.textContent || "",
-            link: n.querySelector("link")?.textContent || n.querySelector("link")?.getAttribute("href") || "",
-            description: n.querySelector("description, summary, content")?.textContent || ""
-          }));
-        }
-      } catch {}
-      return [];
-    }
-
-    async function sync() {
-      render();
-      if (!navigator.onLine) return ($("badge").textContent = `離線・已快取 ${events().length} 場`);
-      $("badge").textContent = "同步共用情報中...";
-      let rem = [], csv = [];
-      try { const r = await fetch(`./events.json?t=${Date.now()}`, { cache: "no-store" }); if (r.ok) rem = await r.json(); } catch {}
-
-      const urls = getSharedSources().map((s) => s.url).filter(Boolean);
-      const rssResults = await Promise.allSettled(urls.map(async (u) => parseRss(await fetchFeedItems(u), u)));
-      const rss = rssResults.flatMap((r) => (r.status === "fulfilled" ? r.value : []));
-
-      if (S.csv) {
-        try {
-          csv = (await (await fetch(S.csv)).text()).trim().split(/\r?\n/).slice(1).map((l, i) => {
-            const c = l.split(",").map((x) => x.replace(/^"|"$/g, "").trim());
-            return c[3] ? { id: `csv-${i}`, title: c[0], category: CATS[c[1]] ? c[1] : "anime", stageLabel: c[2] || "公開場次", targetIso: c[3], localTimezone: c[3].includes("+09:00") ? "Asia/Tokyo" : "Asia/Taipei", venue: c[4] || "", city: c[5] || "", sourceUrl: c[6] || "" } : null;
-          }).filter(Boolean);
-        } catch {}
-      }
-      S.cache = [...rem, ...rss, ...csv];
-      save(false);
-      $("badge").textContent = `${events().length} 場・共用 RSS ${urls.length} 個`;
-      render();
-    }
-
-    window.setCat = (c) => { cat = c; render(); };
-    window.setTz = (z) => { tz = z; render(); };
-    window.hide = (id) => {
-      S.hidden = [...new Set([...S.hidden, id])];
-      S.custom = S.custom.filter((e) => e.id !== id);
-      save(true);
-      render();
-    };
-    window.ics = (id) => {
-      const ev = events().find((x) => x.id === id);
-      if (!ev) return;
-      const s = new Date(ev.targetIso), u = (d) => d.toISOString().replace(/[-:]/g, "").split(".")[0] + "Z";
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(new Blob([["BEGIN:VCALENDAR", "VERSION:2.0", "BEGIN:VEVENT", `UID:${ev.id}`, `DTSTAMP:${u(new Date())}`, `DTSTART:${u(s)}`, `DTEND:${u(new Date(+s + 72e5))}`, `SUMMARY:${ev.title}`, `LOCATION:${ev.venue || ev.city}`, "END:VEVENT", "END:VCALENDAR"].join("\r\n")], { type: "text/calendar" }));
-      a.download = `${ev.id}.ics`;
-      a.click();
-    };
-
-    function render() {
-      const all = events(), list = all.filter((e) => cat === "all" || e.category === cat);
-      $("cats").innerHTML = Object.entries(CATS).map(([k, v]) => {
-        const n = k === "all" ? all.length : all.filter((e) => e.category === k).length;
-        return `<button onclick="setCat('${k}')" class="shrink-0 rounded-full px-3 py-1 text-xs transition ${cat === k ? "bg-white font-semibold text-zinc-950" : "bg-white/[0.05] font-medium text-zinc-400"}">${v.l} <span class="ml-0.5 opacity-60">${n}</span></button>`;
-      }).join("");
-
-      $("tzBar").innerHTML = TZS.map(([k, l]) => `<button onclick="setTz('${k}')" class="rounded-lg px-2.5 py-1 transition ${tz === k ? "bg-zinc-700/80 font-semibold text-white" : "font-medium text-zinc-400"}">${l}</button>`).join("");
-      $("sum").textContent = `${CATS[cat].l}・${list.length} 場`;
-
-      $("grid").innerHTML = list.map((ev) => {
-        const m = CATS[ev.category] || CATS.anime, url = ev.sourceUrl || `https://www.google.com/search?q=${encodeURIComponent(ev.title)}`;
-        const place = ev.venue ? `${ev.venue}（${ev.city}）` : `${ev.city}（詳見官方情報）`;
-        const map = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(ev.venue ? `${ev.venue} ${ev.city}` : `${ev.title} ${ev.city}`)}`;
-        return `<article class="flex flex-col justify-between rounded-3xl border border-white/[0.08] bg-zinc-900/75 p-5" data-iso="${ev.targetIso}">
-          <div>
-            <div class="mb-2.5 flex items-center justify-between gap-2">
-              <span class="rounded-full border px-2.5 py-0.5 text-[11px] font-medium ${m.c}">${m.l}</span>
-              <div class="flex items-center gap-1.5">
-                <span class="rounded-md bg-white/[0.05] px-2 py-0.5 text-[11px] text-zinc-300">${ev.stageLabel}</span>
-                <button onclick="hide('${ev.id}')" class="rounded-md px-1.5 py-0.5 text-[11px] text-zinc-500 hover:bg-white/10 hover:text-zinc-200">✕</button>
-              </div>
-            </div>
-            <h2 class="text-base font-bold leading-snug text-white">${ev.title}</h2>
-            <p class="mt-2.5 text-xs text-zinc-300"><span class="mr-1.5 text-zinc-500">時間</span>${fmt(ev.targetIso, ev)}</p>
-            <p class="mt-1 text-xs text-zinc-300"><span class="mr-1.5 text-zinc-500">地點</span>${place}</p>
-          </div>
-          <div class="mt-4">
-            <div class="cd"></div>
-            <div class="mt-3.5 flex items-center justify-between border-t border-white/[0.06] pt-3 text-xs">
-              <div class="flex gap-3.5"><a href="${map}" target="_blank" class="font-medium text-indigo-400">地圖導航</a><a href="${url}" target="_blank" class="font-medium text-zinc-400 hover:text-white">官方情報</a></div>
-              <button onclick="ics('${ev.id}')" class="btn">＋ 行事曆</button>
-            </div>
-          </div>
-        </article>`;
-      }).join("");
-      tick();
-    }
-
-    function tick() {
-      const now = Date.now(), next = events().filter((e) => cat === "all" || e.category === cat).find((e) => new Date(e.targetIso) > now);
-      if (tz === "event") {
-        $("liveClk").textContent = "";
-      } else {
-        const nowStr = new Intl.DateTimeFormat("zh-TW", { timeZone: tz, hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false }).format(now);
-        $("liveClk").textContent = `・${tz === "Asia/Tokyo" ? "日本" : "台灣"}現在 ${nowStr}`;
-      }
-
-      $("spot").classList.toggle("hidden", !next);
-      if (next) {
-        const d = new Date(next.targetIso) - now;
-        $("spotTag").textContent = `距離下一場【${CATS[cat].l}】還有`;
-        $("spotTitle").textContent = next.title;
-        $("spotMeta").innerHTML = `${next.venue || next.city} ・ ${fmt(next.targetIso, next)}`;
-        $("spotTime").textContent = `${Math.floor(d / 864e5)}天 ${String(Math.floor(d % 864e5 / 36e5)).padStart(2, "0")}時 ${String(Math.floor(d % 36e5 / 6e4)).padStart(2, "0")}分 ${String(Math.floor(d % 6e4 / 1e3)).padStart(2, "0")}秒`;
-      }
-      document.querySelectorAll("article[data-iso]").forEach((el) => {
-        const d = new Date(el.dataset.iso) - now, box = el.querySelector(".cd");
-        if (d <= 0) return (box.innerHTML = `<div class="rounded-2xl bg-emerald-500/10 py-2.5 text-center text-xs text-emerald-300">活動已開始或結束</div>`);
-        const v = [Math.floor(d / 864e5), Math.floor(d % 864e5 / 36e5), Math.floor(d % 36e5 / 6e4), Math.floor(d % 6e4 / 1e3)];
-        box.innerHTML = `<div class="tabular grid grid-cols-4 gap-2 text-center">${v.map((n, i) => `<div class="rounded-2xl border border-white/[0.05] bg-zinc-950/90 py-2"><div class="font-mono text-lg font-bold text-indigo-400">${String(n).padStart(2, "0")}</div><div class="text-[10px] text-zinc-500">${"天時分秒"[i]}</div></div>`).join("")}</div>`;
-      });
-    }
-
-    $("addBtn").onclick = () => ui("aModal", 1);
-    $("gBtn").onclick = async () => {
-      if (!fbUser) {
-        try {
-          const provider = new GoogleAuthProvider();
-          provider.setCustomParameters({ prompt: "select_account" });
-          await signInWithPopup(auth, provider);
-        } catch (e) {
-          alert(`登入失敗：${e?.message || "請重試"}`);
-        }
-        return;
-      }
-      $("gMsg").classList.add("hidden");
-      updG();
-      ui("gModal", 1);
-    };
-    $("gSyncNow").onclick = () => syncFirebase(true);
-    $("gOut").onclick = async () => {
-      if (confirm(`確定登出 ${fbUser?.email || "Google 帳號"} 嗎？`)) {
-        await signOut(auth);
-        ui("gModal", 0);
-      }
-    };
-    $("cpCode").onclick = () => {
-      navigator.clipboard?.writeText(btoa(encodeURIComponent(JSON.stringify({ custom: S.custom, hidden: S.hidden }))));
-      msg("✅ 已複製備份碼！");
-    };
-    $("imCode").onclick = () => {
-      try {
-        const c = prompt("貼上備份碼：");
-        if (c) {
-          Object.assign(S, JSON.parse(decodeURIComponent(atob(c.trim()))));
-          save(true);
-          render();
-          msg("✅ 已還原並同步資料！");
-        }
-      } catch {
-        alert("格式錯誤");
-      }
-    };
-
-    /* 開啟、儲存、恢復共用 RSS 清單 */
-    $("feedBtn").onclick = () => {
-      $("rssIn").value = getSharedSources().map((s) => s.url).join("\n");
-      $("csvIn").value = S.csv || "";
-      ui("fModal", 1);
-    };
-    $("savFeed").onclick = () => {
-      const urls = [...new Set($("rssIn").value.split(/\r?\n/).map((x) => x.trim()).filter(Boolean))];
-      S.csv = $("csvIn").value.trim();
-      save(true);
-      saveSharedSourcesFromUrls(urls, false);
-      ui("fModal", 0);
-      sync();
-    };
-    $("rstFeed").onclick = () => {
-      S.csv = "";
-      save(true);
-      saveSharedSourcesFromUrls([], true);
-      ui("fModal", 0);
-      sync();
-    };
-
-    $("aForm").onsubmit = (e) => {
-      e.preventDefault();
-      const [off, localTimezone, city] = $("fTz").value.split("|");
-      S.custom.push({
-        id: "c-" + Date.now(),
-        title: $("fTitle").value.trim(),
-        category: $("fCat").value,
-        stageLabel: $("fStage").value.trim(),
-        targetIso: `${$("fDt").value}:00${off}`,
-        localTimezone,
-        venue: $("fVenue").value.trim(),
-        city,
-        sourceUrl: $("fUrl").value.trim(),
-        isCustom: true
-      });
-      save(true);
-      e.target.reset();
-      ui("aModal", 0);
-      render();
-    };
-
-    /* 監聽另一邊（ACG × J-POP 速報）對場次或共用 RSS 的即時修改 */
-    window.addEventListener("storage", (e) => {
-      if (e.key === "otaku_v4" && e.newValue) {
-        try { S = Object.assign(S, JSON.parse(e.newValue)); render(); } catch {}
-      }
-      if (e.key === SRC_KEY) sync();
+  render() {
+    if (!this.container || this.frame) return;
+    this.frame = Object.assign(document.createElement("iframe"), {
+      className: "tool-embed-frame",
+      src: OTAKU_COUNTDOWN_URL,
+      title: "宅宅倒數",
+      loading: "eager",
+      allow: "clipboard-write"
     });
-    window.addEventListener("online", () => { sync(); syncFirebase(false); });
-    window.addEventListener("offline", () => ($("badge").textContent = `離線・已快取 ${events().length} 場`));
-
-    updG();
-    sync();
-    setInterval(tick, 1000);
-  </script>
-</body>
-</html>
+    this.frame.addEventListener("load", () => {
+      this.hookFrameStorage();
+      this.injectEmbedStyle();
+    });
+    this.container.replaceChildren(this.frame);
+  }
+};
