@@ -17,7 +17,7 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     @font-face { font-family: 'MyFont'; src: url('./custom.ttf'); font-display: swap; }
-    html, body { height: 100%; overscroll-behavior-y: contain; }
+    html, body { height: 100%; overscroll-behavior-y: contain; -webkit-overflow-scrolling: touch; }
     body, .font-mono { font-family: 'MyFont', system-ui, sans-serif; }
     .tabular { font-variant-numeric: tabular-nums; }
     .no-sb::-webkit-scrollbar { display: none; }
@@ -65,7 +65,7 @@
     </div>
   </header>
 
-  <main class="mx-auto max-w-4xl px-3.5 pt-3.5 pb-24">
+  <main class="mx-auto max-w-4xl px-3.5 pt-3.5 pb-28">
     <section id="spot" class="mb-5 hidden rounded-3xl border border-indigo-500/25 bg-gradient-to-br from-indigo-950/60 via-zinc-900 to-zinc-900 p-5">
       <div class="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
         <div class="min-w-0">
@@ -221,7 +221,7 @@
     const SRC_META_KEY = "rss_source_meta_v1";
     const META_KEY = "otaku_tool_meta_v1";
 
-    const ALLOW = /(動漫|動畫|漫畫|輕小說|同人|聲優|VTuber|漫博|動漫節|開拓動漫|CWT|FF\d+|PF\d+|GJ\d+|CCF\d*|Comic Market|C\d{3}|AnimeJapan|快閃店|原畫展|展覽|特展|Cosplay|Coser|外拍|場次|acosta|J-POP|JPOP|日團|日本歌手|アニソン|ライブ|ツアー|公演|武道館|ドーム|アリーナ|Zepp|演唱會|音樂會|見面會|巡迴|售票|Anime|Manga|Concert|Tour|Live|Festival|Expo|Convention)/i;
+    const ALLOW = /(動漫|動畫|漫畫|輕小說|同人|聲優|VTuber|漫博|動漫節|開拓動漫|CWT|FF\d+|PF\d+|GJ\d+|CCF\d*|Comic Market|C\d{3}|AnimeJapan|快閃店|原畫展|展覽|特展|劇場版|新番|放送|首播|上映|開賣|預售|Cosplay|Coser|外拍|場次|acosta|J-POP|JPOP|日團|日本歌手|アニソン|ライブ|ツアー|公演|武道館|ドーム|アリーナ|Zepp|演唱會|音樂會|見面會|巡迴|售票|單曲|專輯|發行|Anime|Manga|Concert|Tour|Live|Festival|Expo|Convention)/i;
     const BLOCK = /(手遊|改版|維護|虛寶|序號|抽卡|轉蛋|電競|聯賽|政治|選舉|地震|颱風|車展|旅展|美食展|週年慶|財報|股價|徵才|韓團|韓星|KPOP|K-POP|SEVENTEEN|BTS|BLACKPINK|TWICE|Stray Kids|aespa|IVE|NewJeans|LE SSERAFIM|EXO|NCT|TXT|ENHYPEN|ATEEZ|ITZY|G-IDLE|BABYMONSTER|RIIZE|ZEROBASEONE|SUPER JUNIOR|SHINee|IU|太妍|GD|G-DRAGON|BIGBANG)/i;
 
     const ok = (t) => ALLOW.test(t) && !BLOCK.test(t);
@@ -244,7 +244,7 @@
     }
 
     let S = Object.assign({ custom: [], hidden: [], cache: [], csv: "" }, readJson("otaku_v4", {}));
-    let cat = "all", tz = "event", fbUser = null, pushTimer = null, rssSyncing = false, loggingIn = false;
+    let cat = "all", tz = "event", fbUser = null, pushTimer = null, rssSyncing = false, syncAc = null, loggingIn = false;
 
     const msg = (t, err = false) => {
       const e = $("gMsg");
@@ -363,7 +363,7 @@
           await setDoc(doc(db, "users", fbUser.uid, "meta", "config"), { sources: localSources, sourceMeta: localMeta }, { merge: true });
         }
 
-        if (needRssReload || manual) await sync();
+        if (needRssReload || manual) await sync(manual);
         if (manual) msg(`✅ 已與雲端同步（共用 RSS ${localSources.length} 個）`);
       } catch (e) {
         if (manual) msg(`❌ 同步失敗：${e?.message || "請檢查權限"}`, true);
@@ -461,14 +461,15 @@
       return out;
     }
 
-    function fetchTimeout(url, ms = 8500, sig = null) {
+    function fetchTimeout(url, ms = 5000, sig = null) {
       const ac = new AbortController(), t = setTimeout(() => ac.abort(), ms);
       if (sig) sig.addEventListener("abort", () => ac.abort(), { once: true });
       return fetch(url, { signal: ac.signal, cache: "no-store" }).finally(() => clearTimeout(t));
     }
 
-    async function fetchFeedItems(src) {
+    async function fetchFeedItems(src, outerSig = null) {
       const u = src.url, enc = encodeURIComponent(u), g = new AbortController();
+      if (outerSig) outerSig.addEventListener("abort", () => g.abort(), { once: true });
       const okText = (r) => { if (!r.ok) throw 0; return r.text(); };
       const parseXml = (xml) => {
         const nodes = [...new DOMParser().parseFromString(xml, "text/xml").querySelectorAll("item, entry")].slice(0, 25);
@@ -482,10 +483,10 @@
       };
       try {
         return await Promise.any([
-          fetchTimeout(`https://api.allorigins.win/get?url=${enc}`, 8500, g.signal).then((r) => r.json()).then((d) => { if (!d?.contents) throw 0; return parseXml(d.contents); }),
-          fetchTimeout(`https://api.codetabs.com/v1/proxy?quest=${enc}`, 8500, g.signal).then(okText).then(parseXml),
-          fetchTimeout(`https://corsproxy.io/?url=${enc}`, 8500, g.signal).then(okText).then(parseXml),
-          fetchTimeout(`https://api.rss2json.com/v1/api.json?rss_url=${enc}`, 8000, g.signal).then((r) => r.json()).then((d) => {
+          fetchTimeout(`https://api.allorigins.win/get?url=${enc}`, 5000, g.signal).then((r) => r.json()).then((d) => { if (!d?.contents) throw 0; return parseXml(d.contents); }),
+          fetchTimeout(`https://api.codetabs.com/v1/proxy?quest=${enc}`, 5000, g.signal).then(okText).then(parseXml),
+          fetchTimeout(`https://corsproxy.io/?url=${enc}`, 5000, g.signal).then(okText).then(parseXml),
+          fetchTimeout(`https://api.rss2json.com/v1/api.json?rss_url=${enc}`, 5000, g.signal).then((r) => r.json()).then((d) => {
             if (d.status !== "ok" || !d.items?.length) throw 0;
             return d.items.slice(0, 25).map((it) => ({ ...it, sourceName: src.name }));
           })
@@ -497,7 +498,18 @@
       }
     }
 
-    async function sync() {
+    async function sync(force = false) {
+      if (force && syncAc) {
+        syncAc.abort();
+        rssSyncing = false;
+      }
+      if (rssSyncing) return;
+
+      const ac = new AbortController();
+      syncAc = ac;
+      rssSyncing = true;
+
+      /* 先讀取主程式快取 (cached_articles_v2) 秒速萃取活動 */
       const mainCached = readJson("cached_articles_v2", []);
       if (Array.isArray(mainCached) && mainCached.length) {
         const instantRss = parseRss(mainCached, "shared-cache");
@@ -508,33 +520,60 @@
       }
       render();
 
-      if (!navigator.onLine) return ($("badge").textContent = `離線・已快取 ${events().length} 場`);
-      if (rssSyncing) return;
-      rssSyncing = true;
-      $("badge").textContent = "同步共用情報中...";
-
-      let rem = [], csv = [];
-      try { const r = await fetch(`./events.json?t=${Date.now()}`, { cache: "no-store" }); if (r.ok) rem = await r.json(); } catch {}
-
-      const sources = getSharedSources().filter((s) => s?.url);
-      const rssResults = await Promise.allSettled(sources.map(async (s) => parseRss(await fetchFeedItems(s), `${s.category} ${s.url}`)));
-      const rss = rssResults.flatMap((r) => (r.status === "fulfilled" ? r.value : []));
-
-      if (S.csv) {
-        try {
-          csv = (await (await fetch(S.csv)).text()).trim().split(/\r?\n/).slice(1).map((l, i) => {
-            const c = l.split(",").map((x) => x.replace(/^"|"$/g, "").trim());
-            return c[3] ? { id: `csv-${i}`, title: c[0], category: CATS[c[1]] ? c[1] : "anime", stageLabel: c[2] || "公開場次", targetIso: c[3], localTimezone: c[3].includes("+09:00") ? "Asia/Tokyo" : "Asia/Taipei", venue: c[4] || "", city: c[5] || "", sourceUrl: c[6] || "" } : null;
-          }).filter(Boolean);
-        } catch {}
+      if (!navigator.onLine) {
+        rssSyncing = false;
+        syncAc = null;
+        $("badge").textContent = `離線・已快取 ${events().length} 場`;
+        return;
       }
 
-      const freshMainCached = parseRss(readJson("cached_articles_v2", []), "shared-cache");
-      S.cache = [...rem, ...rss, ...freshMainCached, ...csv];
-      save(false);
-      rssSyncing = false;
-      $("badge").textContent = `${events().length} 場・共用 RSS ${sources.length} 個`;
-      render();
+      $("badge").textContent = force ? "正在重新抓取情報..." : "同步共用情報中...";
+
+      try {
+        const sources = getSharedSources().filter((s) => s?.url);
+
+        /* 並行抓取：本地 events.json、主程式預建 ../data/feeds.json、即時 RSS、自訂 CSV */
+        const [remRes, mainFeedRes, rssRes, csvRes] = await Promise.allSettled([
+          fetchTimeout(`./events.json?t=${Date.now()}`, 4000, ac.signal).then((r) => (r.ok ? r.json() : [])),
+          fetchTimeout(`../data/feeds.json?t=${Date.now()}`, 4000, ac.signal).then((r) => (r.ok ? r.json() : { items: [] })),
+          Promise.allSettled(sources.map(async (s) => parseRss(await fetchFeedItems(s, ac.signal), `${s.category} ${s.url}`))),
+          S.csv
+            ? fetchTimeout(S.csv, 5000, ac.signal)
+                .then((r) => r.text())
+                .then((txt) =>
+                  txt.trim().split(/\r?\n/).slice(1).map((l, i) => {
+                    const c = l.split(",").map((x) => x.replace(/^"|"$/g, "").trim());
+                    return c[3]
+                      ? { id: `csv-${i}`, title: c[0], category: CATS[c[1]] ? c[1] : "anime", stageLabel: c[2] || "公開場次", targetIso: c[3], localTimezone: c[3].includes("+09:00") ? "Asia/Tokyo" : "Asia/Taipei", venue: c[4] || "", city: c[5] || "", sourceUrl: c[6] || "" }
+                      : null;
+                  }).filter(Boolean)
+                )
+            : Promise.resolve([])
+        ]);
+
+        if (ac.signal.aborted) return;
+
+        const rem = remRes.status === "fulfilled" && Array.isArray(remRes.value) ? remRes.value : [];
+        const mainFeedItems = mainFeedRes.status === "fulfilled" && Array.isArray(mainFeedRes.value?.items) ? parseRss(mainFeedRes.value.items, "main-feeds") : [];
+        const liveRss = rssRes.status === "fulfilled" ? rssRes.value.flatMap((r) => (r.status === "fulfilled" ? r.value : [])) : [];
+        const csv = csvRes.status === "fulfilled" && Array.isArray(csvRes.value) ? csvRes.value : [];
+        const freshCached = parseRss(readJson("cached_articles_v2", []), "shared-cache");
+
+        const incoming = [...rem, ...liveRss, ...mainFeedItems, ...freshCached, ...csv];
+        if (incoming.length) {
+          S.cache = incoming;
+          save(false);
+        }
+        $("badge").textContent = `${events().length} 場・共用 RSS ${sources.length} 個`;
+        render();
+      } catch {
+        $("badge").textContent = `已顯示快取 ${events().length} 場`;
+      } finally {
+        if (syncAc === ac) {
+          rssSyncing = false;
+          syncAc = null;
+        }
+      }
     }
 
     window.setCat = (c) => { cat = c; render(); };
@@ -621,7 +660,7 @@
       });
     }
 
-    /* 獨立重新載入：單按同步最新情報，連按兩下強制清快取重整倒數頁 */
+    /* 獨立重新載入：單按立即中斷舊連線並重新同步情報，連按兩下強制清快取重整倒數頁 */
     let reloadClicks = 0, reloadTimer = null;
     $("reloadBtn").onclick = async () => {
       reloadClicks++;
@@ -629,7 +668,6 @@
       reloadTimer = setTimeout(() => { reloadClicks = 0; }, 1500);
 
       $("reloadIco").style.transform = `rotate(${reloadClicks * 360}deg)`;
-      $("badge").textContent = "正在重新載入...";
 
       try {
         const regs = await navigator.serviceWorker?.getRegistrations?.();
@@ -637,13 +675,14 @@
       } catch {}
 
       if (reloadClicks >= 2) {
+        $("badge").textContent = "強制重整頁面中...";
         const u = new URL(location.href);
         u.searchParams.set("_r", Date.now());
         location.replace(u.toString());
         return;
       }
 
-      await sync();
+      await sync(true);
       if (fbUser) await syncFirebase(false);
     };
 
@@ -714,14 +753,14 @@
       save(true);
       saveSharedSourcesFromUrls(urls, false);
       ui("fModal", 0);
-      sync();
+      sync(true);
     };
     $("rstFeed").onclick = () => {
       S.csv = "";
       save(true);
       saveSharedSourcesFromUrls([], true);
       ui("fModal", 0);
-      sync();
+      sync(true);
     };
 
     $("aForm").onsubmit = (e) => {
@@ -749,13 +788,13 @@
       if (e.key === "otaku_v4" && e.newValue) {
         try { S = Object.assign(S, JSON.parse(e.newValue)); render(); } catch {}
       }
-      if (e.key === SRC_KEY || e.key === "cached_articles_v2") sync();
+      if (e.key === SRC_KEY || e.key === "cached_articles_v2") sync(true);
     });
-    window.addEventListener("online", () => { sync(); syncFirebase(false); });
+    window.addEventListener("online", () => { sync(true); syncFirebase(false); });
     window.addEventListener("offline", () => ($("badge").textContent = `離線・已快取 ${events().length} 場`));
 
     updG();
-    sync();
+    sync(false);
     setInterval(tick, 1000);
   </script>
 </body>
