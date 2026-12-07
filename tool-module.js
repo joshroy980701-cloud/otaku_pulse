@@ -16,6 +16,7 @@ window.IntegratedTool = {
   container: null,
   bridge: null,
   frame: null,
+  lastSyncAt: 0,
   state: { storage: {}, updatedAt: 0 },
 
   updateSubServiceWorker() {
@@ -35,7 +36,9 @@ window.IntegratedTool = {
     this.injectHostStyle();
     this.updateSubServiceWorker();
     this.state = this.buildPayload();
-    this.render();
+    if (!container.classList.contains("hidden")) {
+      this.render();
+    }
   },
 
   injectHostStyle() {
@@ -98,12 +101,17 @@ window.IntegratedTool = {
   },
 
   triggerSync(force = false) {
+    this.lastSyncAt = Date.now();
     try {
       const win = this.frame?.contentWindow;
-      if (!win) return;
-      if (typeof win.syncCountdown === "function") win.syncCountdown(force);
-      else win.postMessage({ type: "SYNC_COUNTDOWN", force }, "*");
+      if (!win) return false;
+      if (typeof win.syncCountdown === "function") {
+        win.syncCountdown(force);
+        return true;
+      }
+      win.postMessage({ type: "SYNC_COUNTDOWN", force }, "*");
     } catch {}
+    return false;
   },
 
   onCloudSync(user, cloudData) {
@@ -202,6 +210,7 @@ window.IntegratedTool = {
   reload() {
     if (!this.container) return;
     this.updateSubServiceWorker();
+    this.lastSyncAt = Date.now();
     if (!this.frame) return this.render();
     const bustUrl = `${OTAKU_COUNTDOWN_URL}&_t=${Date.now()}`;
     return new Promise((resolve) => {
@@ -222,12 +231,16 @@ window.IntegratedTool = {
   render() {
     if (!this.container) return;
     if (this.frame) {
-      this.triggerSync(false);
+      const handled = this.triggerSync(true);
+      if (!handled && Date.now() - this.lastSyncAt > 15000) {
+        this.reload();
+      }
       return;
     }
+    this.lastSyncAt = Date.now();
     this.frame = Object.assign(document.createElement("iframe"), {
       className: "tool-embed-frame",
-      src: OTAKU_COUNTDOWN_URL,
+      src: `${OTAKU_COUNTDOWN_URL}&_t=${Date.now()}`,
       title: "宅宅倒數",
       loading: "eager",
       allow: "clipboard-write"
