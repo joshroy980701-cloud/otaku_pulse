@@ -97,6 +97,15 @@ window.IntegratedTool = {
     this.bridge?.syncToolCloud(this.state);
   },
 
+  triggerSync(force = false) {
+    try {
+      const win = this.frame?.contentWindow;
+      if (!win) return;
+      if (typeof win.syncCountdown === "function") win.syncCountdown(force);
+      else win.postMessage({ type: "SYNC_COUNTDOWN", force }, "*");
+    } catch {}
+  },
+
   onCloudSync(user, cloudData) {
     if (!user) return false;
     const local = this.buildPayload();
@@ -183,7 +192,11 @@ window.IntegratedTool = {
   },
 
   render() {
-    if (!this.container || this.frame) return;
+    if (!this.container) return;
+    if (this.frame) {
+      this.triggerSync(false);
+      return;
+    }
     this.frame = Object.assign(document.createElement("iframe"), {
       className: "tool-embed-frame",
       src: OTAKU_COUNTDOWN_URL,
@@ -194,6 +207,7 @@ window.IntegratedTool = {
     this.frame.addEventListener("load", () => {
       this.hookFrameStorage();
       this.injectEmbedStyle();
+      this.triggerSync(false);
     });
     this.container.replaceChildren(this.frame);
   }
