@@ -461,7 +461,7 @@
       return out;
     }
 
-    function fetchTimeout(url, ms = 5000, sig = null) {
+    function fetchTimeout(url, ms = 8500, sig = null) {
       const ac = new AbortController(), t = setTimeout(() => ac.abort(), ms);
       if (sig) sig.addEventListener("abort", () => ac.abort(), { once: true });
       return fetch(url, { signal: ac.signal, cache: "no-store" }).finally(() => clearTimeout(t));
@@ -483,10 +483,10 @@
       };
       try {
         return await Promise.any([
-          fetchTimeout(`https://api.allorigins.win/get?url=${enc}`, 5000, g.signal).then((r) => r.json()).then((d) => { if (!d?.contents) throw 0; return parseXml(d.contents); }),
-          fetchTimeout(`https://api.codetabs.com/v1/proxy?quest=${enc}`, 5000, g.signal).then(okText).then(parseXml),
-          fetchTimeout(`https://corsproxy.io/?url=${enc}`, 5000, g.signal).then(okText).then(parseXml),
-          fetchTimeout(`https://api.rss2json.com/v1/api.json?rss_url=${enc}`, 5000, g.signal).then((r) => r.json()).then((d) => {
+          fetchTimeout(`https://api.allorigins.win/get?url=${enc}`, 8500, g.signal).then((r) => r.json()).then((d) => { if (!d?.contents) throw 0; return parseXml(d.contents); }),
+          fetchTimeout(`https://api.codetabs.com/v1/proxy?quest=${enc}`, 8500, g.signal).then(okText).then(parseXml),
+          fetchTimeout(`https://corsproxy.io/?url=${enc}`, 8500, g.signal).then(okText).then(parseXml),
+          fetchTimeout(`https://api.rss2json.com/v1/api.json?rss_url=${enc}`, 8000, g.signal).then((r) => r.json()).then((d) => {
             if (d.status !== "ok" || !d.items?.length) throw 0;
             return d.items.slice(0, 25).map((it) => ({ ...it, sourceName: src.name }));
           })
@@ -499,17 +499,6 @@
     }
 
     async function sync(force = false) {
-      if (force && syncAc) {
-        syncAc.abort();
-        rssSyncing = false;
-      }
-      if (rssSyncing) return;
-
-      const ac = new AbortController();
-      syncAc = ac;
-      rssSyncing = true;
-
-      /* 先讀取主程式快取 (cached_articles_v2) 秒速萃取活動 */
       const mainCached = readJson("cached_articles_v2", []);
       if (Array.isArray(mainCached) && mainCached.length) {
         const instantRss = parseRss(mainCached, "shared-cache");
@@ -520,25 +509,31 @@
       }
       render();
 
-      if (!navigator.onLine) {
+      if (force && syncAc) {
+        syncAc.abort();
         rssSyncing = false;
-        syncAc = null;
+      }
+      if (rssSyncing) return;
+
+      if (!navigator.onLine) {
         $("badge").textContent = `離線・已快取 ${events().length} 場`;
         return;
       }
 
+      const ac = new AbortController();
+      syncAc = ac;
+      rssSyncing = true;
       $("badge").textContent = force ? "正在重新抓取情報..." : "同步共用情報中...";
 
       try {
         const sources = getSharedSources().filter((s) => s?.url);
 
-        /* 並行抓取：本地 events.json、主程式預建 ../data/feeds.json、即時 RSS、自訂 CSV */
         const [remRes, mainFeedRes, rssRes, csvRes] = await Promise.allSettled([
-          fetchTimeout(`./events.json?t=${Date.now()}`, 4000, ac.signal).then((r) => (r.ok ? r.json() : [])),
-          fetchTimeout(`../data/feeds.json?t=${Date.now()}`, 4000, ac.signal).then((r) => (r.ok ? r.json() : { items: [] })),
+          fetchTimeout(`./events.json?t=${Date.now()}`, 5000, ac.signal).then((r) => (r.ok ? r.json() : [])),
+          fetchTimeout(`../data/feeds.json?t=${Date.now()}`, 5000, ac.signal).then((r) => (r.ok ? r.json() : { items: [] })),
           Promise.allSettled(sources.map(async (s) => parseRss(await fetchFeedItems(s, ac.signal), `${s.category} ${s.url}`))),
           S.csv
-            ? fetchTimeout(S.csv, 5000, ac.signal)
+            ? fetchTimeout(S.csv, 6000, ac.signal)
                 .then((r) => r.text())
                 .then((txt) =>
                   txt.trim().split(/\r?\n/).slice(1).map((l, i) => {
@@ -575,6 +570,14 @@
         }
       }
     }
+
+    window.syncCountdown = (force = false) => sync(force);
+    window.addEventListener("message", (e) => {
+      if (e.data?.type === "SYNC_COUNTDOWN") sync(Boolean(e.data.force));
+    });
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden) sync(false);
+    });
 
     window.setCat = (c) => { cat = c; render(); };
     window.setTz = (z) => { tz = z; render(); };
@@ -660,7 +663,6 @@
       });
     }
 
-    /* 獨立重新載入：單按立即中斷舊連線並重新同步情報，連按兩下強制清快取重整倒數頁 */
     let reloadClicks = 0, reloadTimer = null;
     $("reloadBtn").onclick = async () => {
       reloadClicks++;
