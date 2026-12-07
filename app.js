@@ -1,25 +1,25 @@
 const DEFAULT_SOURCES = [
   { id: "gnn-acg", category: "anime", name: "巴哈姆特 GNN", url: "https://gnn.gamer.com.tw/rss.xml" },
   { id: "ann-news", category: "anime", name: "Anime News Network", url: "https://www.animenewsnetwork.com/all/rss.xml" },
-  { id: "tw-cosplay", category: "cosplay", name: "台灣 Cosplay 場次", url: "https://news.google.com/rss/search?q=台灣+Cosplay+場次+OR+CWT+OR+開拓動漫祭&hl=zh-TW&gl=TW&ceid=TW:zh-Hant" },
+  { id: "tw-cosplay", category: "anime", name: "台灣 Cosplay 場次", url: "https://news.google.com/rss/search?q=台灣+Cosplay+場次+OR+CWT+OR+開拓動漫祭&hl=zh-TW&gl=TW&ceid=TW:zh-Hant" },
   { id: "natalie-music", category: "jpop", name: "音楽ナタリー", url: "https://natalie.mu/music/feed/news" },
   { id: "jpop-tw", category: "jpop", name: "J-POP 演唱會情報", url: "https://news.google.com/rss/search?q=日本歌手+演唱會+OR+新曲+OR+J-POP&hl=zh-TW&gl=TW&ceid=TW:zh-Hant" }
 ];
 const DEFAULT_SETTINGS = { appTitle: "ACG × J-POP", toolTitle: "宅宅倒數", defaultCat: "all", fontIdx: 1, autoOffline: true, updatedAt: 0 };
 const RULES = {
   anime: {
-    pos: /動畫|漫畫|輕小說|新番|劇場版|聲優|PV|視覺圖|改編|連載|首播|放送|主題曲|片頭曲|片尾曲|模型|公仔|黏土人|景品|同人|木棉花|羚邦|曼迪|角川|東立|尖端|青文|長鴻|集英社|講談社|小學館|MAPPA|ufotable|京阿尼|A-1|CloverWorks|WIT|BONES|MADHOUSE|Anime|Manga|VTuber|hololive|彩虹社/i,
-    neg: /英雄聯盟|特戰英豪|APEX|Steam\s?特賣|PS5\s?Pro|Xbox|顯示卡|主機板|電競賽事|職業聯賽|手遊改版|虛寶序號/i
+    pos: /動畫|漫畫|輕小說|新番|劇場版|聲優|PV|視覺圖|改編|連載|首播|放送|主題曲|片頭曲|片尾曲|模型|公仔|黏土人|景品|同人|木棉花|羚邦|曼迪|角川|東立|尖端|青文|長鴻|集英社|講談社|小學館|MAPPA|ufotable|京阿尼|A-1|CloverWorks|WIT|BONES|MADHOUSE|Anime|Manga|VTuber|hololive|彩虹社|Cosplay|Coser|角色扮演|出角|棚拍|CWT|FF\d+|PF\d+|GJ\d+|Fancy Frontier|開拓動漫祭|漫博|動漫節|花博爭艷館|台大體育館|駁二/i,
+    neg: /英雄聯盟|特戰英豪|APEX|Steam\s?特賣|PS5\s?Pro|Xbox|顯示卡|主機板|電競賽事|職業聯賽|手遊改版|虛寶序號|政治|選舉|股市|房價|詐騙|車禍/i
   },
-  cosplay: { pos: /Cosplay|Coser|角色扮演|出角|棚拍|同人|CWT|FF\d+|PF\d+|GJ\d+|Fancy Frontier|開拓動漫祭|漫博|動漫節|花博爭艷館|台大體育館|駁二/i, neg: /政治|選舉|股市|房價|詐騙|車禍/i },
   jpop: {
     pos: /J-?POP|日本歌手|日本樂團|日文歌|演唱會|巡演|LIVE|TOUR|巨蛋|Zepp|小巨蛋|武道館|紅白|新曲|單曲|專輯|MV|配信|主題曲|片頭曲|片尾曲|聲優歌手|YOASOBI|Ado|米津玄師|King Gnu|Official髭男dism|藤井風|あいみょん|Mrs\. GREEN APPLE|Vaundy|Creepy Nuts|LiSA|Aimer|milet|幾田りら|宇多田光|椎名林檎|RADWIMPS|ONE OK ROCK|Perfume|乃木坂|櫻坂|日向坂|Snow Man|SixTONES|初音|ボカロ|アーティスト|ライブ|新曲|アルバム|シングル/i,
     neg: /韓團|K-?POP|歐美巡演|Taylor Swift|Coldplay/i
   }
 };
-const CAT_LABELS = { anime: "動漫", cosplay: "Cosplay", jpop: "J-POP", google: "線上" };
+const CAT_LABELS = { anime: "動漫", jpop: "J-POP", google: "線上" };
 const FONT_SCALES = [{ label: "緊湊", size: "0.9rem" }, { label: "標準", size: "0.96rem" }, { label: "大字", size: "1.06rem" }];
 const PAGE_SIZE = 20;
+const normalizeCat = (c) => (c === "cosplay" ? "anime" : c);
 
 const svg = (d, f = "none") => `<svg viewBox="0 0 24 24" fill="${f}" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
 const ICO = {
@@ -41,18 +41,20 @@ const store = {
 
 class NewsApp {
   constructor() {
-    this.sources = store.get("custom_rss_sources_v1", [...DEFAULT_SOURCES]);
+    this.sources = store.get("custom_rss_sources_v1", [...DEFAULT_SOURCES]).map((s) => ({ ...s, category: normalizeCat(s.category) }));
     this.sourceMeta = store.get("rss_source_meta_v1", { updatedAt: 0, deletedIds: [] });
-    this.settings = { ...DEFAULT_SETTINGS, fontIdx: store.get("reader_font_idx_v1", 1), ...store.get("app_settings_v1", {}) };
-    if (this.settings.toolTitle === "工具箱") this.settings.toolTitle = "宅宅倒數";
+    const rawSettings = { ...DEFAULT_SETTINGS, fontIdx: store.get("reader_font_idx_v1", 1), ...store.get("app_settings_v1", {}) };
+    rawSettings.defaultCat = normalizeCat(rawSettings.defaultCat);
+    if (rawSettings.toolTitle === "工具箱") rawSettings.toolTitle = "宅宅倒數";
+    this.settings = rawSettings;
 
     this.articles = [];
-    this.saved = store.get("saved_offline_articles_v1", []);
+    this.saved = store.get("saved_offline_articles_v1", []).map((x) => ({ ...x, category: normalizeCat(x.category) }));
     this.savedMap = new Map(this.saved.map((x) => [x.id, x]));
     this.onlineCache = new Map();
     this.parser = new DOMParser();
 
-    this.cat = ["all", "anime", "cosplay", "jpop", "tool", "saved"].includes(this.settings.defaultCat) ? this.settings.defaultCat : "all";
+    this.cat = ["all", "anime", "jpop", "tool", "saved"].includes(this.settings.defaultCat) ? this.settings.defaultCat : "all";
     this.userSwitchedTab = this.fetching = this.searchingOnline = this.forceOnline = false;
     this.query = this.lastHash = "";
     this.user = this.syncTimer = this.toolSyncTimer = null;
@@ -70,13 +72,18 @@ class NewsApp {
   }
 
   isRelevant(src, title, summary) {
-    const r = RULES[src.category];
+    const cat = normalizeCat(src.category);
+    const r = RULES[cat];
     if (!r) return true;
     if (src.id === "ann-news" || src.id === "natalie-music") return !r.neg.test(title);
     return !(r.neg.test(title) && !r.pos.test(title)) && r.pos.test(`${title} ${summary}`);
   }
 
   mountUI() {
+    document
+      .querySelectorAll('#category-tabs [data-category="cosplay"], #set-default-cat option[value="cosplay"], #rss-category option[value="cosplay"]')
+      .forEach((el) => el.remove());
+
     this.authBtn = Object.assign(document.createElement("button"), { id: "btn-google-auth", className: "auth-pill-btn", textContent: "Google 登入", onclick: () => this.toggleAuth() });
     $("header-actions")?.insertBefore(this.authBtn, $("header-actions").firstChild);
 
@@ -127,6 +134,7 @@ class NewsApp {
   applySettings(syncTab = false) {
     const title = (this.settings.appTitle || DEFAULT_SETTINGS.appTitle).trim() || DEFAULT_SETTINGS.appTitle;
     const toolTitle = (this.settings.toolTitle || DEFAULT_SETTINGS.toolTitle).trim() || DEFAULT_SETTINGS.toolTitle;
+    const defaultCat = normalizeCat(this.settings.defaultCat || "all");
     if ($("app-brand-title")) $("app-brand-title").textContent = title;
     if ($("tab-tool")) $("tab-tool").textContent = toolTitle;
     document.title = `${title} 速報`;
@@ -137,19 +145,20 @@ class NewsApp {
     if ($("btn-reader-font")) $("btn-reader-font").textContent = `字級 · ${sc.label}`;
     if ($("set-app-title") && document.activeElement !== $("set-app-title")) $("set-app-title").value = title;
     if ($("set-tool-title") && document.activeElement !== $("set-tool-title")) $("set-tool-title").value = toolTitle;
-    if ($("set-default-cat")) $("set-default-cat").value = this.settings.defaultCat || "all";
+    if ($("set-default-cat")) $("set-default-cat").value = defaultCat;
     if ($("set-font-idx")) $("set-font-idx").value = String(idx);
     if ($("set-auto-offline")) $("set-auto-offline").checked = this.settings.autoOffline !== false;
 
-    if (syncTab && !this.userSwitchedTab && this.settings.defaultCat) {
-      this.cat = this.settings.defaultCat;
+    if (syncTab && !this.userSwitchedTab && defaultCat) {
+      this.cat = defaultCat;
       document.querySelectorAll(".tab").forEach((t) => t.classList.toggle("active", t.dataset.category === this.cat));
     }
     this.syncViewMode();
   }
 
   updateSetting(k, v) {
-    this.settings = { ...this.settings, [k]: v, updatedAt: Date.now() };
+    const val = k === "defaultCat" ? normalizeCat(v) : v;
+    this.settings = { ...this.settings, [k]: val, updatedAt: Date.now() };
     store.set("app_settings_v1", this.settings);
     store.set("reader_font_idx_v1", this.settings.fontIdx);
     this.applySettings(k === "defaultCat");
@@ -234,7 +243,7 @@ class NewsApp {
       this.userSwitchedTab = true;
       document.querySelectorAll(".tab").forEach((t) => t.classList.remove("active"));
       e.target.classList.add("active");
-      this.cat = e.target.dataset.category;
+      this.cat = normalizeCat(e.target.dataset.category);
       this.syncViewMode();
       if (this.cat !== "tool") { $("scroll-viewport").scrollTo({ top: 0, behavior: "smooth" }); this.onQueryOrTabChange(); }
     };
@@ -279,13 +288,13 @@ class NewsApp {
       e.preventDefault();
       const url = $("rss-url").value.trim();
       if (this.sources.some((s) => s.url === url)) return alert("此 RSS 網址已存在");
-      this.sources.push({ id: `custom-${Date.now()}`, category: $("rss-category").value, name: $("rss-name").value.trim(), url });
+      this.sources.push({ id: `custom-${Date.now()}`, category: normalizeCat($("rss-category").value), name: $("rss-name").value.trim(), url });
       this.sourceMeta.updatedAt = Date.now(); this.saveSources(); this.renderSources(); e.target.reset(); this.fetchLiveRSS(false);
     };
 
     window.addEventListener("storage", (e) => {
       if (e.key === "custom_rss_sources_v1" && e.newValue) {
-        this.sources = store.get("custom_rss_sources_v1", [...DEFAULT_SOURCES]);
+        this.sources = store.get("custom_rss_sources_v1", [...DEFAULT_SOURCES]).map((s) => ({ ...s, category: normalizeCat(s.category) }));
         this.sourceMeta = store.get("rss_source_meta_v1", { updatedAt: 0, deletedIds: [] });
         this.articles = this.filterValid(this.articles);
         if ($("rss-modal")?.open) this.renderSources();
@@ -378,13 +387,13 @@ class NewsApp {
     if (!this.user || !window.cloudSync) return;
     this.setStatus("正在同步雲端資料...", true); this.updateModalSyncUI("☁️ 正在與雲端比對...");
     try {
-      const map = new Map((await window.cloudSync.fetchAllFavorites()).map((it) => [it.id, { ...it, offlineStatus: it.offlineParagraphs?.length ? "ready" : "cloud-only" }]));
+      const map = new Map((await window.cloudSync.fetchAllFavorites()).map((it) => [it.id, { ...it, category: normalizeCat(it.category), offlineStatus: it.offlineParagraphs?.length ? "ready" : "cloud-only" }]));
       const toUpload = [];
       this.saved.forEach((loc) => {
         const cld = map.get(loc.id), locHas = loc.offlineParagraphs?.length > 0;
         if (!cld) { map.set(loc.id, loc); toUpload.push(loc); }
         else {
-          const merged = { ...cld, ...loc, offlineParagraphs: locHas ? loc.offlineParagraphs : (cld.offlineParagraphs || []), offlineStatus: (locHas || cld.offlineParagraphs?.length) ? "ready" : "cloud-only" };
+          const merged = { ...cld, ...loc, category: normalizeCat(loc.category || cld.category), offlineParagraphs: locHas ? loc.offlineParagraphs : (cld.offlineParagraphs || []), offlineStatus: (locHas || cld.offlineParagraphs?.length) ? "ready" : "cloud-only" };
           map.set(loc.id, merged); if (locHas && !cld.offlineParagraphs?.length) toUpload.push(merged);
         }
       });
@@ -394,16 +403,21 @@ class NewsApp {
       const cfg = window.cloudSync.fetchUserConfig ? await window.cloudSync.fetchUserConfig() : { sources: await window.cloudSync.fetchSources?.() };
       let needPush = false;
       if (cfg?.settings && (cfg.settings.updatedAt || 0) > (this.settings.updatedAt || 0)) {
-        this.settings = { ...DEFAULT_SETTINGS, ...cfg.settings }; store.set("app_settings_v1", this.settings); store.set("reader_font_idx_v1", this.settings.fontIdx); this.applySettings(true);
+        this.settings = { ...DEFAULT_SETTINGS, ...cfg.settings, defaultCat: normalizeCat(cfg.settings.defaultCat) };
+        store.set("app_settings_v1", this.settings); store.set("reader_font_idx_v1", this.settings.fontIdx); this.applySettings(true);
       } else if (this.settings.updatedAt > (cfg?.settings?.updatedAt || 0)) needPush = true;
 
       if (cfg?.sources?.length) {
         const cldMeta = cfg.sourceMeta || { updatedAt: 1, deletedIds: [] }, deleted = new Set([...(this.sourceMeta.deletedIds || []), ...(cldMeta.deletedIds || [])]), prevUrls = this.sources.map((s) => s.url).join("|");
         if ((cldMeta.updatedAt || 0) >= (this.sourceMeta.updatedAt || 0)) {
           const extras = this.sources.filter((s) => s.id?.startsWith("custom-") && !deleted.has(s.id) && !cfg.sources.some((c) => c.url === s.url));
-          this.sources = [...cfg.sources, ...extras].filter((s) => !deleted.has(s.id)); this.sourceMeta = { updatedAt: cldMeta.updatedAt, deletedIds: [...deleted].slice(-60) };
-          if (extras.length) needPush = true;
-        } else { this.sources = this.sources.filter((s) => !deleted.has(s.id)); this.sourceMeta.deletedIds = [...deleted].slice(-60); needPush = true; }
+          this.sources = [...cfg.sources, ...extras].filter((s) => !deleted.has(s.id)).map((s) => ({ ...s, category: normalizeCat(s.category) }));
+          this.sourceMeta = { updatedAt: cldMeta.updatedAt, deletedIds: [...deleted].slice(-60) };
+          if (extras.length || cfg.sources.some((c) => c.category === "cosplay")) needPush = true;
+        } else {
+          this.sources = this.sources.filter((s) => !deleted.has(s.id)).map((s) => ({ ...s, category: normalizeCat(s.category) }));
+          this.sourceMeta.deletedIds = [...deleted].slice(-60); needPush = true;
+        }
         store.set("custom_rss_sources_v1", this.sources); store.set("rss_source_meta_v1", this.sourceMeta);
         if ($("rss-modal")?.open) this.renderSources();
         if (this.sources.map((s) => s.url).join("|") !== prevUrls) { this.articles = this.filterValid(this.articles); this.fetchLiveRSS(true); }
@@ -442,7 +456,9 @@ class NewsApp {
 
   filterValid(list) {
     const sm = new Map(this.sources.map((s) => [s.id, s])), nm = new Map(this.sources.map((s) => [s.name, s]));
-    return (list || []).filter((it) => { const pid = [...sm.keys()].find((id) => it.id?.startsWith(`${id}-`)); const s = (pid && sm.get(pid)) || nm.get(it.sourceName); return s && this.isRelevant(s, it.title || "", it.summary || ""); });
+    return (list || [])
+      .filter((it) => { const pid = [...sm.keys()].find((id) => it.id?.startsWith(`${id}-`)); const s = (pid && sm.get(pid)) || nm.get(it.sourceName); return s && this.isRelevant(s, it.title || "", it.summary || ""); })
+      .map((it) => ({ ...it, category: normalizeCat(it.category) }));
   }
 
   async initData() {
@@ -508,27 +524,37 @@ class NewsApp {
   }
 
   normalizeItem(src, rawTitle, rawLink, rawDesc, rawDate) {
+    const cat = normalizeCat(src.category);
     const title = (rawTitle || "無標題").trim(), link = (rawLink || "#").trim(), summary = (rawDesc || "").replace(/<[^>]*>/g, "").replace(/\s+/g, " ").trim().slice(0, 120);
     const pubDate = rawDate && !Number.isNaN(new Date(rawDate).getTime()) ? new Date(rawDate).getTime() : Date.now();
-    return { id: `${src.id}-${link || title}`, category: src.category, sourceName: src.name, title, link, summary, pubDate, tags: this.extractTags(src.category, `${title} ${summary}`) };
+    return { id: `${src.id}-${link || title}`, category: cat, sourceName: src.name, title, link, summary, pubDate, tags: this.extractTags(cat, `${title} ${summary}`) };
   }
 
   merge(a, b) {
     const map = new Map();
-    [...a, ...b].forEach((it) => { const k = it.title.replace(/\s+/g, "").toLowerCase(); if (!map.has(k) || it.pubDate >= map.get(k).pubDate) map.set(k, it); });
+    [...a, ...b].forEach((it) => { const k = it.title.replace(/\s+/g, "").toLowerCase(); if (!map.has(k) || it.pubDate >= map.get(k).pubDate) map.set(k, { ...it, category: normalizeCat(it.category) }); });
     return [...map.values()].sort((x, y) => y.pubDate - x.pubDate);
   }
 
   extractTags(cat, text) {
-    if (cat === "cosplay") return [text.match(/(CWT-?\d*|FF\d+|PF\d+|GJ\d+|Fancy Frontier)/i)?.[0].toUpperCase(), text.match(/(花博爭艷館|台大體育館|南港展覽館|世貿一館|高雄駁二|台中文化創意產業園區|松山文創園區|華山1914)/)?.[0], text.match(/(NT\$\s?\d+|免費入場|單日票\s?\d+元?|\d{3}\s?元)/i)?.[0]].filter(Boolean);
-    if (cat === "anime") return [/第二季|第2期|續篇|續作|劇場版|動畫化/.test(text) && "續作 / 動畫化", /新番|PV|視覺圖|聲優|放送/.test(text) && "新番情報"].filter(Boolean);
-    if (cat === "jpop") return [/演唱會|巡演|LIVE|TOUR|巨蛋|Zepp|小巨蛋/i.test(text) && "演唱會 / 巡演", /新曲|單曲|專輯|MV|配信|發行/.test(text) && "新曲情報"].filter(Boolean);
+    const c = normalizeCat(cat);
+    if (c === "anime") {
+      return [
+        /第二季|第2期|續篇|續作|劇場版|動畫化/.test(text) && "續作 / 動畫化",
+        /新番|PV|視覺圖|聲優|放送/.test(text) && "新番情報",
+        /Cosplay|Coser|角色扮演|出角|棚拍/i.test(text) && "Cosplay",
+        text.match(/(CWT-?\d*|FF\d+|PF\d+|GJ\d+|Fancy Frontier)/i)?.[0].toUpperCase(),
+        text.match(/(花博爭艷館|台大體育館|南港展覽館|世貿一館|高雄駁二|台中文化創意產業園區|松山文創園區|華山1914)/)?.[0],
+        text.match(/(NT\$\s?\d+|免費入場|單日票\s?\d+元?|\d{3}\s?元)/i)?.[0]
+      ].filter(Boolean);
+    }
+    if (c === "jpop") return [/演唱會|巡演|LIVE|TOUR|巨蛋|Zepp|小巨蛋/i.test(text) && "演唱會 / 巡演", /新曲|單曲|專輯|MV|配信|發行/.test(text) && "新曲情報"].filter(Boolean);
     return [];
   }
 
   getFiltered() {
     const q = this.query.toLowerCase(), pool = this.cat === "saved" ? this.saved : this.articles;
-    return pool.filter((it) => (this.cat === "all" || this.cat === "saved" || it.category === this.cat) && (!q || `${it.title} ${it.summary} ${(it.tags || []).join(" ")}`.toLowerCase().includes(q)));
+    return pool.filter((it) => (this.cat === "all" || this.cat === "saved" || normalizeCat(it.category) === this.cat) && (!q || `${it.title} ${it.summary} ${(it.tags || []).join(" ")}`.toLowerCase().includes(q)));
   }
 
   triggerOnlineSearch() { this.forceOnline = true; this.onlineCache.delete(this.query.toLowerCase()); this.searchingOnline = true; this.searchGoogleOnline(this.query); }
@@ -554,7 +580,7 @@ class NewsApp {
     const raw = [...(g.status === "fulfilled" ? g.value : []), ...(b.status === "fulfilled" ? b.value : [])];
     const cleaned = this.merge([], raw.map((it) => {
       const idx = it.title.lastIndexOf(" - "), hasPub = idx > 0 && idx > it.title.length - 28, title = hasPub ? it.title.slice(0, idx).trim() : it.title, sourceName = hasPub ? it.title.slice(idx + 3).trim() : it.sourceName, txt = `${title} ${it.summary}`;
-      const type = /Cosplay|CWT|FF\d+|PF\d+|場次/i.test(txt) ? "cosplay" : /動畫|新番|漫畫|劇場版|第二季/.test(txt) ? "anime" : /演唱會|新曲|單曲|J-POP|巡演/i.test(txt) ? "jpop" : "google";
+      const type = /Cosplay|CWT|FF\d+|PF\d+|場次|動畫|新番|漫畫|劇場版|第二季/i.test(txt) ? "anime" : /演唱會|新曲|單曲|J-POP|巡演/i.test(txt) ? "jpop" : "google";
       return { ...it, title, sourceName, tags: this.extractTags(type, txt) };
     }));
     this.onlineCache.set(q.toLowerCase(), cleaned); this.searchingOnline = false;
@@ -570,7 +596,7 @@ class NewsApp {
     const idx = this.saved.findIndex((x) => x.id === id);
     if (idx !== -1) { this.saved.splice(idx, 1); this.saveFavs(); this.patchCard(id); this.setStatus("已移除收藏"); window.cloudSync?.removeFavoriteItem(id).catch(() => {}); return; }
     const target = this.findArticle(id); if (!target) return;
-    const autoDl = this.settings.autoOffline !== false, entry = { ...target, savedAt: Date.now(), offlineStatus: autoDl ? "fetching" : "summary-only", offlineParagraphs: [] };
+    const autoDl = this.settings.autoOffline !== false, entry = { ...target, category: normalizeCat(target.category), savedAt: Date.now(), offlineStatus: autoDl ? "fetching" : "summary-only", offlineParagraphs: [] };
     this.saved.unshift(entry); this.saveFavs(); this.patchCard(id);
     if (autoDl) { this.setStatus("已收藏，正在下載離線全文...", true); await this.downloadArticle(entry); }
     else { if (this.user) window.cloudSync?.syncFavoriteItem(entry).catch(() => {}); this.setStatus("已加入收藏"); }
@@ -626,7 +652,8 @@ class NewsApp {
   renderSkeleton(n) { this.io?.disconnect(); $("news-list").innerHTML = Array.from({ length: n }, () => `<div class="skeleton-card"><div class="skeleton-line w-35"></div><div class="skeleton-line w-90"></div><div class="skeleton-line w-70"></div></div>`).join(""); }
 
   cardHTML(it, isFav = false) {
-    const cls = ["anime", "cosplay", "jpop", "google"].includes(it.category) ? it.category : "anime";
+    const rawCat = normalizeCat(it.category);
+    const cls = ["anime", "jpop", "google"].includes(rawCat) ? rawCat : "anime";
     const saved = this.savedMap.get(it.id), fetching = saved?.offlineStatus === "fetching";
     const time = new Date(it.pubDate).toLocaleDateString("zh-TW", { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
     const saveInner = fetching ? `<span class="btn-spin"></span><span>保存中</span>` : saved ? `${ICO.marked}<span>已收藏</span>` : `${ICO.mark}<span>收藏</span>`;
@@ -669,7 +696,7 @@ class NewsApp {
   }
 
   saveSources() { store.set("custom_rss_sources_v1", this.sources); store.set("rss_source_meta_v1", this.sourceMeta); this.queueConfigSync(); window.IntegratedTool?.triggerSync?.(true); }
-  renderSources() { $("rss-source-list").innerHTML = this.sources.length ? this.sources.map((s, i) => `<li class="rss-source-item"><span>[${esc(s.category.toUpperCase())}] ${esc(s.name)}</span><button class="pill-btn is-danger" data-del="${i}">刪除</button></li>`).join("") : `<li class="rss-source-item" style="color:var(--muted)">目前無訂閱來源</li>`; }
+  renderSources() { $("rss-source-list").innerHTML = this.sources.length ? this.sources.map((s, i) => `<li class="rss-source-item"><span>[${esc(normalizeCat(s.category).toUpperCase())}] ${esc(s.name)}</span><button class="pill-btn is-danger" data-del="${i}">刪除</button></li>`).join("") : `<li class="rss-source-item" style="color:var(--muted)">目前無訂閱來源</li>`; }
   removeSource(i) {
     const rm = this.sources.splice(i, 1)[0]; if (!rm) return;
     const deleted = new Set(this.sourceMeta.deletedIds || []); if (rm.id) deleted.add(rm.id);
