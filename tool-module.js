@@ -1,4 +1,4 @@
-const OTAKU_COUNTDOWN_URL = "./otaku-countdown/?embed=1";
+const OTAKU_COUNTDOWN_URL = "https://joshroy980701-cloud.github.io/otaku-countdown/?embed=1";
 const MAIN_APP_KEYS = new Set([
   "custom_rss_sources_v1",
   "rss_source_meta_v1",
