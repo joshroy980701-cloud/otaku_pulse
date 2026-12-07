@@ -1,4 +1,4 @@
-const OTAKU_COUNTDOWN_URL = "./otaku-countdown/?embed=1";
+const OTAKU_COUNTDOWN_URL = "https://joshroy980701-cloud.github.io/otaku-countdown/?embed=1";
 const MAIN_APP_KEYS = new Set([
   "custom_rss_sources_v1",
   "rss_source_meta_v1",
@@ -167,7 +167,35 @@ window.IntegratedTool = {
     try {
       this.injectHostStyle();
       const doc = this.frame?.contentDocument;
-      if (doc?.documentElement) doc.documentElement.classList.add("is-embed");
+      if (!doc?.head || !doc?.documentElement) return;
+      doc.documentElement.classList.add("is-embed");
+
+      if (!doc.getElementById("embed-clean-style")) {
+        const style = doc.createElement("style");
+        style.id = "embed-clean-style";
+        style.textContent = `
+          html.is-embed #brandIcon,
+          html.is-embed #brandTitle,
+          html.is-embed #gBtn,
+          html.is-embed [data-embed-hide="true"] {
+            display: none !important;
+          }
+        `;
+        doc.head.appendChild(style);
+      }
+
+      if (!doc.getElementById("brandTitle")) {
+        const h1 = [...doc.querySelectorAll("h1")].find((el) => el.textContent.includes("倒數"));
+        if (h1) {
+          h1.setAttribute("data-embed-hide", "true");
+          h1.parentElement?.previousElementSibling?.setAttribute("data-embed-hide", "true");
+        }
+        const gBtn = [...doc.querySelectorAll("button")].find(
+          (b) => b.id !== "reloadBtn" && b.id !== "feedBtn" && b.id !== "addBtn" &&
+                 (b.textContent.includes("Google") || b.querySelector("img"))
+        );
+        gBtn?.setAttribute("data-embed-hide", "true");
+      }
     } catch {}
   },
 
