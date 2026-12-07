@@ -19,10 +19,21 @@ window.IntegratedTool = {
   observer: null,
   state: { storage: {}, updatedAt: 0 },
 
+  updateSubServiceWorker() {
+    try {
+      navigator.serviceWorker?.getRegistrations?.().then((regs) => {
+        regs.forEach((r) => {
+          if (r.scope.includes("otaku-countdown")) r.update().catch(() => {});
+        });
+      });
+    } catch {}
+  },
+
   mount(container, bridge) {
     this.container = container;
     this.bridge = bridge;
     container.classList.add("is-embed");
+    this.updateSubServiceWorker();
     this.state = this.buildPayload();
     this.render();
   },
@@ -179,6 +190,7 @@ window.IntegratedTool = {
 
   reload() {
     if (!this.container) return;
+    this.updateSubServiceWorker();
     if (!this.frame) return this.render();
     this.observer?.disconnect();
     this.observer = null;
