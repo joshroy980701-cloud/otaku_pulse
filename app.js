@@ -17,6 +17,7 @@ const RULES = {
   }
 };
 const CAT_LABELS = { anime: "動漫", jpop: "J-POP", google: "線上" };
+const CD_CAT_LABELS = { anime: "動漫展會", jpop: "J-POP 公演" };
 const FONT_SCALES = [{ label: "緊湊", size: "0.9rem" }, { label: "標準", size: "0.96rem" }, { label: "大字", size: "1.06rem" }];
 const PAGE_SIZE = 20;
 const normalizeCat = (c) => (c === "cosplay" ? "anime" : c);
@@ -28,7 +29,9 @@ const ICO = {
   book: svg('<path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>'),
   sync: svg('<path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/>'),
   ext: svg('<path d="M7 17L17 7"/><path d="M7 7h10v10"/>'),
-  trash: svg('<path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>')
+  trash: svg('<path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>'),
+  cal: svg('<rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>'),
+  pin: svg('<path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/>')
 };
 
 const $ = (id) => document.getElementById(id);
@@ -55,6 +58,7 @@ class NewsApp {
     this.parser = new DOMParser();
 
     this.cat = ["all", "anime", "jpop", "tool", "saved"].includes(this.settings.defaultCat) ? this.settings.defaultCat : "all";
+    this.savedSub = "news";
     this.userSwitchedTab = this.fetching = this.searchingOnline = this.forceOnline = false;
     this.query = this.lastHash = "";
     this.user = this.syncTimer = this.toolSyncTimer = null;
@@ -69,6 +73,57 @@ class NewsApp {
     this.initIconTools();
     this.initCloud();
     this.initData();
+    setInterval(() => this.tickSavedCountdowns(), 1000);
+  }
+
+  getSavedCountdowns() {
+    const raw = store.get("otaku_v4", {});
+    const list = Array.isArray(raw?.saved) ? raw.saved : [];
+    return list
+      .filter((x) => x?.id && x?.targetIso)
+      .map((x) => ({ ...x, category: normalizeCat(x.category) }))
+      .sort((a, b) => (b.savedAt || 0) - (a.savedAt || 0));
+  }
+
+  removeSavedCountdown(id) {
+    const raw = store.get("otaku_v4", { custom: [], hidden: [], saved: [], csv: "" });
+    raw.saved = (Array.isArray(raw.saved) ? raw.saved : []).filter((x) => x.id !== id);
+    store.set("otaku_v4", raw);
+    this.updateSavedTab();
+    window.IntegratedTool?.pushLocalChange?.();
+    window.IntegratedTool?.notifyFrameStorageChanged?.();
+    this.setStatus("已移除倒數收藏");
+    if (this.cat === "saved") this.render(true);
+  }
+
+  downloadCountdownIcs(id) {
+    const ev = this.getSavedCountdowns().find((x) => x.id === id);
+    if (!ev) return;
+    const s = new Date(ev.targetIso);
+    const u = (d) => d.toISOString().replace(/[-:]/g, "").split(".")[0] + "Z";
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(
+      new Blob(
+        [
+          [
+            "BEGIN:VCALENDAR",
+            "VERSION:2.0",
+            "BEGIN:VEVENT",
+            `UID:${ev.id}`,
+            `DTSTAMP:${u(new Date())}`,
+            `DTSTART:${u(s)}`,
+            `DTEND:${u(new Date(+s + 72e5))}`,
+            `SUMMARY:${ev.title}`,
+            `LOCATION:${ev.venue || ev.city || ""}`,
+            "END:VEVENT",
+            "END:VCALENDAR"
+          ].join("\r\n")
+        ],
+        { type: "text/calendar" }
+      )
+    );
+    a.download = `${ev.id}.ics`;
+    a.click();
   }
 
   isRelevant(src, title, summary) {
@@ -83,6 +138,73 @@ class NewsApp {
     document
       .querySelectorAll('#category-tabs [data-category="cosplay"], #set-default-cat option[value="cosplay"], #rss-category option[value="cosplay"]')
       .forEach((el) => el.remove());
+
+    if (!document.getElementById("saved-subtabs-style")) {
+      const style = document.createElement("style");
+      style.id = "saved-subtabs-style";
+      style.textContent = `
+        .saved-subtabs {
+          display: flex;
+          gap: 8px;
+          margin-bottom: 10px;
+          padding: 4px;
+          border-radius: 14px;
+          background: rgba(255, 255, 255, 0.04);
+          border: 1px solid rgba(255, 255, 255, 0.07);
+        }
+        .saved-subtab {
+          flex: 1 1 0%;
+          padding: 7px 12px;
+          border-radius: 10px;
+          border: 0;
+          background: transparent;
+          color: #94a3b8;
+          font-size: 0.84rem;
+          font-weight: 600;
+          cursor: pointer;
+          transition: 0.15s;
+        }
+        .saved-subtab.active {
+          background: #38bdf8;
+          color: #080a0f;
+        }
+        .saved-cd-grid {
+          display: grid;
+          grid-template-columns: repeat(4, minmax(0, 1fr));
+          gap: 6px;
+          margin: 10px 0 4px;
+          text-align: center;
+        }
+        .saved-cd-cell {
+          border-radius: 10px;
+          padding: 7px 4px;
+          background: rgba(8, 10, 15, 0.72);
+          border: 1px solid rgba(255, 255, 255, 0.07);
+        }
+        .saved-cd-num {
+          font-variant-numeric: tabular-nums;
+          font-size: 1rem;
+          font-weight: 800;
+          color: #38bdf8;
+          line-height: 1.2;
+        }
+        .saved-cd-unit {
+          font-size: 0.68rem;
+          color: #94a3b8;
+          margin-top: 2px;
+        }
+        .saved-cd-ended {
+          margin: 10px 0 4px;
+          padding: 8px;
+          border-radius: 10px;
+          text-align: center;
+          font-size: 0.8rem;
+          color: #6ee7b7;
+          background: rgba(16, 185, 129, 0.12);
+        }
+      `;
+      document.head.appendChild(style);
+    }
 
     this.authBtn = Object.assign(document.createElement("button"), { id: "btn-google-auth", className: "auth-pill-btn", textContent: "Google 登入", onclick: () => this.toggleAuth() });
     $("header-actions")?.insertBefore(this.authBtn, $("header-actions").firstChild);
@@ -113,7 +235,14 @@ class NewsApp {
 
   mountToolBridge() {
     window.AppBridge = {
-      esc, store, getUser: () => this.user, notify: (m, s = false) => this.setStatus(m, s),
+      esc,
+      store,
+      getUser: () => this.user,
+      notify: (m, s = false) => this.setStatus(m, s),
+      onToolSavedChange: () => {
+        this.updateSavedTab();
+        if (this.cat === "saved") this.render(true);
+      },
       syncToolCloud: (data) => {
         clearTimeout(this.toolSyncTimer);
         if (!this.user || !window.cloudSync?.syncToolData) return;
@@ -154,6 +283,7 @@ class NewsApp {
       document.querySelectorAll(".tab").forEach((t) => t.classList.toggle("active", t.dataset.category === this.cat));
     }
     this.syncViewMode();
+    if (this.cat === "saved") this.render(true);
   }
 
   updateSetting(k, v) {
@@ -253,6 +383,17 @@ class NewsApp {
     $("status-banner").onclick = (e) => { if (e.target.closest("#btn-inline-refresh")) this.refreshAll(); };
 
     $("news-list").onclick = (e) => {
+      const subBtn = e.target.closest("[data-saved-sub]");
+      if (subBtn) {
+        this.savedSub = subBtn.dataset.savedSub;
+        this.render(true);
+        return;
+      }
+      if (e.target.closest("#btn-sync-cd-now")) {
+        if (this.user) this.syncCloud();
+        else this.toggleAuth();
+        return;
+      }
       if (e.target.closest("#btn-force-google")) return this.triggerOnlineSearch();
       if (e.target.closest("#btn-batch-redownload")) return this.redownloadAll();
       const btn = e.target.closest("[data-act]");
@@ -262,6 +403,8 @@ class NewsApp {
         if (act === "save") this.toggleFavorite(id);
         if (act === "read") this.openReader(id);
         if (act === "redl") this.redownloadOne(id);
+        if (act === "unsave-cd") this.removeSavedCountdown(id);
+        if (act === "ics-cd") this.downloadCountdownIcs(id);
         return;
       }
       const link = e.target.closest(".card-title-link");
@@ -293,6 +436,10 @@ class NewsApp {
     };
 
     window.addEventListener("storage", (e) => {
+      if (e.key === "otaku_v4") {
+        this.updateSavedTab();
+        if (this.cat === "saved") this.render(true);
+      }
       if (e.key === "custom_rss_sources_v1" && e.newValue) {
         this.sources = store.get("custom_rss_sources_v1", [...DEFAULT_SOURCES]).map((s) => ({ ...s, category: normalizeCat(s.category) }));
         this.sourceMeta = store.get("rss_source_meta_v1", { updatedAt: 0, deletedIds: [] });
@@ -432,9 +579,11 @@ class NewsApp {
         }
       }
 
+      this.updateSavedTab();
+      const cdCount = this.getSavedCountdowns().length;
       if (this.cat !== "tool") this.render(true);
       this.updateModalSyncUI(`☁️ 雲端已同步（共用來源 ${this.sources.length} 個）`);
-      this.setStatus(`雲端已同步 · 收藏 ${this.saved.length} 則 · 共用 RSS ${this.sources.length} 個`);
+      this.setStatus(`雲端已同步 · 新聞收藏 ${this.saved.length} 則 · 倒數收藏 ${cdCount} 場`);
     } catch (e) { this.setStatus(`同步錯誤：${e?.message || "請檢查權限"}`); this.updateModalSyncUI("同步失敗"); }
   }
 
@@ -557,6 +706,11 @@ class NewsApp {
     return pool.filter((it) => (this.cat === "all" || this.cat === "saved" || normalizeCat(it.category) === this.cat) && (!q || `${it.title} ${it.summary} ${(it.tags || []).join(" ")}`.toLowerCase().includes(q)));
   }
 
+  getFilteredSavedCountdowns() {
+    const q = this.query.toLowerCase();
+    return this.getSavedCountdowns().filter((ev) => !q || `${ev.title} ${ev.venue || ""} ${ev.city || ""} ${ev.stageLabel || ""}`.toLowerCase().includes(q));
+  }
+
   triggerOnlineSearch() { this.forceOnline = true; this.onlineCache.delete(this.query.toLowerCase()); this.searchingOnline = true; this.searchGoogleOnline(this.query); }
 
   onQueryOrTabChange() {
@@ -588,7 +742,10 @@ class NewsApp {
   }
 
   saveFavs() { this.savedMap = new Map(this.saved.map((x) => [x.id, x])); store.set("saved_offline_articles_v1", this.saved); this.updateSavedTab(); }
-  updateSavedTab() { const t = document.querySelector('[data-category="saved"]'); if (t) t.textContent = `已收藏 (${this.saved.length})`; }
+  updateSavedTab() {
+    const t = document.querySelector('[data-category="saved"]');
+    if (t) t.textContent = `已收藏 (${this.saved.length + this.getSavedCountdowns().length})`;
+  }
   findArticle(id) { return this.savedMap.get(id) || this.articles.find((x) => x.id === id) || [...this.onlineCache.values()].flat().find((x) => x.id === id); }
   patchCard(id) { if (this.cat === "saved") return this.render(true); const el = $("news-list")?.querySelector(`.news-card[data-id="${cssEsc(id)}"]`), item = this.findArticle(id); if (el && item) el.outerHTML = this.cardHTML(item, false); }
 
@@ -660,6 +817,59 @@ class NewsApp {
     return `<article class="news-card card-${cls} ${saved ? "is-saved" : ""}" data-id="${esc(it.id)}"><div class="card-meta"><span class="source-tag"><span class="cat-pill">${CAT_LABELS[cls]}</span><span class="source-name">${esc(it.sourceName)}</span></span><span class="card-time">${time}</span></div><a class="card-title-link" href="${esc(it.link)}" target="_blank" rel="noopener"><h2 class="card-title">${esc(it.title)}</h2></a>${it.summary ? `<p class="card-summary">${esc(it.summary)}</p>` : ""}${it.tags?.length ? `<div class="card-tags">${it.tags.map((t) => `<span class="info-pill">${esc(t)}</span>`).join("")}</div>` : ""}<div class="card-footer"><div class="card-actions-left"><button class="pill-btn ${fetching ? "is-fetching" : saved ? "is-saved" : ""}" data-act="save" data-id="${esc(it.id)}">${saveInner}</button>${saved ? `<button class="pill-btn is-read" data-act="read" data-id="${esc(it.id)}">${ICO.book}<span>離線閱讀</span></button>` : ""}${saved && isFav ? `<button class="pill-btn is-sync" data-act="redl" data-id="${esc(it.id)}">${ICO.sync}<span>重新抓取</span></button>` : ""}</div><a class="pill-btn is-origin" href="${esc(it.link)}" target="_blank" rel="noopener"><span>原文</span>${ICO.ext}</a></div></article>`;
   }
 
+  savedCountdownCardHTML(ev) {
+    const rawCat = normalizeCat(ev.category);
+    const cls = ["anime", "jpop"].includes(rawCat) ? rawCat : "anime";
+    const z = ev.localTimezone || (String(ev.targetIso).includes("+09:00") ? "Asia/Tokyo" : "Asia/Taipei");
+    const p = new Intl.DateTimeFormat("zh-TW", {
+      timeZone: z,
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+      hour: "2-digit",
+      minute: "2-digit",
+      hour12: false
+    }).formatToParts(new Date(ev.targetIso)).reduce((a, x) => ((a[x.type] = x.value), a), {});
+    const timeLabel = `${p.year}/${p.month}/${p.day} ${p.hour}:${p.minute}（${z === "Asia/Tokyo" ? "日本 +9" : "台灣 +8"}）`;
+    const place = ev.venue ? `${ev.venue}${ev.city ? `（${ev.city}）` : ""}` : `${ev.city || "台灣"}（詳見官方情報）`;
+    const url = ev.sourceUrl || `https://www.google.com/search?q=${encodeURIComponent(ev.title)}`;
+    const map = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(ev.venue ? `${ev.venue} ${ev.city || ""}` : `${ev.title} ${ev.city || ""}`)}`;
+
+    return `<article class="news-card card-${cls} is-saved" data-cd-id="${esc(ev.id)}">
+      <div class="card-meta">
+        <span class="source-tag"><span class="cat-pill">${CD_CAT_LABELS[cls]}</span><span class="source-name">${esc(ev.stageLabel || "倒數場次")}</span></span>
+        <span class="card-time">${esc(timeLabel)}</span>
+      </div>
+      <a class="card-title-link" href="${esc(url)}" target="_blank" rel="noopener"><h2 class="card-title">${esc(ev.title)}</h2></a>
+      <p class="card-summary">地點：${esc(place)}</p>
+      <div class="saved-cd-box" data-iso="${esc(ev.targetIso)}"></div>
+      <div class="card-footer">
+        <div class="card-actions-left">
+          <button class="pill-btn is-saved" data-act="unsave-cd" data-id="${esc(ev.id)}">${ICO.marked}<span>已收藏</span></button>
+          <a class="pill-btn is-read" href="${esc(map)}" target="_blank" rel="noopener">${ICO.pin}<span>地圖</span></a>
+          <button class="pill-btn is-sync" data-act="ics-cd" data-id="${esc(ev.id)}">${ICO.cal}<span>行事曆</span></button>
+        </div>
+        <a class="pill-btn is-origin" href="${esc(url)}" target="_blank" rel="noopener"><span>原文</span>${ICO.ext}</a>
+      </div>
+    </article>`;
+  }
+
+  tickSavedCountdowns() {
+    if (this.cat !== "saved" || this.savedSub !== "countdown") return;
+    const now = Date.now();
+    document.querySelectorAll("#news-list .saved-cd-box[data-iso]").forEach((box) => {
+      const d = new Date(box.dataset.iso) - now;
+      if (d <= 0) {
+        box.innerHTML = `<div class="saved-cd-ended">活動已開始或結束</div>`;
+        return;
+      }
+      const v = [Math.floor(d / 864e5), Math.floor((d % 864e5) / 36e5), Math.floor((d % 36e5) / 6e4), Math.floor((d % 6e4) / 1e3)];
+      box.innerHTML = `<div class="saved-cd-grid">${v
+        .map((n, i) => `<div class="saved-cd-cell"><div class="saved-cd-num">${String(n).padStart(2, "0")}</div><div class="saved-cd-unit">${"天時分秒"[i]}</div></div>`)
+        .join("")}</div>`;
+    });
+  }
+
   mountBatch(items, { prefix = "", suffix = "", isFav = false } = {}) {
     this.io?.disconnect(); const first = items.slice(0, PAGE_SIZE); this.batchState = { items, cursor: first.length, isFav };
     $("news-list").innerHTML = `${prefix}${first.map((it) => this.cardHTML(it, isFav)).join("")}${this.batchState.cursor < items.length ? '<div class="scroll-sentinel" id="scroll-sentinel"></div>' : ""}${suffix}`;
@@ -679,8 +889,30 @@ class NewsApp {
     const list = this.getFiltered();
     if (this.cat === "saved") {
       this.io?.disconnect();
-      if (!list.length) { $("news-list").innerHTML = `<div class="empty-card"><div>尚無收藏文章，點擊卡片左下角「收藏」即可離線保存</div></div>`; return; }
-      return this.mountBatch(list, { prefix: `<div class="favorites-toolbar"><span>${this.user ? "☁️ 已連結 Google 雲端同步" : "登入 Google 可跨裝置同步收藏"}</span><button class="pill-btn is-saved" id="btn-batch-redownload">${ICO.sync}<span>全部更新</span></button></div>`, isFav: true });
+      const cdList = this.getFilteredSavedCountdowns();
+      const toolTitle = (this.settings.toolTitle || DEFAULT_SETTINGS.toolTitle).trim() || DEFAULT_SETTINGS.toolTitle;
+      const subTabs = `<div class="saved-subtabs" role="tablist">
+        <button type="button" class="saved-subtab ${this.savedSub === "news" ? "active" : ""}" data-saved-sub="news">新聞 (${list.length})</button>
+        <button type="button" class="saved-subtab ${this.savedSub === "countdown" ? "active" : ""}" data-saved-sub="countdown">${esc(toolTitle)} (${cdList.length})</button>
+      </div>`;
+
+      if (this.savedSub === "countdown") {
+        const toolbar = `<div class="favorites-toolbar"><span>${this.user ? "☁️ 已與同一 Google 帳號同步" : "登入 Google 可跨裝置同步倒數收藏"}</span><button class="pill-btn is-saved" id="btn-sync-cd-now">${ICO.sync}<span>${this.user ? "立即同步" : "Google 登入"}</span></button></div>`;
+        if (!cdList.length) {
+          $("news-list").innerHTML = `${subTabs}${toolbar}<div class="empty-card"><div>尚無收藏倒數場次，前往「${esc(toolTitle)}」點擊卡片上的「收藏」即可離線保存</div></div>`;
+          return;
+        }
+        $("news-list").innerHTML = `${subTabs}${toolbar}${cdList.map((ev) => this.savedCountdownCardHTML(ev)).join("")}`;
+        this.tickSavedCountdowns();
+        return;
+      }
+
+      const newsToolbar = `<div class="favorites-toolbar"><span>${this.user ? "☁️ 已連結 Google 雲端同步" : "登入 Google 可跨裝置同步收藏"}</span><button class="pill-btn is-saved" id="btn-batch-redownload">${ICO.sync}<span>全部更新</span></button></div>`;
+      if (!list.length) {
+        $("news-list").innerHTML = `${subTabs}${newsToolbar}<div class="empty-card"><div>尚無收藏新聞，點擊卡片左下角「收藏」即可離線保存</div></div>`;
+        return;
+      }
+      return this.mountBatch(list, { prefix: `${subTabs}${newsToolbar}`, isFav: true });
     }
     if (this.query && (!list.length || this.forceOnline)) {
       if (this.searchingOnline) return this.renderSkeleton(3);
