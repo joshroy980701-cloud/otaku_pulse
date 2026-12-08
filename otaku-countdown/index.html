@@ -227,16 +227,17 @@
   <div id="aModal" class="modal">
     <form id="aForm" class="box space-y-3 text-sm">
       <div class="flex items-center justify-between font-semibold text-slate-100">
-        <span>新增倒數場次</span>
+        <span id="aModalTitle">新增倒數場次</span>
         <button type="button" onclick="ui('aModal',0)" class="flex h-7 w-7 items-center justify-center rounded-full bg-[#1e222d] text-slate-200 hover:bg-[#282d3b]">✕</button>
       </div>
+      <input type="hidden" id="fEditId" value="" />
       <input id="fTitle" required placeholder="活動名稱 *" class="inp" />
       <div class="grid grid-cols-2 gap-2">
         <select id="fCat" class="inp">
           <option value="anime">動漫展會</option>
           <option value="jpop">J-POP 公演</option>
         </select>
-        <input id="fStage" value="開演 / 入場" class="inp" />
+        <input id="fStage" value="開演 / 入場" placeholder="階段標籤" class="inp" />
       </div>
       <div class="grid grid-cols-2 gap-2">
         <input id="fDt" type="datetime-local" required class="inp" />
@@ -245,11 +246,11 @@
           <option value="+09:00|Asia/Tokyo|東京">日本 (UTC+9)</option>
         </select>
       </div>
-      <input id="fVenue" required placeholder="場館 / 地點 *" class="inp" />
+      <input id="fVenue" placeholder="場館 / 地點" class="inp" />
       <input id="fUrl" type="url" placeholder="官方連結（選填）" class="inp" />
       <div class="flex justify-end gap-2 pt-1.5">
         <button type="button" onclick="ui('aModal',0)" class="btn px-4">取消</button>
-        <button type="submit" class="btn btn-p px-4">加入倒數</button>
+        <button type="submit" id="aSubmitBtn" class="btn btn-p px-4">加入倒數</button>
       </div>
     </form>
   </div>
@@ -534,18 +535,21 @@
     function events() {
       const now = Date.now(), hid = new Set(S.hidden), map = new Map(), seen = new Set();
       const savedIds = new Set(S.saved.map((x) => x.id));
-      const pool = navigator.onLine
-        ? [...BASE, ...liveCache, ...S.custom, ...S.saved]
+      const customIds = new Set(S.custom.map((x) => x.id));
+      const rawPool = navigator.onLine
+        ? [...S.custom, ...S.saved, ...BASE, ...liveCache]
         : [...S.custom, ...S.saved];
 
-      pool.forEach((r) => {
+      rawPool.forEach((r) => {
         if (!r?.targetIso || (hid.has(r.id) && !savedIds.has(r.id))) return;
         const isBase = BASE.some((d) => d.id === r.id);
         const isSaved = savedIds.has(r.id);
-        if (!r.isCustom && !isBase && !isSaved && (!ok(`${r.title} ${r.note || ""}`) || new Date(r.targetIso) < now)) return;
+        const isEdited = customIds.has(r.id);
+        if (!r.isCustom && !isEdited && !isBase && !isSaved && (!ok(`${r.title} ${r.note || ""}`) || new Date(r.targetIso) < now)) return;
+        if (map.has(r.id)) return;
         const title = clean(r.title), venue = (r.venue || "").replace(/^[台灣日本]會場（詳見原文）$/, "");
         const k = `${title.replace(/[\s【】「」()（）《》・\-]/g, "").slice(0, 12)}_${r.targetIso.slice(0, 10)}`;
-        if (seen.has(k) && !map.has(r.id) && !isSaved) return;
+        if (seen.has(k) && !isEdited && !isSaved) return;
         seen.add(k);
         map.set(r.id, { ...r, category: normalizeCat(r.category), title, venue });
       });
@@ -726,6 +730,41 @@
       }
     }
 
+    function openEventModal(ev = null) {
+      $("aForm").reset();
+      if (!ev) {
+        $("fEditId").value = "";
+        $("aModalTitle").textContent = "新增倒數場次";
+        $("aSubmitBtn").textContent = "加入倒數";
+        $("fStage").value = "開演 / 入場";
+        ui("aModal", 1);
+        return;
+      }
+
+      const nativeTz = evNativeTz(ev);
+      const dtVal = new Intl.DateTimeFormat("sv-SE", {
+        timeZone: nativeTz,
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit",
+        hour: "2-digit",
+        minute: "2-digit",
+        hour12: false
+      }).format(new Date(ev.targetIso)).replace(" ", "T");
+
+      $("fEditId").value = ev.id;
+      $("aModalTitle").textContent = "編輯倒數場次";
+      $("aSubmitBtn").textContent = "儲存變更";
+      $("fTitle").value = ev.title || "";
+      $("fCat").value = normalizeCat(ev.category);
+      $("fStage").value = ev.stageLabel || "開演 / 入場";
+      $("fDt").value = dtVal;
+      $("fTz").value = nativeTz === "Asia/Tokyo" ? "+09:00|Asia/Tokyo|東京" : "+08:00|Asia/Taipei|台北";
+      $("fVenue").value = ev.venue || "";
+      $("fUrl").value = ev.sourceUrl || "";
+      ui("aModal", 1);
+    }
+
     function toggleSaveEvent(id) {
       const idx = S.saved.findIndex((x) => x.id === id);
       if (idx !== -1) {
@@ -779,6 +818,10 @@
       const btn = e.target.closest("[data-act]");
       if (!btn) return;
       const { act, id } = btn.dataset;
+      if (act === "edit") {
+        const target = events().find((x) => x.id === id) || S.saved.find((x) => x.id === id);
+        if (target) openEventModal(target);
+      }
       if (act === "save") toggleSaveEvent(id);
       if (act === "hide") hideEvent(id);
       if (act === "ics") downloadIcs(id);
@@ -826,10 +869,11 @@
         return `<article class="flex flex-col justify-between rounded-[18px] border border-white/[0.07] bg-[#101218] p-4 sm:p-5 transition-colors hover:bg-[#13161f]" data-iso="${esc(ev.targetIso)}">
           <div>
             <div class="mb-2.5 flex items-center justify-between gap-2">
-              <span class="rounded-full px-2.5 py-0.5 text-[11px] ${m.c}">${m.l}</span>
-              <div class="flex items-center gap-1.5">
-                <span class="rounded-full bg-[#1e222d] px-2.5 py-0.5 text-[11px] font-medium text-slate-300">${esc(ev.stageLabel)}</span>
-                <button data-act="hide" data-id="${esc(ev.id)}" class="flex h-6 w-6 items-center justify-center rounded-full bg-[#1e222d] text-[11px] text-slate-300 transition hover:bg-[#282d3b] hover:text-white">✕</button>
+              <span class="shrink-0 rounded-full px-2.5 py-0.5 text-[11px] ${m.c}">${m.l}</span>
+              <div class="flex min-w-0 items-center gap-1.5">
+                <span class="max-w-[96px] truncate rounded-full bg-[#1e222d] px-2.5 py-0.5 text-[11px] font-medium text-slate-300">${esc(ev.stageLabel)}</span>
+                <button data-act="edit" data-id="${esc(ev.id)}" class="btn h-6 px-2.5 text-[11px]">編輯</button>
+                <button data-act="hide" data-id="${esc(ev.id)}" class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#1e222d] text-[11px] text-slate-300 transition hover:bg-[#282d3b] hover:text-white">✕</button>
               </div>
             </div>
             <h2 class="text-[15px] font-semibold leading-snug tracking-tight text-slate-100">${esc(ev.title)}</h2>
@@ -910,7 +954,7 @@
       if (fbUser && !IS_EMBED) await syncFirebase(false);
     };
 
-    $("addBtn").onclick = () => ui("aModal", 1);
+    $("addBtn").onclick = () => openEventModal(null);
     $("gBtn").onclick = async () => {
       if (!navigator.onLine && !fbUser) {
         alert("目前為離線狀態，連線後即可登入 Google 帳號同步。");
@@ -1000,21 +1044,39 @@
 
     $("aForm").onsubmit = (e) => {
       e.preventDefault();
-      const [off, localTimezone, city] = $("fTz").value.split("|");
-      S.custom.push({
-        id: "c-" + Date.now(),
+      const editId = $("fEditId").value.trim();
+      const [off, localTimezone, defaultCity] = $("fTz").value.split("|");
+      const existing = editId ? (events().find((x) => x.id === editId) || S.saved.find((x) => x.id === editId)) : null;
+
+      const payload = {
+        ...(existing || {}),
+        id: editId || ("c-" + Date.now()),
         title: $("fTitle").value.trim(),
         category: normalizeCat($("fCat").value),
-        stageLabel: $("fStage").value.trim(),
+        stageLabel: $("fStage").value.trim() || "開演 / 入場",
         targetIso: `${$("fDt").value}:00${off}`,
         localTimezone,
         venue: $("fVenue").value.trim(),
-        city,
+        city: existing?.city && existing.localTimezone === localTimezone ? existing.city : defaultCity,
         sourceUrl: $("fUrl").value.trim(),
         isCustom: true
-      });
+      };
+
+      if (editId) {
+        S.hidden = S.hidden.filter((x) => x !== editId);
+        const cIdx = S.custom.findIndex((x) => x.id === editId);
+        if (cIdx !== -1) S.custom[cIdx] = payload;
+        else S.custom.push(payload);
+
+        const sIdx = S.saved.findIndex((x) => x.id === editId);
+        if (sIdx !== -1) S.saved[sIdx] = { ...S.saved[sIdx], ...payload };
+      } else {
+        S.custom.push(payload);
+      }
+
       save(true);
       e.target.reset();
+      $("fEditId").value = "";
       ui("aModal", 0);
       render();
     };
