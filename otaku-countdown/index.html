@@ -121,7 +121,16 @@
 
     html.is-embed #brandIcon, html.is-embed #brandTitle, html.is-embed #gBtn { display: none !important; }
     html.is-embed #topRow { justify-content: space-between; }
-    html.is-embed header { border-bottom-color: rgba(255, 255, 255, 0.06); }
+    html.is-embed header {
+      top: var(--parent-h, 88px) !important;
+      background: rgba(8, 9, 13, 0.72) !important;
+      backdrop-filter: blur(20px) saturate(160%) !important;
+      -webkit-backdrop-filter: blur(20px) saturate(160%) !important;
+      border-bottom-color: rgba(255, 255, 255, 0.08) !important;
+    }
+    html.is-embed main {
+      padding-top: calc(var(--parent-h, 88px) + 14px) !important;
+    }
   </style>
 </head>
 <body class="min-h-[100dvh] bg-[#08090d] text-slate-100 antialiased">
@@ -801,6 +810,9 @@
 
     window.syncCountdown = (force = false) => sync(force);
     window.addEventListener("message", (e) => {
+      if (e.data?.type === "SET_TOP_OFFSET" && Number(e.data.height) > 0) {
+        document.documentElement.style.setProperty("--parent-h", `${Number(e.data.height)}px`);
+      }
       if (e.data?.type === "SYNC_COUNTDOWN") sync(Boolean(e.data.force));
       if (e.data?.type === "RELOAD_STORAGE") {
         S = loadStorageState();
