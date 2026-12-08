@@ -125,7 +125,7 @@
     .box {
       width: 100%;
       max-width: 27rem;
-      max-height: 88dvh;
+      max-height: 86dvh;
       overflow-y: auto;
       border-radius: 22px;
       border: 1px solid rgba(255, 255, 255, 0.09);
@@ -152,10 +152,18 @@
     html.is-embed #brandIcon, html.is-embed #brandTitle, html.is-embed #gBtn { display: none !important; }
     html.is-embed #topRow { justify-content: space-between; }
     html.is-embed header.glass-header {
-      top: var(--parent-h, 88px) !important;
+      top: var(--parent-h, 96px) !important;
     }
     html.is-embed main {
-      padding-top: calc(var(--parent-h, 88px) + 14px) !important;
+      padding-top: calc(var(--parent-h, 96px) + 14px) !important;
+    }
+    /* 嵌入模式：讓彈窗避開上方主頂部列，完整置中於下方可視區 */
+    html.is-embed .modal {
+      padding-top: calc(var(--parent-h, 96px) + 12px);
+      padding-bottom: 16px;
+    }
+    html.is-embed .box {
+      max-height: calc(100dvh - var(--parent-h, 96px) - 28px);
     }
   </style>
 </head>
@@ -265,12 +273,12 @@
         </button>
       </form>
 
-      <ul id="rssList" class="mt-3.5 max-h-[250px] space-y-2 overflow-y-auto pr-0.5"></ul>
+      <ul id="rssList" class="mt-3.5 max-h-[212px] space-y-2 overflow-y-auto pr-0.5"></ul>
 
       <div class="mt-3.5 border-t border-white/[0.07] pt-3">
         <label for="csvIn" class="block text-[11px] font-medium text-slate-400">Google 試算表 CSV 網址（選填）</label>
         <div class="mt-1.5 flex items-center gap-2">
-          <input id="csvIn" type="url" placeholder="https://docs.google.com/.../export?format=csv" class="inp py-2 text-xs" />
+          <input id="csvIn" type="url" placeholder="貼上 CSV 匯出網址 (https://...)" class="inp py-2 text-xs" />
           <button type="button" id="savCsv" class="btn btn-sky h-9 shrink-0 px-3.5">儲存</button>
         </div>
       </div>
