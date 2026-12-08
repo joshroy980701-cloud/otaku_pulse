@@ -60,6 +60,7 @@ class NewsApp {
 
     this.cat = ["all", "anime", "jpop", "tool", "saved"].includes(this.settings.defaultCat) ? this.settings.defaultCat : "all";
     this.savedSub = "news";
+    this.editingSourceIdx = -1;
     this.userSwitchedTab = this.fetching = this.searchingOnline = this.forceOnline = false;
     this.query = this.lastHash = "";
     this.user = this.syncTimer = this.toolSyncTimer = null;
@@ -151,10 +152,79 @@ class NewsApp {
       .sort((a, b) => (b.savedAt || 0) - (a.savedAt || 0));
   }
 
+  openSavedCountdownEditor(id) {
+    const ev = this.getSavedCountdowns().find((x) => x.id === id);
+    if (!ev || !this.cdModal) return;
+    const nativeTz = ev.localTimezone || (String(ev.targetIso).includes("+09:00") ? "Asia/Tokyo" : "Asia/Taipei");
+    const dtVal = new Intl.DateTimeFormat("sv-SE", {
+      timeZone: nativeTz,
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+      hour: "2-digit",
+      minute: "2-digit",
+      hour12: false
+    }).format(new Date(ev.targetIso)).replace(" ", "T");
+
+    $("cd-edit-id").value = ev.id;
+    $("cd-edit-title").value = ev.title || "";
+    $("cd-edit-cat").value = normalizeCat(ev.category);
+    $("cd-edit-stage").value = ev.stageLabel || "開演 / 入場";
+    $("cd-edit-dt").value = dtVal;
+    $("cd-edit-tz").value = nativeTz === "Asia/Tokyo" ? "+09:00|Asia/Tokyo|東京" : "+08:00|Asia/Taipei|台北";
+    $("cd-edit-venue").value = ev.venue || "";
+    $("cd-edit-url").value = ev.sourceUrl || "";
+    this.cdModal.showModal();
+  }
+
+  saveEditedSavedCountdown(e) {
+    e.preventDefault();
+    const id = $("cd-edit-id").value.trim();
+    const dt = $("cd-edit-dt").value.trim();
+    if (!id || !dt) return;
+
+    const [off, localTimezone, defaultCity] = $("cd-edit-tz").value.split("|");
+    const raw = store.get("otaku_v4", { custom: [], hidden: [], saved: [], csv: "" });
+    raw.custom = Array.isArray(raw.custom) ? raw.custom : [];
+    raw.saved = Array.isArray(raw.saved) ? raw.saved : [];
+    raw.hidden = (Array.isArray(raw.hidden) ? raw.hidden : []).filter((x) => x !== id);
+
+    const sIdx = raw.saved.findIndex((x) => x.id === id);
+    const prev = sIdx !== -1 ? raw.saved[sIdx] : {};
+    const updated = {
+      ...prev,
+      id,
+      title: $("cd-edit-title").value.trim(),
+      category: normalizeCat($("cd-edit-cat").value),
+      stageLabel: $("cd-edit-stage").value.trim() || "開演 / 入場",
+      targetIso: `${dt}:00${off}`,
+      localTimezone,
+      venue: $("cd-edit-venue").value.trim(),
+      city: prev.city && prev.localTimezone === localTimezone ? prev.city : defaultCity,
+      sourceUrl: $("cd-edit-url").value.trim(),
+      isCustom: true
+    };
+
+    if (sIdx !== -1) raw.saved[sIdx] = updated;
+    const cIdx = raw.custom.findIndex((x) => x.id === id);
+    if (cIdx !== -1) raw.custom[cIdx] = updated;
+    else raw.custom.push(updated);
+
+    store.set("otaku_v4", raw);
+    store.set("otaku_tool_meta_v1", { updatedAt: Date.now() });
+    this.updateSavedTab();
+    window.IntegratedTool?.pushLocalChange?.();
+    window.IntegratedTool?.notifyFrameStorageChanged?.();
+    this.cdModal.close();
+    this.setStatus("已更新倒數資訊");
+    if (this.cat === "saved") this.render(true);
+  }
+
   removeSavedCountdown(id) {
     const raw = store.get("otaku_v4", { custom: [], hidden: [], saved: [], csv: "" });
     raw.saved = (Array.isArray(raw.saved) ? raw.saved : []).filter((x) => x.id !== id);
     store.set("otaku_v4", raw);
+    store.set("otaku_tool_meta_v1", { updatedAt: Date.now() });
     this.updateSavedTab();
     window.IntegratedTool?.pushLocalChange?.();
     window.IntegratedTool?.notifyFrameStorageChanged?.();
@@ -288,6 +358,16 @@ class NewsApp {
     document.body.appendChild(this.reader);
     $("btn-close-reader").onclick = () => this.reader.close();
     this.reader.onclick = (e) => { if (e.target === this.reader) this.reader.close(); };
+
+    this.cdModal = Object.assign(document.createElement("dialog"), {
+      id: "cd-edit-modal",
+      innerHTML: `<div class="modal-shell"><div class="modal-header"><h3 style="margin:0;font-size:0.95rem;font-weight:700">編輯倒數資訊</h3><button type="button" class="icon-btn" id="btn-close-cd-edit">✕</button></div><form class="cd-edit-body" id="cd-edit-form"><input type="hidden" id="cd-edit-id" /><input type="text" id="cd-edit-title" class="cd-edit-input" placeholder="活動名稱 *" required /><div class="cd-edit-grid"><select id="cd-edit-cat" class="cd-edit-input"><option value="anime">動漫展會</option><option value="jpop">J-POP 公演</option></select><input type="text" id="cd-edit-stage" class="cd-edit-input" placeholder="階段標籤（如：首日開演）" /></div><div class="cd-edit-grid"><input type="datetime-local" id="cd-edit-dt" class="cd-edit-input" required /><select id="cd-edit-tz" class="cd-edit-input"><option value="+08:00|Asia/Taipei|台北">台灣 (UTC+8)</option><option value="+09:00|Asia/Tokyo|東京">日本 (UTC+9)</option></select></div><input type="text" id="cd-edit-venue" class="cd-edit-input" placeholder="場館 / 地點" /><input type="url" id="cd-edit-url" class="cd-edit-input" placeholder="官方連結（選填）" /><div class="cd-edit-footer"><button type="button" class="pill-btn" id="btn-cancel-cd-edit">取消</button><button type="submit" class="pill-btn is-saved">儲存變更</button></div></form></div>`
+    });
+    document.body.appendChild(this.cdModal);
+    $("btn-close-cd-edit").onclick = () => this.cdModal.close();
+    $("btn-cancel-cd-edit").onclick = () => this.cdModal.close();
+    this.cdModal.onclick = (e) => { if (e.target === this.cdModal) this.cdModal.close(); };
+    $("cd-edit-form").onsubmit = (e) => this.saveEditedSavedCountdown(e);
 
     const bodyEl = $("reader-body"), barEl = $("reader-progress");
     let progRaf = false;
@@ -469,6 +549,7 @@ class NewsApp {
         if (act === "save") this.toggleFavorite(id);
         if (act === "read") this.openReader(id);
         if (act === "redl") this.redownloadOne(id);
+        if (act === "edit-cd") this.openSavedCountdownEditor(id);
         if (act === "unsave-cd") this.removeSavedCountdown(id);
         if (act === "ics-cd") this.downloadCountdownIcs(id);
         return;
@@ -477,9 +558,15 @@ class NewsApp {
       if (link && (this.cat === "saved" || !navigator.onLine)) { const id = link.closest(".news-card")?.dataset.id; if (id && this.savedMap.has(id)) { e.preventDefault(); this.openReader(id); } }
     };
 
-    $("btn-rss-settings").onclick = () => { this.applySettings(false); this.renderSources(); this.updateModalSyncUI(); $("rss-modal").showModal(); };
-    $("btn-close-modal").onclick = () => $("rss-modal").close();
-    $("rss-modal").onclick = (e) => { if (e.target === $("rss-modal")) $("rss-modal").close(); };
+    $("btn-rss-settings").onclick = () => {
+      this.editingSourceIdx = -1;
+      this.applySettings(false);
+      this.renderSources();
+      this.updateModalSyncUI();
+      $("rss-modal").showModal();
+    };
+    $("btn-close-modal").onclick = () => { this.editingSourceIdx = -1; $("rss-modal").close(); };
+    $("rss-modal").onclick = (e) => { if (e.target === $("rss-modal")) { this.editingSourceIdx = -1; $("rss-modal").close(); } };
     $("btn-modal-sync-now").onclick = () => (this.user ? this.syncCloud() : this.toggleAuth());
     $("set-app-title").oninput = (e) => this.updateSetting("appTitle", e.target.value);
     $("set-tool-title").oninput = (e) => this.updateSetting("toolTitle", e.target.value);
@@ -487,9 +574,31 @@ class NewsApp {
     $("set-font-idx").onchange = (e) => this.updateSetting("fontIdx", Number(e.target.value));
     $("set-auto-offline").onchange = (e) => this.updateSetting("autoOffline", e.target.checked);
 
-    $("rss-source-list").onclick = (e) => { const d = e.target.closest("[data-del]"); if (d) this.removeSource(Number(d.dataset.del)); };
+    $("rss-source-list").onclick = (e) => {
+      const editBtn = e.target.closest("[data-edit]");
+      if (editBtn) {
+        this.editingSourceIdx = Number(editBtn.dataset.edit);
+        this.renderSources();
+        return;
+      }
+      const cancelBtn = e.target.closest("[data-cancel-edit]");
+      if (cancelBtn) {
+        this.editingSourceIdx = -1;
+        this.renderSources();
+        return;
+      }
+      const saveBtn = e.target.closest("[data-save-edit]");
+      if (saveBtn) {
+        this.saveEditedSource(Number(saveBtn.dataset.saveEdit), saveBtn.closest(".rss-source-item"));
+        return;
+      }
+      const d = e.target.closest("[data-del]");
+      if (d) this.removeSource(Number(d.dataset.del));
+    };
+
     $("btn-reset-sources").onclick = () => {
       if (!confirm("確定恢復為預設 5 個訂閱來源？")) return;
+      this.editingSourceIdx = -1;
       this.sources = [...DEFAULT_SOURCES]; this.sourceMeta = { updatedAt: Date.now(), deletedIds: [] };
       this.saveSources(); this.renderSources(); this.fetchLiveRSS(false);
     };
@@ -498,6 +607,7 @@ class NewsApp {
       const url = $("rss-url").value.trim();
       const normU = url.replace(/^http:\/\//i, "https://").replace(/\/+$/, "").toLowerCase();
       if (this.sources.some((s) => s.url.trim().replace(/^http:\/\//i, "https://").replace(/\/+$/, "").toLowerCase() === normU)) return alert("此 RSS 網址已存在");
+      this.editingSourceIdx = -1;
       this.sources.push({ id: `custom-${Date.now()}`, category: normalizeCat($("rss-category").value), name: $("rss-name").value.trim(), url });
       this.sourceMeta.updatedAt = Date.now(); this.saveSources(); this.renderSources(); e.target.reset(); this.fetchLiveRSS(false);
     };
@@ -508,6 +618,7 @@ class NewsApp {
         if (this.cat === "saved") this.render(true);
       }
       if (e.key === "custom_rss_sources_v1" && e.newValue) {
+        this.editingSourceIdx = -1;
         this.sources = this.dedupeSources(store.get("custom_rss_sources_v1", [...DEFAULT_SOURCES]));
         this.sourceMeta = store.get("rss_source_meta_v1", { updatedAt: 0, deletedIds: [] });
         this.articles = this.filterValid(this.articles);
@@ -515,6 +626,44 @@ class NewsApp {
         this.fetchLiveRSS(true);
       }
     });
+  }
+
+  saveEditedSource(idx, rowEl) {
+    const old = this.sources[idx];
+    if (!old || !rowEl) return;
+    const category = normalizeCat(rowEl.querySelector(".rss-edit-cat")?.value || old.category);
+    const name = (rowEl.querySelector(".rss-edit-name")?.value || "").trim();
+    const url = (rowEl.querySelector(".rss-edit-url")?.value || "").trim();
+
+    if (!name) return alert("請輸入來源名稱");
+    if (!url) return alert("請輸入 RSS 網址");
+    try { new URL(url); } catch { return alert("請輸入正確的完整網址（含 http:// 或 https://）"); }
+
+    const normU = url.replace(/^http:\/\//i, "https://").replace(/\/+$/, "").toLowerCase();
+    const isDup = this.sources.some((s, i) => i !== idx && s.url.trim().replace(/^http:\/\//i, "https://").replace(/\/+$/, "").toLowerCase() === normU);
+    if (isDup) return alert("此 RSS 網址已存在於其他來源");
+
+    const urlChanged = old.url.trim() !== url;
+    const catChanged = normalizeCat(old.category) !== category;
+
+    this.sources[idx] = { ...old, category, name, url };
+    this.sourceMeta.updatedAt = Date.now();
+    this.editingSourceIdx = -1;
+    this.saveSources();
+
+    if (urlChanged || catChanged) {
+      this.articles = this.articles.filter((it) => !(it.id?.startsWith(`${old.id}-`) || it.sourceName === old.name));
+      store.set("cached_articles_v2", this.articles);
+      this.renderSources();
+      this.render(true);
+      this.fetchLiveRSS(false);
+    } else {
+      this.articles = this.articles.map((it) => (it.id?.startsWith(`${old.id}-`) || it.sourceName === old.name ? { ...it, sourceName: name } : it));
+      store.set("cached_articles_v2", this.articles);
+      this.renderSources();
+      this.render(true);
+    }
+    this.setStatus(`已更新「${name}」`);
   }
 
   async reloadEntirePage() {
@@ -1063,6 +1212,7 @@ class NewsApp {
       <div class="card-footer">
         <div class="card-actions-left">
           <button class="pill-btn is-saved" data-act="unsave-cd" data-id="${esc(ev.id)}">${ICO.marked}<span>已收藏</span></button>
+          <button class="pill-btn" data-act="edit-cd" data-id="${esc(ev.id)}">編輯</button>
           <a class="pill-btn is-read" href="${esc(map)}" target="_blank" rel="noopener">${ICO.pin}<span>地圖</span></a>
           <button class="pill-btn is-sync" data-act="ics-cd" data-id="${esc(ev.id)}">${ICO.cal}<span>行事曆</span></button>
         </div>
@@ -1145,9 +1295,48 @@ class NewsApp {
   }
 
   saveSources() { this.sources = this.dedupeSources(this.sources); store.set("custom_rss_sources_v1", this.sources); store.set("rss_source_meta_v1", this.sourceMeta); this.queueConfigSync(); window.IntegratedTool?.triggerSync?.(true); }
-  renderSources() { $("rss-source-list").innerHTML = this.sources.length ? this.sources.map((s, i) => `<li class="rss-source-item"><span>[${esc(normalizeCat(s.category).toUpperCase())}] ${esc(s.name)}</span><button class="pill-btn is-danger" data-del="${i}">刪除</button></li>`).join("") : `<li class="rss-source-item" style="color:var(--muted)">目前無訂閱來源</li>`; }
+
+  renderSources() {
+    if (!this.sources.length) {
+      $("rss-source-list").innerHTML = `<li class="rss-source-item" style="color:var(--muted)">目前無訂閱來源</li>`;
+      return;
+    }
+    $("rss-source-list").innerHTML = this.sources
+      .map((s, i) => {
+        const cat = normalizeCat(s.category);
+        if (this.editingSourceIdx === i) {
+          return `<li class="rss-source-item is-editing">
+            <div class="rss-edit-row">
+              <select class="rss-edit-input rss-edit-cat" aria-label="分類">
+                <option value="anime" ${cat === "anime" ? "selected" : ""}>動漫</option>
+                <option value="jpop" ${cat === "jpop" ? "selected" : ""}>J-POP</option>
+              </select>
+              <input type="text" class="rss-edit-input rss-edit-name" value="${esc(s.name)}" placeholder="來源名稱" />
+            </div>
+            <input type="url" class="rss-edit-input rss-edit-url" value="${esc(s.url)}" placeholder="https://..." />
+            <div class="rss-edit-actions">
+              <button type="button" class="pill-btn" data-cancel-edit="${i}">取消</button>
+              <button type="button" class="pill-btn is-sync" data-save-edit="${i}">儲存</button>
+            </div>
+          </li>`;
+        }
+        return `<li class="rss-source-item">
+          <div class="rss-source-info">
+            <span class="rss-source-title">[${esc(cat.toUpperCase())}] ${esc(s.name)}</span>
+            <span class="rss-source-url">${esc(s.url)}</span>
+          </div>
+          <div class="rss-source-actions">
+            <button type="button" class="pill-btn is-read" data-edit="${i}">編輯</button>
+            <button type="button" class="pill-btn is-danger" data-del="${i}">刪除</button>
+          </div>
+        </li>`;
+      })
+      .join("");
+  }
+
   removeSource(i) {
     const rm = this.sources.splice(i, 1)[0]; if (!rm) return;
+    this.editingSourceIdx = -1;
     const deleted = new Set(this.sourceMeta.deletedIds || []); if (rm.id) deleted.add(rm.id);
     this.sourceMeta = { updatedAt: Date.now(), deletedIds: [...deleted].slice(-60) }; this.saveSources();
     this.articles = this.articles.filter((it) => !(it.id?.startsWith(`${rm.id}-`) || it.sourceName === rm.name));
