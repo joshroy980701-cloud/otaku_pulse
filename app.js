@@ -44,7 +44,7 @@ const store = {
 
 class NewsApp {
   constructor() {
-    this.sources = store.get("custom_rss_sources_v1", [...DEFAULT_SOURCES]).map((s) => ({ ...s, category: normalizeCat(s.category) }));
+    this.sources = this.dedupeSources(store.get("custom_rss_sources_v1", [...DEFAULT_SOURCES]));
     this.sourceMeta = store.get("rss_source_meta_v1", { updatedAt: 0, deletedIds: [] });
     const rawSettings = { ...DEFAULT_SETTINGS, fontIdx: store.get("reader_font_idx_v1", 1), ...store.get("app_settings_v1", {}) };
     rawSettings.defaultCat = normalizeCat(rawSettings.defaultCat);
@@ -52,7 +52,8 @@ class NewsApp {
     this.settings = rawSettings;
 
     this.articles = [];
-    this.saved = store.get("saved_offline_articles_v1", []).map((x) => ({ ...x, category: normalizeCat(x.category) }));
+    this.saved = this.dedupeSaved(store.get("saved_offline_articles_v1", []));
+    store.set("saved_offline_articles_v1", this.saved);
     this.savedMap = new Map(this.saved.map((x) => [x.id, x]));
     this.onlineCache = new Map();
     this.parser = new DOMParser();
@@ -74,6 +75,71 @@ class NewsApp {
     this.initCloud();
     this.initData();
     setInterval(() => this.tickSavedCountdowns(), 1000);
+  }
+
+  dedupeSources(list) {
+    const seen = new Set();
+    const out = [];
+    for (const s of list || []) {
+      if (!s?.url) continue;
+      const key = s.url.trim().replace(/^http:\/\//i, "https://").replace(/\/+$/, "").toLowerCase();
+      if (seen.has(key)) continue;
+      seen.add(key);
+      out.push({ ...s, category: normalizeCat(s.category) });
+    }
+    return out;
+  }
+
+  dedupeSaved(list) {
+    const out = [];
+    const seenKeys = new Map();
+    for (const raw of list || []) {
+      if (!raw?.title) continue;
+      const title = this.cleanArticleTitle(raw.title);
+      const it = { ...raw, title, category: normalizeCat(raw.category) };
+      const uKey = this.canonicalUrl(it.link);
+      const tKey = this.normTitleKey(title);
+      const sKey = this.normSourceName(it.sourceName);
+      const composite = `${sKey}|${uKey || tKey}`;
+
+      if (seenKeys.has(composite)) {
+        const idx = seenKeys.get(composite);
+        const prev = out[idx];
+        const prevFull = prev.offlineParagraphs?.length || 0;
+        const currFull = it.offlineParagraphs?.length || 0;
+        if (currFull > prevFull || (currFull === prevFull && (it.savedAt || 0) > (prev.savedAt || 0))) {
+          out[idx] = { ...prev, ...it, offlineParagraphs: currFull ? it.offlineParagraphs : prev.offlineParagraphs };
+        }
+        continue;
+      }
+
+      let dupIdx = -1;
+      if (tKey.length >= 6) {
+        for (let i = 0; i < out.length; i++) {
+          const other = out[i];
+          const sameSrc = sKey && this.normSourceName(other.sourceName) === sKey;
+          const sim = this.titleSimilarity(tKey, this.normTitleKey(other.title));
+          if ((sameSrc && sim >= 0.55) || sim >= 0.78) {
+            dupIdx = i;
+            break;
+          }
+        }
+      }
+
+      if (dupIdx !== -1) {
+        const prev = out[dupIdx];
+        const prevFull = prev.offlineParagraphs?.length || 0;
+        const currFull = it.offlineParagraphs?.length || 0;
+        if (currFull > prevFull) {
+          out[dupIdx] = { ...prev, ...it };
+        }
+        continue;
+      }
+
+      seenKeys.set(composite, out.length);
+      out.push(it);
+    }
+    return out.sort((a, b) => (b.savedAt || 0) - (a.savedAt || 0));
   }
 
   getSavedCountdowns() {
@@ -430,7 +496,8 @@ class NewsApp {
     $("add-rss-form").onsubmit = (e) => {
       e.preventDefault();
       const url = $("rss-url").value.trim();
-      if (this.sources.some((s) => s.url === url)) return alert("此 RSS 網址已存在");
+      const normU = url.replace(/^http:\/\//i, "https://").replace(/\/+$/, "").toLowerCase();
+      if (this.sources.some((s) => s.url.trim().replace(/^http:\/\//i, "https://").replace(/\/+$/, "").toLowerCase() === normU)) return alert("此 RSS 網址已存在");
       this.sources.push({ id: `custom-${Date.now()}`, category: normalizeCat($("rss-category").value), name: $("rss-name").value.trim(), url });
       this.sourceMeta.updatedAt = Date.now(); this.saveSources(); this.renderSources(); e.target.reset(); this.fetchLiveRSS(false);
     };
@@ -441,7 +508,7 @@ class NewsApp {
         if (this.cat === "saved") this.render(true);
       }
       if (e.key === "custom_rss_sources_v1" && e.newValue) {
-        this.sources = store.get("custom_rss_sources_v1", [...DEFAULT_SOURCES]).map((s) => ({ ...s, category: normalizeCat(s.category) }));
+        this.sources = this.dedupeSources(store.get("custom_rss_sources_v1", [...DEFAULT_SOURCES]));
         this.sourceMeta = store.get("rss_source_meta_v1", { updatedAt: 0, deletedIds: [] });
         this.articles = this.filterValid(this.articles);
         if ($("rss-modal")?.open) this.renderSources();
@@ -544,7 +611,8 @@ class NewsApp {
           map.set(loc.id, merged); if (locHas && !cld.offlineParagraphs?.length) toUpload.push(merged);
         }
       });
-      this.saved = [...map.values()].sort((a, b) => (b.savedAt || 0) - (a.savedAt || 0)); this.saveFavs();
+      this.saved = this.dedupeSaved([...map.values()]);
+      this.saveFavs();
       if (toUpload.length) await Promise.allSettled(toUpload.map((x) => window.cloudSync.syncFavoriteItem(x)));
 
       const cfg = window.cloudSync.fetchUserConfig ? await window.cloudSync.fetchUserConfig() : { sources: await window.cloudSync.fetchSources?.() };
@@ -558,11 +626,11 @@ class NewsApp {
         const cldMeta = cfg.sourceMeta || { updatedAt: 1, deletedIds: [] }, deleted = new Set([...(this.sourceMeta.deletedIds || []), ...(cldMeta.deletedIds || [])]), prevUrls = this.sources.map((s) => s.url).join("|");
         if ((cldMeta.updatedAt || 0) >= (this.sourceMeta.updatedAt || 0)) {
           const extras = this.sources.filter((s) => s.id?.startsWith("custom-") && !deleted.has(s.id) && !cfg.sources.some((c) => c.url === s.url));
-          this.sources = [...cfg.sources, ...extras].filter((s) => !deleted.has(s.id)).map((s) => ({ ...s, category: normalizeCat(s.category) }));
+          this.sources = this.dedupeSources([...cfg.sources, ...extras].filter((s) => !deleted.has(s.id)));
           this.sourceMeta = { updatedAt: cldMeta.updatedAt, deletedIds: [...deleted].slice(-60) };
           if (extras.length || cfg.sources.some((c) => c.category === "cosplay")) needPush = true;
         } else {
-          this.sources = this.sources.filter((s) => !deleted.has(s.id)).map((s) => ({ ...s, category: normalizeCat(s.category) }));
+          this.sources = this.dedupeSources(this.sources.filter((s) => !deleted.has(s.id)));
           this.sourceMeta.deletedIds = [...deleted].slice(-60); needPush = true;
         }
         store.set("custom_rss_sources_v1", this.sources); store.set("rss_source_meta_v1", this.sourceMeta);
@@ -611,7 +679,8 @@ class NewsApp {
   }
 
   async initData() {
-    this.articles = this.filterValid(store.get("cached_articles_v2", []));
+    this.articles = this.merge([], this.filterValid(store.get("cached_articles_v2", [])));
+    store.set("cached_articles_v2", this.articles.slice(0, 120));
     if (this.cat !== "tool") this.articles.length ? this.render(true) : this.renderSkeleton(4);
     try {
       const r = await this.fetchTimeout(`./data/feeds.json?t=${Date.now()}`, 4500);
@@ -633,7 +702,7 @@ class NewsApp {
   }
 
   async fetchLiveRSS(bg = false) {
-    this.articles = this.filterValid(this.articles);
+    this.articles = this.merge([], this.filterValid(this.articles));
     if (!this.sources.length) { store.set("cached_articles_v2", []); this.setStatus("尚未訂閱來源，請點右上角 ⚙️ 新增"); return this.cat !== "tool" && this.render(true); }
     if (this.fetching) return;
     this.fetching = true; this.setStatus(bg ? "背景過濾並同步中..." : "正在抓取主體情報...", true);
@@ -642,7 +711,7 @@ class NewsApp {
     const incoming = res.flatMap((r) => (r.status === "fulfilled" ? ((dropped += r.value.dropped), r.value.items) : []));
     this.fetching = false;
     if (incoming.length) {
-      this.articles = this.filterValid(this.merge(this.articles, incoming)); store.set("cached_articles_v2", this.articles.slice(0, 120));
+      this.articles = this.merge(this.articles, this.filterValid(incoming)); store.set("cached_articles_v2", this.articles.slice(0, 120));
       window.IntegratedTool?.triggerSync?.(false);
       this.setStatus(`${dropped > 0 ? `已過濾 ${dropped} 則非主體` : "已同步最新精選"} · 共 ${this.articles.length} 則`);
       if (this.cat !== "tool") this.render();
@@ -672,17 +741,165 @@ class NewsApp {
     try { return await Promise.any([xmlTask, jsonTask]); } catch { return filter ? { items: [], dropped: 0 } : []; } finally { fg.abort(); }
   }
 
+  decodeEntities(str) {
+    const s = String(str || "");
+    if (!s.includes("&")) return s;
+    const ta = this._entityEl || (this._entityEl = document.createElement("textarea"));
+    ta.innerHTML = s;
+    return ta.value;
+  }
+
+  cleanArticleTitle(rawTitle) {
+    let s = this.decodeEntities(rawTitle || "無標題").normalize("NFKC").replace(/\s+/g, " ").trim();
+    for (let i = 0; i < 2; i++) {
+      const next = s.replace(/\s+(?:[-–—｜|])\s+[^-–—｜|]{1,24}$/, "").trim();
+      if (next.length >= 8 && next !== s) s = next;
+      else break;
+    }
+    return s;
+  }
+
+  canonicalUrl(rawUrl) {
+    if (!rawUrl || rawUrl === "#") return "";
+    try {
+      const u = new URL(rawUrl);
+      if (u.hostname.includes("news.google.com")) return "";
+      ["utm_source", "utm_medium", "utm_campaign", "utm_term", "utm_content", "fbclid", "gclid", "ref", "from", "oc"].forEach((p) => u.searchParams.delete(p));
+      u.hash = "";
+      return `${u.hostname.replace(/^www\./, "")}${u.pathname.replace(/\/+$/, "")}${u.search}`.toLowerCase();
+    } catch {
+      return "";
+    }
+  }
+
+  normSourceName(name) {
+    return this.decodeEntities(name || "")
+      .normalize("NFKC")
+      .replace(/[\s\-–—｜|]/g, "")
+      .toLowerCase();
+  }
+
+  normTitleKey(title) {
+    return this.cleanArticleTitle(title)
+      .replace(/^(?:【[^】]{1,12}】|\[[^\]]{1,12}\]|〔[^〕]{1,12}〕|《(?:情報|新聞|快訊|公告|專訪|開箱|試玩|活動|展覽|演唱會|特報|速報)》\s*)+/g, "")
+      .replace(/(?:\.\.\.|…)+$/g, "")
+      .replace(/[\s「」『』《》〈〉()（）【】\[\]・･:：,，.。!！?？\-–—｜|"'‘’“”/\\~～]/g, "")
+      .toLowerCase();
+  }
+
+  titleSimilarity(a, b) {
+    if (!a || !b) return 0;
+    if (a === b) return 1;
+    if (a.length >= 8 && b.length >= 8 && (a.includes(b) || b.includes(a))) return 0.92;
+    if (a.length < 4 || b.length < 4) return 0;
+    const bigrams = (s) => {
+      const map = new Map();
+      for (let i = 0; i < s.length - 1; i++) {
+        const bg = s.slice(i, i + 2);
+        map.set(bg, (map.get(bg) || 0) + 1);
+      }
+      return map;
+    };
+    const mapA = bigrams(a), mapB = bigrams(b);
+    let overlap = 0;
+    mapA.forEach((cnt, bg) => {
+      if (mapB.has(bg)) overlap += Math.min(cnt, mapB.get(bg));
+    });
+    return (2 * overlap) / (a.length - 1 + (b.length - 1));
+  }
+
+  pickBetterArticle(existing, candidate) {
+    const score = (it) => {
+      let s = 0;
+      if (it.link && !it.link.includes("news.google.com")) s += 3;
+      if (it.summary && it.summary.length > 20) s += 2;
+      if (!String(it.id || "").startsWith("tw-cosplay") && !String(it.id || "").startsWith("jpop-tw")) s += 2;
+      return s;
+    };
+    const sOld = score(existing), sNew = score(candidate);
+    if (sNew > sOld) return { ...candidate, category: normalizeCat(candidate.category) };
+    if (sNew === sOld && (candidate.pubDate || 0) > (existing.pubDate || 0)) return { ...candidate, category: normalizeCat(candidate.category) };
+    return existing;
+  }
+
   normalizeItem(src, rawTitle, rawLink, rawDesc, rawDate) {
     const cat = normalizeCat(src.category);
-    const title = (rawTitle || "無標題").trim(), link = (rawLink || "#").trim(), summary = (rawDesc || "").replace(/<[^>]*>/g, "").replace(/\s+/g, " ").trim().slice(0, 120);
+    let rawDecoded = this.decodeEntities(rawTitle || "無標題").normalize("NFKC").replace(/\s+/g, " ").trim();
+    let sourceName = this.decodeEntities(src.name || "").trim();
+    if (src.url?.includes("news.google.com") || src.id?.includes("google")) {
+      const idx = rawDecoded.lastIndexOf(" - ");
+      if (idx > 0 && idx > rawDecoded.length - 26) {
+        if (!sourceName || sourceName === "台灣 Cosplay 場次" || sourceName === "J-POP 演唱會情報") {
+          sourceName = rawDecoded.slice(idx + 3).trim();
+        }
+        rawDecoded = rawDecoded.slice(0, idx).trim();
+      }
+    }
+    const title = this.cleanArticleTitle(rawDecoded);
+    const link = (rawLink || "#").trim();
+    const summary = this.decodeEntities(rawDesc || "").replace(/<[^>]*>/g, "").replace(/\s+/g, " ").trim().slice(0, 120);
     const pubDate = rawDate && !Number.isNaN(new Date(rawDate).getTime()) ? new Date(rawDate).getTime() : Date.now();
-    return { id: `${src.id}-${link || title}`, category: cat, sourceName: src.name, title, link, summary, pubDate, tags: this.extractTags(cat, `${title} ${summary}`) };
+    const stableKey = this.canonicalUrl(link) || this.normTitleKey(title) || title;
+    return { id: `${src.id}-${stableKey}`, category: cat, sourceName, title, link, summary, pubDate, tags: this.extractTags(cat, `${title} ${summary}`) };
   }
 
   merge(a, b) {
-    const map = new Map();
-    [...a, ...b].forEach((it) => { const k = it.title.replace(/\s+/g, "").toLowerCase(); if (!map.has(k) || it.pubDate >= map.get(k).pubDate) map.set(k, { ...it, category: normalizeCat(it.category) }); });
-    return [...map.values()].sort((x, y) => y.pubDate - x.pubDate);
+    const accepted = [];
+    const urlMap = new Map();
+    const keyMap = new Map();
+    const all = [...a, ...b].sort((x, y) => (y.pubDate || 0) - (x.pubDate || 0));
+
+    for (const raw of all) {
+      if (!raw?.title) continue;
+      const title = this.cleanArticleTitle(raw.title);
+      const it = { ...raw, title, category: normalizeCat(raw.category) };
+      const uKey = this.canonicalUrl(it.link);
+      const tKey = this.normTitleKey(title);
+      const sKey = this.normSourceName(it.sourceName);
+
+      if (uKey && urlMap.has(uKey)) {
+        const idx = urlMap.get(uKey);
+        accepted[idx] = this.pickBetterArticle(accepted[idx], { ...it, _tKey: tKey, _sKey: sKey });
+        continue;
+      }
+
+      if (tKey && keyMap.has(tKey)) {
+        const idx = keyMap.get(tKey);
+        accepted[idx] = this.pickBetterArticle(accepted[idx], { ...it, _tKey: tKey, _sKey: sKey });
+        continue;
+      }
+
+      let dupIdx = -1;
+      if (tKey.length >= 6) {
+        for (let i = 0; i < accepted.length; i++) {
+          const other = accepted[i];
+          const sameSource = Boolean(sKey && other._sKey && sKey === other._sKey);
+          if (!sameSource && Math.abs((it.pubDate || 0) - (other.pubDate || 0)) > 4 * 864e5) continue;
+          if (sameSource && tKey.length >= 10 && other._tKey.length >= 10 && (tKey.startsWith(other._tKey.slice(0, 10)) || other._tKey.startsWith(tKey.slice(0, 10)))) {
+            dupIdx = i;
+            break;
+          }
+          if (this.titleSimilarity(tKey, other._tKey) >= (sameSource ? 0.55 : 0.68)) {
+            dupIdx = i;
+            break;
+          }
+        }
+      }
+
+      if (dupIdx !== -1) {
+        accepted[dupIdx] = this.pickBetterArticle(accepted[dupIdx], { ...it, _tKey: tKey, _sKey: sKey });
+        continue;
+      }
+
+      const newIdx = accepted.length;
+      accepted.push({ ...it, _tKey: tKey, _sKey: sKey });
+      if (uKey) urlMap.set(uKey, newIdx);
+      if (tKey) keyMap.set(tKey, newIdx);
+    }
+
+    return accepted
+      .map(({ _tKey, _sKey, ...rest }) => rest)
+      .sort((x, y) => (y.pubDate || 0) - (x.pubDate || 0));
   }
 
   extractTags(cat, text) {
@@ -741,7 +958,7 @@ class NewsApp {
     this.setStatus(cleaned.length ? `線上搜尋結果：「${q}」` : `查無「${q}」相關報導`); this.render(true);
   }
 
-  saveFavs() { this.savedMap = new Map(this.saved.map((x) => [x.id, x])); store.set("saved_offline_articles_v1", this.saved); this.updateSavedTab(); }
+  saveFavs() { this.saved = this.dedupeSaved(this.saved); this.savedMap = new Map(this.saved.map((x) => [x.id, x])); store.set("saved_offline_articles_v1", this.saved); this.updateSavedTab(); }
   updateSavedTab() {
     const t = document.querySelector('[data-category="saved"]');
     if (t) t.textContent = `已收藏 (${this.saved.length + this.getSavedCountdowns().length})`;
@@ -927,7 +1144,7 @@ class NewsApp {
     this.mountBatch(list, { prefix: this.query ? `<div class="google-search-notice"><span>本機符合 ${list.length} 則</span><button class="pill-btn is-sync" id="btn-force-google">${ICO.sync}<span>改用線上新聞搜尋</span></button></div>` : "" });
   }
 
-  saveSources() { store.set("custom_rss_sources_v1", this.sources); store.set("rss_source_meta_v1", this.sourceMeta); this.queueConfigSync(); window.IntegratedTool?.triggerSync?.(true); }
+  saveSources() { this.sources = this.dedupeSources(this.sources); store.set("custom_rss_sources_v1", this.sources); store.set("rss_source_meta_v1", this.sourceMeta); this.queueConfigSync(); window.IntegratedTool?.triggerSync?.(true); }
   renderSources() { $("rss-source-list").innerHTML = this.sources.length ? this.sources.map((s, i) => `<li class="rss-source-item"><span>[${esc(normalizeCat(s.category).toUpperCase())}] ${esc(s.name)}</span><button class="pill-btn is-danger" data-del="${i}">刪除</button></li>`).join("") : `<li class="rss-source-item" style="color:var(--muted)">目前無訂閱來源</li>`; }
   removeSource(i) {
     const rm = this.sources.splice(i, 1)[0]; if (!rm) return;
