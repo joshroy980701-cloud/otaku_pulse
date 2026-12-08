@@ -1084,8 +1084,8 @@ body {
   gap: 8px;
   margin-top: 4px;
 }
-/* /* =========================================================
-   半透明毛玻璃頂部列（高透光玻璃質感）
+/* /* /* =========================================================
+   半透明毛玻璃頂部列（與 ACG 倒數一致）
    ========================================================= */
 
 html,
@@ -1102,17 +1102,18 @@ body > header,
   left: 0 !important;
   right: 0 !important;
   z-index: 45 !important;
-  background: rgba(16, 20, 28, 0.52) !important;
-  backdrop-filter: blur(14px) saturate(180%) !important;
-  -webkit-backdrop-filter: blur(14px) saturate(180%) !important;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.12) !important;
-  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.35) !important;
+  background: rgba(8, 9, 13, 0.72) !important;
+  backdrop-filter: blur(20px) saturate(160%) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(160%) !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+  box-shadow: none !important;
 }
 
 header > div,
 header > nav,
 .header-top,
-.top-bar,
+.header-main,
+.brand-row,
 #category-tabs,
 #search-bar-wrap {
   background: transparent !important;
@@ -1121,14 +1122,38 @@ header > nav,
   border-bottom: none !important;
 }
 
-#scroll-viewport,
+/* 外層滿版延伸至 top:0，改由內層 #scroll-content 留出頂部間距，卡片才會滑過頂部列背後 */
+#scroll-viewport {
+  position: fixed !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100dvh !important;
+  padding-top: 0 !important;
+  overflow-y: auto !important;
+}
+
+#scroll-content {
+  padding-top: calc(var(--header-h, 118px) + 6px) !important;
+}
+
+.ptr-indicator {
+  top: var(--header-h, 118px) !important;
+}
+
+/* 倒數頁容器同樣滿版至 top:0，讓倒數卡片也能滑過主頂部列背後 */
 #tool-viewport {
   position: fixed !important;
   inset: 0 !important;
   width: 100% !important;
   height: 100dvh !important;
-  padding-top: var(--header-h, 96px) !important;
-  box-sizing: border-box !important;
+  padding-top: 0 !important;
+}
+
+#tool-viewport iframe {
+  width: 100% !important;
+  height: 100% !important;
+  border: 0 !important;
+  display: block !important;
 }
 
 #scroll-viewport.hidden,
