@@ -119,14 +119,25 @@
       box-shadow: none;
     }
 
+    /* 高透光毛玻璃頂部列（獨立與嵌入模式共用） */
+    header.glass-header {
+      background: linear-gradient(
+        180deg,
+        rgba(28, 34, 48, 0.52) 0%,
+        rgba(18, 22, 32, 0.38) 100%
+      ) !important;
+      backdrop-filter: blur(12px) saturate(210%) !important;
+      -webkit-backdrop-filter: blur(12px) saturate(210%) !important;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.16) !important;
+      box-shadow:
+        inset 0 -1px 0 rgba(255, 255, 255, 0.06),
+        0 10px 28px rgba(0, 0, 0, 0.45) !important;
+    }
+
     html.is-embed #brandIcon, html.is-embed #brandTitle, html.is-embed #gBtn { display: none !important; }
     html.is-embed #topRow { justify-content: space-between; }
-    html.is-embed header {
+    html.is-embed header.glass-header {
       top: var(--parent-h, 88px) !important;
-      background: rgba(8, 9, 13, 0.72) !important;
-      backdrop-filter: blur(20px) saturate(160%) !important;
-      -webkit-backdrop-filter: blur(20px) saturate(160%) !important;
-      border-bottom-color: rgba(255, 255, 255, 0.08) !important;
     }
     html.is-embed main {
       padding-top: calc(var(--parent-h, 88px) + 14px) !important;
@@ -135,7 +146,7 @@
 </head>
 <body class="min-h-[100dvh] bg-[#08090d] text-slate-100 antialiased">
 
-  <header class="sticky top-0 z-40 border-b border-white/[0.06] bg-[#08090d]/88 backdrop-blur-xl">
+  <header class="glass-header sticky top-0 z-40">
     <div class="mx-auto max-w-4xl px-3.5 pt-2.5 pb-2.5">
       <div id="topRow" class="flex items-center justify-between gap-2">
         <div id="brandBox" class="flex items-center gap-2.5 min-w-0">
