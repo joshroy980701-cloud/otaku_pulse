@@ -40,6 +40,7 @@
       color: #e2e8f0;
       box-shadow: none;
       transition: background-color 0.15s ease, color 0.15s ease;
+      cursor: pointer;
     }
     .btn:hover {
       background: #282d3b;
@@ -72,6 +73,15 @@
       background: #7dd3fc;
       color: #09090b;
     }
+    .btn-rose {
+      background: #fb7185;
+      color: #09090b;
+      font-weight: 700;
+    }
+    .btn-rose:hover {
+      background: #fda4af;
+      color: #09090b;
+    }
     .btn-mint {
       background: #34d399;
       color: #09090b;
@@ -85,17 +95,20 @@
     /* 平面輸入框與無陰影彈窗 */
     .inp {
       width: 100%;
-      border: 1px solid rgba(255, 255, 255, 0.09);
+      border: 1px solid rgba(255, 255, 255, 0.08);
       background: #08090d;
-      border-radius: 12px;
-      padding: 8px 12px;
+      border-radius: 13px;
+      padding: 10px 13px;
       font-size: 13px;
       color: #f1f5f9;
       outline: none;
       transition: border-color 0.16s ease;
     }
+    .inp::placeholder {
+      color: #64748b;
+    }
     .inp:focus {
-      border-color: rgba(250, 204, 21, 0.5);
+      border-color: rgba(56, 189, 248, 0.55);
     }
     .modal {
       position: fixed;
@@ -112,6 +125,8 @@
     .box {
       width: 100%;
       max-width: 27rem;
+      max-height: 88dvh;
+      overflow-y: auto;
       border-radius: 22px;
       border: 1px solid rgba(255, 255, 255, 0.09);
       background: #101218;
@@ -227,19 +242,37 @@
     </div>
   </div>
 
+  <!-- RSS 訂閱來源管理彈窗（對齊主畫面設計） -->
   <div id="fModal" class="modal">
     <div class="box text-xs">
-      <div class="mb-2.5 flex items-center justify-between">
-        <h3 class="text-sm font-semibold text-slate-100">共用 RSS 訂閱來源</h3>
-        <button onclick="ui('fModal',0)" class="flex h-7 w-7 items-center justify-center rounded-full bg-[#1e222d] text-slate-200 hover:bg-[#282d3b]">✕</button>
+      <div class="mb-3.5 flex items-center justify-between">
+        <h3 class="text-sm font-bold text-slate-100">RSS 訂閱來源</h3>
+        <div class="flex items-center gap-1.5">
+          <button type="button" id="rstFeed" class="btn">恢復預設</button>
+          <button type="button" onclick="ui('fModal',0)" class="flex h-7 w-7 items-center justify-center rounded-full bg-[#1e222d] text-slate-200 hover:bg-[#282d3b]">✕</button>
+        </div>
       </div>
-      <p class="text-slate-400">此清單與「ACG × J-POP 速報」完全共用（每行一個網址）：</p>
-      <textarea id="rssIn" rows="5" class="inp mt-1.5"></textarea>
-      <p class="mt-2.5 text-slate-400">Google 試算表 CSV 網址（選填）：</p>
-      <input id="csvIn" type="url" placeholder="https://docs.google.com/.../export?format=csv" class="inp mt-1" />
-      <div class="mt-4 flex justify-between">
-        <button id="rstFeed" class="btn">恢復預設</button>
-        <button id="savFeed" class="btn btn-p px-4">儲存並同步</button>
+
+      <form id="addFeedForm" class="space-y-2.5">
+        <select id="newFeedCat" class="inp">
+          <option value="anime">日本動漫</option>
+          <option value="jpop">J-POP</option>
+        </select>
+        <input id="newFeedName" type="text" required placeholder="來源名稱（例：巴哈姆特 GNN）" class="inp" />
+        <input id="newFeedUrl" type="url" required placeholder="貼上 RSS 網址 (https://...)" class="inp" />
+        <button type="submit" class="mt-1 flex h-10 w-full items-center justify-center rounded-full bg-slate-100 text-[13px] font-bold text-[#09090b] transition hover:bg-white cursor-pointer">
+          ＋ 新增訂閱來源
+        </button>
+      </form>
+
+      <ul id="rssList" class="mt-3.5 max-h-[250px] space-y-2 overflow-y-auto pr-0.5"></ul>
+
+      <div class="mt-3.5 border-t border-white/[0.07] pt-3">
+        <label for="csvIn" class="block text-[11px] font-medium text-slate-400">Google 試算表 CSV 網址（選填）</label>
+        <div class="mt-1.5 flex items-center gap-2">
+          <input id="csvIn" type="url" placeholder="https://docs.google.com/.../export?format=csv" class="inp py-2 text-xs" />
+          <button type="button" id="savCsv" class="btn btn-sky h-9 shrink-0 px-3.5">儲存</button>
+        </div>
       </div>
     </div>
   </div>
@@ -321,20 +354,28 @@
     const clean = (t) => t.replace(/\s*(?:[-–—｜|]\s*(?:Yahoo!ニュース|Yahoo奇摩.*|ETtoday.*|自由時報.*|聯合.*|TVBS.*|三立.*|中時.*|商周.*|活動旅遊全攻略.*|巴哈姆特.*|GNN.*|音楽ナタリー|コミックナタリー|ORICON.*|PR TIMES.*))+$/gi, "").replace(/（[^）]*(?:TALENTBANK|ナタリー|ORICON|PR TIMES|公式)[^）]*）/gi, "").trim();
 
     const readJson = (k, fb) => { try { const v = localStorage.getItem(k); return v !== null ? JSON.parse(v) : fb; } catch { return fb; } };
+    const normUrlKey = (u) => String(u || "").trim().replace(/^http:\/\//i, "https://").replace(/\/+$/, "").toLowerCase();
+
+    function dedupeSources(list) {
+      const seen = new Set();
+      const out = [];
+      for (const s of list || []) {
+        if (!s?.url) continue;
+        const k = normUrlKey(s.url);
+        if (seen.has(k)) continue;
+        seen.add(k);
+        out.push({ ...s, category: normalizeCat(s.category) });
+      }
+      return out;
+    }
+
     const getSharedSources = () => {
       const arr = readJson(SRC_KEY, null);
-      return Array.isArray(arr) ? arr.map((s) => ({ ...s, category: normalizeCat(s.category) })) : [...DEFAULT_SOURCES];
+      return Array.isArray(arr) ? dedupeSources(arr) : [...DEFAULT_SOURCES];
     };
     const getSrcMeta = () => readJson(SRC_META_KEY, { updatedAt: 0, deletedIds: [] });
     const getLocalTs = () => Number(readJson(META_KEY, {}).updatedAt || 0);
     const setLocalTs = (ts) => { try { localStorage.setItem(META_KEY, JSON.stringify({ updatedAt: ts })); } catch {} };
-
-    function guessSourceMeta(url, idx) {
-      let host = "自訂訂閱";
-      try { host = new URL(url).hostname.replace(/^www\./, ""); } catch {}
-      const category = /music|jpop|natalie\.mu\/music/i.test(url) ? "jpop" : "anime";
-      return { id: `custom-${Date.now()}-${idx}`, category, name: host, url };
-    }
 
     function loadStorageState() {
       const raw = readJson("otaku_v4", {});
@@ -361,6 +402,7 @@
     let S = loadStorageState();
     let liveCache = [];
     let cat = "all", tz = "event", fbUser = null, pushTimer = null, rssSyncing = false, syncAc = null, loggingIn = false;
+    let editingFeedIdx = -1;
     let fb = null;
 
     save(false);
@@ -408,24 +450,64 @@
       }
     }
 
-    function saveSharedSourcesFromUrls(urls, isReset = false) {
-      const prev = getSharedSources();
+    function persistSharedSources(nextSources, deletedIds = null) {
+      const deduped = dedupeSources(nextSources);
       const prevMeta = getSrcMeta();
-      const nextSources = isReset
-        ? [...DEFAULT_SOURCES]
-        : urls.map((url, idx) => prev.find((s) => s.url === url) || guessSourceMeta(url, idx));
-
-      const keptIds = new Set(nextSources.map((s) => s.id));
-      const deleted = new Set(isReset ? [] : (prevMeta.deletedIds || []));
-      if (!isReset) prev.forEach((s) => { if (!keptIds.has(s.id) && s.id) deleted.add(s.id); });
-
-      const nextMeta = { updatedAt: Date.now(), deletedIds: [...deleted].slice(-60) };
-      localStorage.setItem(SRC_KEY, JSON.stringify(nextSources));
+      const nextMeta = {
+        updatedAt: Date.now(),
+        deletedIds: (deletedIds !== null ? deletedIds : (prevMeta.deletedIds || [])).slice(-60)
+      };
+      localStorage.setItem(SRC_KEY, JSON.stringify(deduped));
       localStorage.setItem(SRC_META_KEY, JSON.stringify(nextMeta));
 
       if (fbUser && fb) {
-        fb.setDoc(fb.doc(fb.db, "users", fbUser.uid, "meta", "config"), { sources: nextSources, sourceMeta: nextMeta }, { merge: true }).catch(() => {});
+        fb.setDoc(
+          fb.doc(fb.db, "users", fbUser.uid, "meta", "config"),
+          { sources: deduped, sourceMeta: nextMeta },
+          { merge: true }
+        ).catch(() => {});
       }
+    }
+
+    function renderFeedSources() {
+      const listEl = $("rssList");
+      if (!listEl) return;
+      const sources = getSharedSources();
+      if (!sources.length) {
+        listEl.innerHTML = `<li class="rounded-2xl border border-white/[0.07] bg-[#08090d] px-3.5 py-4 text-center text-xs text-slate-400">目前無訂閱來源</li>`;
+        return;
+      }
+
+      listEl.innerHTML = sources.map((s, i) => {
+        const c = normalizeCat(s.category);
+        if (editingFeedIdx === i) {
+          return `<li class="rounded-2xl border border-sky-400/35 bg-[#08090d] p-3 space-y-2">
+            <div class="grid grid-cols-[106px_1fr] gap-2">
+              <select class="inp py-2 text-xs edit-feed-cat" aria-label="分類">
+                <option value="anime" ${c === "anime" ? "selected" : ""}>日本動漫</option>
+                <option value="jpop" ${c === "jpop" ? "selected" : ""}>J-POP</option>
+              </select>
+              <input type="text" class="inp py-2 text-xs edit-feed-name" value="${esc(s.name)}" placeholder="來源名稱" />
+            </div>
+            <input type="url" class="inp py-2 text-xs edit-feed-url" value="${esc(s.url)}" placeholder="https://..." />
+            <div class="flex justify-end gap-1.5 pt-0.5">
+              <button type="button" class="btn" data-cancel-edit="${i}">取消</button>
+              <button type="button" class="btn btn-sky" data-save-edit="${i}">儲存</button>
+            </div>
+          </li>`;
+        }
+
+        return `<li class="flex items-center justify-between gap-2.5 rounded-2xl border border-white/[0.07] bg-[#08090d] px-3.5 py-2.5">
+          <div class="min-w-0 flex-1">
+            <div class="truncate text-[13px] font-bold text-slate-100">[${esc(c.toUpperCase())}] ${esc(s.name)}</div>
+            <div class="mt-0.5 truncate text-[11px] text-slate-400">${esc(s.url)}</div>
+          </div>
+          <div class="flex shrink-0 items-center gap-1.5">
+            <button type="button" class="btn btn-sky" data-edit="${i}">編輯</button>
+            <button type="button" class="btn btn-rose" data-del="${i}">刪除</button>
+          </div>
+        </li>`;
+      }).join("");
     }
 
     function updG() {
@@ -496,19 +578,20 @@
 
           if ((cldMeta.updatedAt || 0) >= (localMeta.updatedAt || 0)) {
             const extras = localSources.filter((s) => s.id?.startsWith("custom-") && !deleted.has(s.id) && !cfg.sources.some((c) => c.url === s.url));
-            localSources = [...cfg.sources, ...extras].filter((s) => !deleted.has(s.id)).map((s) => ({ ...s, category: normalizeCat(s.category) }));
+            localSources = dedupeSources([...cfg.sources, ...extras].filter((s) => !deleted.has(s.id)));
             localMeta = { updatedAt: cldMeta.updatedAt, deletedIds: [...deleted].slice(-60) };
             if (extras.length || cfg.sources.some((c) => c.category === "cosplay")) {
               await fb.setDoc(fb.doc(fb.db, "users", fbUser.uid, "meta", "config"), { sources: localSources, sourceMeta: localMeta }, { merge: true });
             }
           } else {
-            localSources = localSources.filter((s) => !deleted.has(s.id)).map((s) => ({ ...s, category: normalizeCat(s.category) }));
+            localSources = dedupeSources(localSources.filter((s) => !deleted.has(s.id)));
             localMeta.deletedIds = [...deleted].slice(-60);
             await fb.setDoc(fb.doc(fb.db, "users", fbUser.uid, "meta", "config"), { sources: localSources, sourceMeta: localMeta }, { merge: true });
           }
 
           localStorage.setItem(SRC_KEY, JSON.stringify(localSources));
           localStorage.setItem(SRC_META_KEY, JSON.stringify(localMeta));
+          if ($("fModal")?.classList.contains("open")) renderFeedSources();
           if (localSources.map((s) => s.url).join("|") !== prevUrls) needRssReload = true;
         } else if (localSources.length) {
           await fb.setDoc(fb.doc(fb.db, "users", fbUser.uid, "meta", "config"), { sources: localSources, sourceMeta: localMeta }, { merge: true });
@@ -1044,23 +1127,105 @@
       }
     };
 
+    /* RSS 來源設定互動邏輯 */
     $("feedBtn").onclick = () => {
-      $("rssIn").value = getSharedSources().map((s) => s.url).join("\n");
+      editingFeedIdx = -1;
+      $("addFeedForm").reset();
       $("csvIn").value = S.csv || "";
+      renderFeedSources();
       ui("fModal", 1);
     };
-    $("savFeed").onclick = () => {
-      const urls = [...new Set($("rssIn").value.split(/\r?\n/).map((x) => x.trim()).filter(Boolean))];
-      S.csv = $("csvIn").value.trim();
-      save(true);
-      saveSharedSourcesFromUrls(urls, false);
-      ui("fModal", 0);
+
+    $("addFeedForm").onsubmit = (e) => {
+      e.preventDefault();
+      const category = normalizeCat($("newFeedCat").value);
+      const name = $("newFeedName").value.trim();
+      const url = $("newFeedUrl").value.trim();
+      if (!name || !url) return;
+
+      const list = getSharedSources();
+      if (list.some((s) => normUrlKey(s.url) === normUrlKey(url))) {
+        alert("此 RSS 網址已存在");
+        return;
+      }
+
+      editingFeedIdx = -1;
+      list.push({ id: `custom-${Date.now()}`, category, name, url });
+      persistSharedSources(list);
+      e.target.reset();
+      renderFeedSources();
       sync(true);
     };
+
+    $("rssList").onclick = (e) => {
+      const editBtn = e.target.closest("[data-edit]");
+      if (editBtn) {
+        editingFeedIdx = Number(editBtn.dataset.edit);
+        renderFeedSources();
+        return;
+      }
+
+      const cancelBtn = e.target.closest("[data-cancel-edit]");
+      if (cancelBtn) {
+        editingFeedIdx = -1;
+        renderFeedSources();
+        return;
+      }
+
+      const saveBtn = e.target.closest("[data-save-edit]");
+      if (saveBtn) {
+        const idx = Number(saveBtn.dataset.saveEdit);
+        const rowEl = saveBtn.closest("li");
+        const list = getSharedSources();
+        const old = list[idx];
+        if (!old || !rowEl) return;
+
+        const category = normalizeCat(rowEl.querySelector(".edit-feed-cat")?.value || old.category);
+        const name = (rowEl.querySelector(".edit-feed-name")?.value || "").trim();
+        const url = (rowEl.querySelector(".edit-feed-url")?.value || "").trim();
+
+        if (!name) return alert("請輸入來源名稱");
+        if (!url) return alert("請輸入 RSS 網址");
+        try { new URL(url); } catch { return alert("請輸入正確的完整網址（含 http:// 或 https://）"); }
+
+        if (list.some((s, i) => i !== idx && normUrlKey(s.url) === normUrlKey(url))) {
+          return alert("此 RSS 網址已存在於其他來源");
+        }
+
+        list[idx] = { ...old, category, name, url };
+        editingFeedIdx = -1;
+        persistSharedSources(list);
+        renderFeedSources();
+        sync(true);
+        return;
+      }
+
+      const delBtn = e.target.closest("[data-del]");
+      if (delBtn) {
+        const idx = Number(delBtn.dataset.del);
+        const list = getSharedSources();
+        const rm = list.splice(idx, 1)[0];
+        if (!rm) return;
+        editingFeedIdx = -1;
+        const deleted = new Set(getSrcMeta().deletedIds || []);
+        if (rm.id) deleted.add(rm.id);
+        persistSharedSources(list, [...deleted]);
+        renderFeedSources();
+        sync(true);
+      }
+    };
+
     $("rstFeed").onclick = () => {
-      S.csv = "";
+      if (!confirm("確定恢復為預設 5 個訂閱來源？")) return;
+      editingFeedIdx = -1;
+      persistSharedSources([...DEFAULT_SOURCES], []);
+      renderFeedSources();
+      sync(true);
+    };
+
+    $("savCsv").onclick = () => {
+      S.csv = $("csvIn").value.trim();
       save(true);
-      saveSharedSourcesFromUrls([], true);
       ui("fModal", 0);
       sync(true);
     };
@@ -1109,7 +1274,11 @@
         S = loadStorageState();
         render();
       }
-      if (e.key === SRC_KEY || e.key === "cached_articles_v2") sync(true);
+      if (e.key === SRC_KEY) {
+        if ($("fModal")?.classList.contains("open")) renderFeedSources();
+        sync(true);
+      }
+      if (e.key === "cached_articles_v2") sync(true);
     });
     window.addEventListener("online", () => { sync(true); if (!IS_EMBED) syncFirebase(false); });
     window.addEventListener("offline", () => {
