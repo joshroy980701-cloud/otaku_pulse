@@ -1084,4 +1084,53 @@ body {
   gap: 8px;
   margin-top: 4px;
 }
+/* =========================================================
+   半透明毛玻璃頂部列（與 ACG 倒數一致）
+   ========================================================= */
+
+html,
+body {
+  background: #08090d !important;
+}
+
+body > header,
+.app-header,
+#app-header {
+  position: fixed !important;
+  top: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  z-index: 45 !important;
+  background: rgba(8, 9, 13, 0.82) !important;
+  backdrop-filter: blur(24px) saturate(160%) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(160%) !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06) !important;
+  box-shadow: none !important;
+}
+
+#search-bar-wrap {
+  background: transparent !important;
+  border-top: none !important;
+  border-bottom: none !important;
+}
+
+#scroll-viewport,
+#tool-viewport {
+  position: fixed !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100dvh !important;
+  padding-top: var(--header-h, 96px) !important;
+  box-sizing: border-box !important;
+}
+
+#scroll-viewport.hidden,
+#tool-viewport.hidden,
+#search-bar-wrap.hidden {
+  display: none !important;
+}
+
+#btn-top {
+  z-index: 46 !important;
+}
 
