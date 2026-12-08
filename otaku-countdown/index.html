@@ -88,7 +88,6 @@
     <div id="grid" class="grid gap-3.5 md:grid-cols-2"></div>
   </main>
 
-  <!-- Firebase 共用帳號同步彈窗 -->
   <div id="gModal" class="modal">
     <div class="box text-xs">
       <div class="mb-3 flex items-center justify-between">
@@ -118,7 +117,6 @@
     </div>
   </div>
 
-  <!-- 共用 RSS 管理彈窗 -->
   <div id="fModal" class="modal">
     <div class="box text-xs">
       <div class="mb-2 flex items-center justify-between">
@@ -136,7 +134,6 @@
     </div>
   </div>
 
-  <!-- 新增活動彈窗 -->
   <div id="aModal" class="modal">
     <form id="aForm" class="box space-y-3 text-sm">
       <div class="flex items-center justify-between font-bold text-white">
@@ -147,7 +144,6 @@
       <div class="grid grid-cols-2 gap-2">
         <select id="fCat" class="inp">
           <option value="anime">動漫展會</option>
-          <option value="cosplay">Cosplay</option>
           <option value="jpop">J-POP 公演</option>
         </select>
         <input id="fStage" value="開演 / 入場" class="inp" />
@@ -193,17 +189,18 @@
     const ui = (id, s) => $(id).classList.toggle("open", !!s);
     window.ui = ui;
 
+    const normalizeCat = (c) => (c === "cosplay" ? "anime" : c);
+
     const CATS = {
       all: { l: "全部" },
       anime: { l: "動漫展會", c: "bg-sky-500/10 text-sky-300 border-sky-500/25" },
-      cosplay: { l: "Cosplay", c: "bg-fuchsia-500/10 text-fuchsia-300 border-fuchsia-500/25" },
       jpop: { l: "J-POP 公演", c: "bg-amber-500/10 text-amber-300 border-amber-500/25" }
     };
     const TZS = [["event", "當地時間"], ["Asia/Taipei", "台灣 +8"], ["Asia/Tokyo", "日本 +9"]];
 
     const BASE = [
-      { id: "cwt-74", title: "CWT-74《台北場》台灣同人誌販售會", category: "cosplay", stageLabel: "首日開場", targetIso: "2026-12-12T10:30:00+08:00", localTimezone: "Asia/Taipei", venue: "國立臺灣大學綜合體育館", city: "台北", sourceUrl: "https://www.comicworld.com.tw/" },
-      { id: "acosta-12", title: "acosta! @ 池袋太陽城 Cosplay 祭典", category: "cosplay", stageLabel: "一般入場", targetIso: "2026-12-19T10:00:00+09:00", localTimezone: "Asia/Tokyo", venue: "池袋陽光城展示廳 B・C・D", city: "東京", sourceUrl: "https://acosta.jp/" },
+      { id: "cwt-74", title: "CWT-74《台北場》台灣同人誌販售會", category: "anime", stageLabel: "首日開場", targetIso: "2026-12-12T10:30:00+08:00", localTimezone: "Asia/Taipei", venue: "國立臺灣大學綜合體育館", city: "台北", sourceUrl: "https://www.comicworld.com.tw/" },
+      { id: "acosta-12", title: "acosta! @ 池袋太陽城 Cosplay 祭典", category: "anime", stageLabel: "一般入場", targetIso: "2026-12-19T10:00:00+09:00", localTimezone: "Asia/Tokyo", venue: "池袋陽光城展示廳 B・C・D", city: "東京", sourceUrl: "https://acosta.jp/" },
       { id: "yonezu-tw", title: "米津玄師 臺北大巨蛋演唱會", category: "jpop", stageLabel: "首日開演", targetIso: "2026-12-26T18:00:00+08:00", localTimezone: "Asia/Taipei", venue: "臺北大巨蛋 Taipei Dome", city: "台北", sourceUrl: "https://reissuerecords.net/" },
       { id: "c109", title: "Comic Market 109 (C109) 冬季同人展", category: "anime", stageLabel: "Day 1 開場", targetIso: "2026-12-29T10:30:00+09:00", localTimezone: "Asia/Tokyo", venue: "東京國際展示場 Tokyo Big Sight", city: "東京", sourceUrl: "https://www.comiket.co.jp/" },
       { id: "yoasobi-tw", title: "YOASOBI ASIA TOUR 超惑星 IN TAIPEI", category: "jpop", stageLabel: "首日開演", targetIso: "2027-01-09T18:00:00+08:00", localTimezone: "Asia/Taipei", venue: "臺北大巨蛋 Taipei Dome", city: "台北", sourceUrl: "https://www.yoasobi-music.jp/" }
@@ -212,7 +209,7 @@
     const DEFAULT_SOURCES = [
       { id: "gnn-acg", category: "anime", name: "巴哈姆特 GNN", url: "https://gnn.gamer.com.tw/rss.xml" },
       { id: "ann-news", category: "anime", name: "Anime News Network", url: "https://www.animenewsnetwork.com/all/rss.xml" },
-      { id: "tw-cosplay", category: "cosplay", name: "台灣 Cosplay 場次", url: "https://news.google.com/rss/search?q=台灣+Cosplay+場次+OR+CWT+OR+開拓動漫祭&hl=zh-TW&gl=TW&ceid=TW:zh-Hant" },
+      { id: "tw-cosplay", category: "anime", name: "台灣 Cosplay 場次", url: "https://news.google.com/rss/search?q=台灣+Cosplay+場次+OR+CWT+OR+開拓動漫祭&hl=zh-TW&gl=TW&ceid=TW:zh-Hant" },
       { id: "natalie-music", category: "jpop", name: "音楽ナタリー", url: "https://natalie.mu/music/feed/news" },
       { id: "jpop-tw", category: "jpop", name: "J-POP 演唱會情報", url: "https://news.google.com/rss/search?q=日本歌手+演唱會+OR+新曲+OR+J-POP&hl=zh-TW&gl=TW&ceid=TW:zh-Hant" }
     ];
@@ -230,7 +227,7 @@
     const readJson = (k, fb) => { try { const v = localStorage.getItem(k); return v !== null ? JSON.parse(v) : fb; } catch { return fb; } };
     const getSharedSources = () => {
       const arr = readJson(SRC_KEY, null);
-      return Array.isArray(arr) ? arr : [...DEFAULT_SOURCES];
+      return Array.isArray(arr) ? arr.map((s) => ({ ...s, category: normalizeCat(s.category) })) : [...DEFAULT_SOURCES];
     };
     const getSrcMeta = () => readJson(SRC_META_KEY, { updatedAt: 0, deletedIds: [] });
     const getLocalTs = () => Number(readJson(META_KEY, {}).updatedAt || 0);
@@ -239,7 +236,7 @@
     function guessSourceMeta(url, idx) {
       let host = "自訂訂閱";
       try { host = new URL(url).hostname.replace(/^www\./, ""); } catch {}
-      const category = /cosplay|cwt|ff\d+|acosta/i.test(url) ? "cosplay" : /music|jpop|natalie\.mu\/music/i.test(url) ? "jpop" : "anime";
+      const category = /music|jpop|natalie\.mu\/music/i.test(url) ? "jpop" : "anime";
       return { id: `custom-${Date.now()}-${idx}`, category, name: host, url };
     }
 
@@ -345,13 +342,13 @@
 
           if ((cldMeta.updatedAt || 0) >= (localMeta.updatedAt || 0)) {
             const extras = localSources.filter((s) => s.id?.startsWith("custom-") && !deleted.has(s.id) && !cfg.sources.some((c) => c.url === s.url));
-            localSources = [...cfg.sources, ...extras].filter((s) => !deleted.has(s.id));
+            localSources = [...cfg.sources, ...extras].filter((s) => !deleted.has(s.id)).map((s) => ({ ...s, category: normalizeCat(s.category) }));
             localMeta = { updatedAt: cldMeta.updatedAt, deletedIds: [...deleted].slice(-60) };
-            if (extras.length) {
+            if (extras.length || cfg.sources.some((c) => c.category === "cosplay")) {
               await setDoc(doc(db, "users", fbUser.uid, "meta", "config"), { sources: localSources, sourceMeta: localMeta }, { merge: true });
             }
           } else {
-            localSources = localSources.filter((s) => !deleted.has(s.id));
+            localSources = localSources.filter((s) => !deleted.has(s.id)).map((s) => ({ ...s, category: normalizeCat(s.category) }));
             localMeta.deletedIds = [...deleted].slice(-60);
             await setDoc(doc(db, "users", fbUser.uid, "meta", "config"), { sources: localSources, sourceMeta: localMeta }, { merge: true });
           }
@@ -389,7 +386,7 @@
         const k = `${title.replace(/[\s【】「」()（）《》・\-]/g, "").slice(0, 12)}_${r.targetIso.slice(0, 10)}`;
         if (seen.has(k) && !map.has(r.id)) return;
         seen.add(k);
-        map.set(r.id, { ...r, title, venue });
+        map.set(r.id, { ...r, category: normalizeCat(r.category), title, venue });
       });
       return [...map.values()].sort((a, b) => new Date(a.targetIso) - new Date(b.targetIso));
     }
@@ -437,9 +434,10 @@
         const dt = extractEventDate(txt, now);
         if (!dt || dt.mo < 1 || dt.mo > 12 || dt.d < 1 || dt.d > 31) return;
 
-        const category = /cos|外拍|acosta|コスプレ|CWT|FF\d+|CCF/i.test(txt)
-          ? "cosplay"
-          : (/ライブ|ツアー|公演|演唱會|音樂會|見面會|巡迴|アニソン|Concert|Tour|Live/i.test(txt) || /music|jpop/i.test(hint) ? "jpop" : "anime");
+        const category = (/ライブ|ツアー|公演|演唱會|音樂會|見面會|巡迴|アニソン|Concert|Tour|Live/i.test(txt) || /music|jpop/i.test(hint))
+          && !/cos|外拍|acosta|コスプレ|CWT|FF\d+|CCF/i.test(txt)
+          ? "jpop"
+          : "anime";
         const mt = txt.match(/\b([01]?\d|2[0-3]):([0-5]\d)\b/);
         const jp = /natalie\.mu|\.jp\b|Tokyo|Osaka/i.test(`${hint} ${link} ${txt}`) || (/[\u3040-\u30ff]/.test(title) && !/台灣|台北|台中|高雄|Taipei/.test(txt));
         const targetIso = `${dt.y}-${String(dt.mo).padStart(2, "0")}-${String(dt.d).padStart(2, "0")}T${mt ? mt[1].padStart(2, "0") + ":" + mt[2] : (category === "jpop" ? "18:00" : "10:30")}:00${jp ? "+09:00" : "+08:00"}`;
@@ -538,8 +536,9 @@
                 .then((txt) =>
                   txt.trim().split(/\r?\n/).slice(1).map((l, i) => {
                     const c = l.split(",").map((x) => x.replace(/^"|"$/g, "").trim());
+                    const normC = normalizeCat(c[1]);
                     return c[3]
-                      ? { id: `csv-${i}`, title: c[0], category: CATS[c[1]] ? c[1] : "anime", stageLabel: c[2] || "公開場次", targetIso: c[3], localTimezone: c[3].includes("+09:00") ? "Asia/Tokyo" : "Asia/Taipei", venue: c[4] || "", city: c[5] || "", sourceUrl: c[6] || "" }
+                      ? { id: `csv-${i}`, title: c[0], category: CATS[normC] ? normC : "anime", stageLabel: c[2] || "公開場次", targetIso: c[3], localTimezone: c[3].includes("+09:00") ? "Asia/Tokyo" : "Asia/Taipei", venue: c[4] || "", city: c[5] || "", sourceUrl: c[6] || "" }
                       : null;
                   }).filter(Boolean)
                 )
@@ -579,7 +578,7 @@
       if (!document.hidden) sync(false);
     });
 
-    window.setCat = (c) => { cat = c; render(); };
+    window.setCat = (c) => { cat = normalizeCat(c); render(); };
     window.setTz = (z) => { tz = z; render(); };
     window.hide = (id) => {
       S.hidden = [...new Set([...S.hidden, id])];
@@ -771,7 +770,7 @@
       S.custom.push({
         id: "c-" + Date.now(),
         title: $("fTitle").value.trim(),
-        category: $("fCat").value,
+        category: normalizeCat($("fCat").value),
         stageLabel: $("fStage").value.trim(),
         targetIso: `${$("fDt").value}:00${off}`,
         localTimezone,
