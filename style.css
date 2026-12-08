@@ -594,4 +594,67 @@ body {
 #rss-modal label.pill-btn {
   cursor: pointer;
 }
+/* =========================================================
+   修正 Android Chrome 底部裁切、安全區留白與標籤貼邊
+   ========================================================= */
+
+html,
+body {
+  height: 100vh;
+  height: 100dvh !important;
+  max-height: 100dvh !important;
+  overflow: hidden !important;
+}
+
+.scroll-viewport {
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  overflow-y: auto !important;
+  -webkit-overflow-scrolling: touch;
+}
+
+.scroll-content {
+  padding-bottom: calc(96px + env(safe-area-inset-bottom, 24px)) !important;
+}
+
+#news-list {
+  padding-bottom: 16px !important;
+}
+
+/* 頂部分類標籤右側留白，避免「已收藏 (26)」貼齊螢幕右邊緣 */
+.category-tabs {
+  padding-right: 16px !important;
+  scroll-padding-right: 16px !important;
+}
+
+.category-tabs .tab {
+  padding: 0 10.5px !important;
+  font-size: 0.8rem !important;
+}
+
+/* 讓卡片底部「已收藏 / 離線閱讀 / 重新抓取」維持同一列不換行 */
+.card-footer {
+  flex-wrap: nowrap !important;
+  gap: 6px !important;
+}
+
+.card-actions-left {
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  align-items: center !important;
+  gap: 5px !important;
+  min-width: 0 !important;
+}
+
+.card-footer .pill-btn {
+  height: 26px !important;
+  padding: 0 9px !important;
+  font-size: 0.72rem !important;
+  white-space: nowrap !important;
+}
+
+.card-footer .pill-btn svg {
+  width: 12px !important;
+  height: 12px !important;
+}
 
