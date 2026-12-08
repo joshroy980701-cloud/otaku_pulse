@@ -275,6 +275,17 @@ class NewsApp {
       .querySelectorAll('#category-tabs [data-category="cosplay"], #set-default-cat option[value="cosplay"], #rss-category option[value="cosplay"]')
       .forEach((el) => el.remove());
 
+    const hdr = document.querySelector("header, .app-header, #app-header");
+    const sb = $("search-bar-wrap");
+    if (hdr) {
+      if (sb && !hdr.contains(sb) && !$("scroll-viewport")?.contains(sb)) {
+        hdr.appendChild(sb);
+      }
+      const syncHdrH = () => document.documentElement.style.setProperty("--header-h", `${hdr.offsetHeight}px`);
+      syncHdrH();
+      if ("ResizeObserver" in window) new ResizeObserver(syncHdrH).observe(hdr);
+    }
+
     if (!document.getElementById("saved-subtabs-style")) {
       const style = document.createElement("style");
       style.id = "saved-subtabs-style";
@@ -403,6 +414,8 @@ class NewsApp {
     $("scroll-viewport")?.classList.toggle("hidden", isTool);
     $("search-bar-wrap")?.classList.toggle("hidden", isTool);
     $("tool-viewport")?.classList.toggle("hidden", !isTool);
+    const hdr = document.querySelector("header, .app-header, #app-header");
+    if (hdr) document.documentElement.style.setProperty("--header-h", `${hdr.offsetHeight}px`);
     if (isTool) { $("btn-top")?.classList.add("hidden"); window.IntegratedTool?.render(); }
   }
 
