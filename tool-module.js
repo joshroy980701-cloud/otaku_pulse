@@ -11,6 +11,29 @@ const MAIN_APP_KEYS = new Set([
 
 const isToolKey = (k) => Boolean(k) && !MAIN_APP_KEYS.has(k) && !k.startsWith("firebase:");
 
+function mergeOtakuV4(localRaw, cloudRaw, cloudWins) {
+  try {
+    const loc = JSON.parse(localRaw || "{}");
+    const cld = JSON.parse(cloudRaw || "{}");
+    const map = new Map();
+    const order = cloudWins ? [...(cld.saved || []), ...(loc.saved || [])] : [...(loc.saved || []), ...(cld.saved || [])];
+    order.forEach((it) => {
+      if (!it?.id || !it?.targetIso) return;
+      const prev = map.get(it.id);
+      if (!prev || (it.savedAt || 0) >= (prev.savedAt || 0)) map.set(it.id, it);
+    });
+    const base = cloudWins ? cld : loc;
+    return JSON.stringify({
+      custom: Array.isArray(base.custom) ? base.custom : [],
+      hidden: Array.isArray(base.hidden) ? base.hidden : [],
+      saved: [...map.values()].sort((a, b) => (b.savedAt || 0) - (a.savedAt || 0)),
+      csv: typeof base.csv === "string" ? base.csv : ""
+    });
+  } catch {
+    return cloudWins ? cloudRaw : localRaw;
+  }
+}
+
 window.IntegratedTool = {
   isEmbed: true,
   container: null,
@@ -36,6 +59,13 @@ window.IntegratedTool = {
     this.injectHostStyle();
     this.updateSubServiceWorker();
     this.state = this.buildPayload();
+
+    window.addEventListener("message", (e) => {
+      if (e.data?.type === "OTAKU_SAVED_UPDATED") {
+        this.bridge?.onToolSavedChange?.();
+      }
+    });
+
     if (!container.classList.contains("hidden")) {
       this.render();
     }
@@ -98,6 +128,13 @@ window.IntegratedTool = {
     this.setMeta(ts);
     this.state = this.buildPayload(ts);
     this.bridge?.syncToolCloud(this.state);
+    this.bridge?.onToolSavedChange?.();
+  },
+
+  notifyFrameStorageChanged() {
+    try {
+      this.frame?.contentWindow?.postMessage({ type: "RELOAD_STORAGE" }, "*");
+    } catch {}
   },
 
   triggerSync(force = false) {
@@ -117,27 +154,36 @@ window.IntegratedTool = {
   onCloudSync(user, cloudData) {
     if (!user) return false;
     const local = this.buildPayload();
-    const cloudStorage = cloudData?.storage || {};
+    const cloudStorage = { ...(cloudData?.storage || {}) };
     const cloudTs = Number(cloudData?.updatedAt || 0);
     const hasCloud = Object.keys(cloudStorage).length > 0 && cloudTs > 0;
     const hasLocal = Object.keys(local.storage).length > 0;
 
-    if (hasCloud && cloudTs > local.updatedAt) {
+    if (hasCloud) {
+      const cloudWins = cloudTs > local.updatedAt;
+      if (cloudStorage.otaku_v4 || local.storage.otaku_v4) {
+        cloudStorage.otaku_v4 = mergeOtakuV4(local.storage.otaku_v4, cloudStorage.otaku_v4, cloudWins);
+      }
       try {
-        const toRemove = [];
-        for (let i = 0; i < localStorage.length; i++) {
-          const k = localStorage.key(i);
-          if (isToolKey(k) && !(k in cloudStorage)) toRemove.push(k);
+        if (cloudWins) {
+          const toRemove = [];
+          for (let i = 0; i < localStorage.length; i++) {
+            const k = localStorage.key(i);
+            if (isToolKey(k) && !(k in cloudStorage)) toRemove.push(k);
+          }
+          toRemove.forEach((k) => localStorage.removeItem(k));
         }
-        toRemove.forEach((k) => localStorage.removeItem(k));
         Object.entries(cloudStorage).forEach(([k, v]) => {
           if (isToolKey(k) && typeof v === "string") localStorage.setItem(k, v);
         });
       } catch {}
-      this.setMeta(cloudTs);
-      this.state = { storage: cloudStorage, updatedAt: cloudTs };
-      if (this.frame) this.reload();
-      return false;
+
+      const finalTs = Math.max(cloudTs, local.updatedAt, Date.now());
+      this.setMeta(finalTs);
+      this.state = this.buildPayload(finalTs);
+      this.bridge?.onToolSavedChange?.();
+      if (this.frame) this.notifyFrameStorageChanged();
+      return true;
     }
 
     if (hasLocal && local.updatedAt >= cloudTs) {
