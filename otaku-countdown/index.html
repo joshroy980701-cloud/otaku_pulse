@@ -165,25 +165,7 @@
   </div>
 
   <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-    import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-    import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
-
-    navigator.serviceWorker?.register("./sw.js").catch(() => {});
-
-    const firebaseConfig = {
-      apiKey: "AIzaSyADmsiPXV8K2pTch5_mO5VUFzYTu_210NM",
-      authDomain: "otaku-pulse.firebaseapp.com",
-      projectId: "otaku-pulse",
-      storageBucket: "otaku-pulse.firebasestorage.app",
-      messagingSenderId: "444762943616",
-      appId: "1:444762943616:web:0e8e795c7f8e2edf553665",
-      measurementId: "G-TWE8V2DN2Y"
-    };
-
-    const fbApp = initializeApp(firebaseConfig);
-    const auth = getAuth(fbApp);
-    const db = getFirestore(fbApp);
+    navigator.serviceWorker?.register("./sw.js").then((reg) => reg.update().catch(() => {})).catch(() => {});
 
     const $ = (id) => document.getElementById(id);
     const ui = (id, s) => $(id).classList.toggle("open", !!s);
@@ -242,6 +224,7 @@
 
     let S = Object.assign({ custom: [], hidden: [], cache: [], csv: "" }, readJson("otaku_v4", {}));
     let cat = "all", tz = "event", fbUser = null, pushTimer = null, rssSyncing = false, syncAc = null, loggingIn = false;
+    let fb = null;
 
     const msg = (t, err = false) => {
       const e = $("gMsg");
@@ -254,14 +237,18 @@
     });
 
     async function pushFirebase(ts) {
-      if (!fbUser) return;
+      if (!fbUser || !fb) return;
       try {
-        await setDoc(doc(db, "users", fbUser.uid, "meta", "tool"), { storage: packCloudStorage(), updatedAt: ts }, { merge: true });
+        await fb.setDoc(fb.doc(fb.db, "users", fbUser.uid, "meta", "tool"), { storage: packCloudStorage(), updatedAt: ts }, { merge: true });
       } catch {}
     }
 
     function save(pushCloud = false) {
-      localStorage.setItem("otaku_v4", JSON.stringify(S));
+      const now = Date.now();
+      if (Array.isArray(S.cache)) {
+        S.cache = S.cache.filter((x) => x?.targetIso && new Date(x.targetIso).getTime() > now);
+      }
+      try { localStorage.setItem("otaku_v4", JSON.stringify(S)); } catch {}
       if (pushCloud) {
         const ts = Date.now();
         setLocalTs(ts);
@@ -285,8 +272,8 @@
       localStorage.setItem(SRC_KEY, JSON.stringify(nextSources));
       localStorage.setItem(SRC_META_KEY, JSON.stringify(nextMeta));
 
-      if (fbUser) {
-        setDoc(doc(db, "users", fbUser.uid, "meta", "config"), { sources: nextSources, sourceMeta: nextMeta }, { merge: true }).catch(() => {});
+      if (fbUser && fb) {
+        fb.setDoc(fb.doc(fb.db, "users", fbUser.uid, "meta", "config"), { sources: nextSources, sourceMeta: nextMeta }, { merge: true }).catch(() => {});
       }
     }
 
@@ -304,12 +291,12 @@
     }
 
     async function syncFirebase(manual = false) {
-      if (!fbUser) return;
+      if (!fbUser || !fb) return;
       if (manual) msg("⏳ 正在與 Firebase 雲端同步...");
       try {
         let needRssReload = false;
 
-        const toolSnap = await getDoc(doc(db, "users", fbUser.uid, "meta", "tool"));
+        const toolSnap = await fb.getDoc(fb.doc(fb.db, "users", fbUser.uid, "meta", "tool"));
         const cloudTool = toolSnap.exists() ? toolSnap.data() : null;
         const cloudToolTs = Number(cloudTool?.updatedAt || 0);
         const localToolTs = getLocalTs();
@@ -330,7 +317,7 @@
           await pushFirebase(ts);
         }
 
-        const cfgSnap = await getDoc(doc(db, "users", fbUser.uid, "meta", "config"));
+        const cfgSnap = await fb.getDoc(fb.doc(fb.db, "users", fbUser.uid, "meta", "config"));
         const cfg = cfgSnap.exists() ? cfgSnap.data() : null;
         let localSources = getSharedSources();
         let localMeta = getSrcMeta();
@@ -345,19 +332,19 @@
             localSources = [...cfg.sources, ...extras].filter((s) => !deleted.has(s.id)).map((s) => ({ ...s, category: normalizeCat(s.category) }));
             localMeta = { updatedAt: cldMeta.updatedAt, deletedIds: [...deleted].slice(-60) };
             if (extras.length || cfg.sources.some((c) => c.category === "cosplay")) {
-              await setDoc(doc(db, "users", fbUser.uid, "meta", "config"), { sources: localSources, sourceMeta: localMeta }, { merge: true });
+              await fb.setDoc(fb.doc(fb.db, "users", fbUser.uid, "meta", "config"), { sources: localSources, sourceMeta: localMeta }, { merge: true });
             }
           } else {
             localSources = localSources.filter((s) => !deleted.has(s.id)).map((s) => ({ ...s, category: normalizeCat(s.category) }));
             localMeta.deletedIds = [...deleted].slice(-60);
-            await setDoc(doc(db, "users", fbUser.uid, "meta", "config"), { sources: localSources, sourceMeta: localMeta }, { merge: true });
+            await fb.setDoc(fb.doc(fb.db, "users", fbUser.uid, "meta", "config"), { sources: localSources, sourceMeta: localMeta }, { merge: true });
           }
 
           localStorage.setItem(SRC_KEY, JSON.stringify(localSources));
           localStorage.setItem(SRC_META_KEY, JSON.stringify(localMeta));
           if (localSources.map((s) => s.url).join("|") !== prevUrls) needRssReload = true;
         } else if (localSources.length) {
-          await setDoc(doc(db, "users", fbUser.uid, "meta", "config"), { sources: localSources, sourceMeta: localMeta }, { merge: true });
+          await fb.setDoc(fb.doc(fb.db, "users", fbUser.uid, "meta", "config"), { sources: localSources, sourceMeta: localMeta }, { merge: true });
         }
 
         if (needRssReload || manual) await sync(manual);
@@ -367,14 +354,37 @@
       }
     }
 
-    onAuthStateChanged(auth, async (user) => {
-      fbUser = user;
-      updG();
-      if (user) await syncFirebase(false);
-    });
+    // 動態載入 Firebase，確保完全離線時頁面與倒數功能仍可獨立啟動
+    async function initFirebase() {
+      try {
+        const [appMod, authMod, fsMod] = await Promise.all([
+          import("https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js"),
+          import("https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js"),
+          import("https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js")
+        ]);
+        const firebaseConfig = {
+          apiKey: "AIzaSyADmsiPXV8K2pTch5_mO5VUFzYTu_210NM",
+          authDomain: "otaku-pulse.firebaseapp.com",
+          projectId: "otaku-pulse",
+          storageBucket: "otaku-pulse.firebasestorage.app",
+          messagingSenderId: "444762943616",
+          appId: "1:444762943616:web:0e8e795c7f8e2edf553665",
+          measurementId: "G-TWE8V2DN2Y"
+        };
+        const fbApp = appMod.initializeApp(firebaseConfig);
+        const auth = authMod.getAuth(fbApp);
+        const db = fsMod.getFirestore(fbApp);
+        fb = { auth, db, ...authMod, ...fsMod };
 
-    await auth.authStateReady?.();
-    getRedirectResult(auth).catch(() => {});
+        authMod.onAuthStateChanged(auth, async (user) => {
+          fbUser = user;
+          updG();
+          if (user) await syncFirebase(false);
+        });
+        await auth.authStateReady?.();
+        authMod.getRedirectResult(auth).catch(() => {});
+      } catch {}
+    }
 
     function events() {
       const now = Date.now(), hid = new Set(S.hidden), map = new Map(), seen = new Set();
@@ -513,8 +523,17 @@
       }
       if (rssSyncing) return;
 
+      // 離線狀態優先讀取 Service Worker 快取中的 events.json 與本機資料庫
       if (!navigator.onLine) {
-        $("badge").textContent = `離線・已快取 ${events().length} 場`;
+        try {
+          const cachedEvents = await fetch("./events.json").then((r) => (r.ok ? r.json() : []));
+          if (Array.isArray(cachedEvents) && cachedEvents.length) {
+            S.cache = [...S.cache, ...cachedEvents];
+            save(false);
+            render();
+          }
+        } catch {}
+        $("badge").textContent = `離線模式・已快取 ${events().length} 場`;
         return;
       }
 
@@ -558,7 +577,7 @@
           S.cache = incoming;
           save(false);
         }
-        $("badge").textContent = `${events().length} 場・共用 RSS ${sources.length} 個`;
+        $("badge").textContent = `${events().length} 場・離線已就緒`;
         render();
       } catch {
         $("badge").textContent = `已顯示快取 ${events().length} 場`;
@@ -575,7 +594,7 @@
       if (e.data?.type === "SYNC_COUNTDOWN") sync(Boolean(e.data.force));
     });
     document.addEventListener("visibilitychange", () => {
-      if (!document.hidden) sync(false);
+      if (!document.hidden && navigator.onLine) sync(false);
     });
 
     window.setCat = (c) => { cat = normalizeCat(c); render(); };
@@ -670,6 +689,12 @@
 
       $("reloadIco").style.transform = `rotate(${reloadClicks * 360}deg)`;
 
+      if (!navigator.onLine) {
+        render();
+        $("badge").textContent = `離線模式・已載入本機快取 ${events().length} 場`;
+        return;
+      }
+
       try {
         const regs = await navigator.serviceWorker?.getRegistrations?.();
         regs?.forEach((r) => r.update().catch(() => {}));
@@ -689,20 +714,28 @@
 
     $("addBtn").onclick = () => ui("aModal", 1);
     $("gBtn").onclick = async () => {
+      if (!navigator.onLine && !fbUser) {
+        alert("目前為離線狀態，連線後即可登入 Google 帳號同步。");
+        return;
+      }
+      if (!fb) {
+        alert("雲端模組尚未就緒，請確認網路連線後重試。");
+        return;
+      }
       if (!fbUser) {
         if (loggingIn) return;
         loggingIn = true;
         $("gTxt").textContent = "登入中...";
         try {
-          const provider = new GoogleAuthProvider();
+          const provider = new fb.GoogleAuthProvider();
           provider.setCustomParameters({ prompt: "select_account" });
-          await signInWithPopup(auth, provider);
+          await fb.signInWithPopup(fb.auth, provider);
         } catch (e) {
           const code = e?.code || "";
           if (code === "auth/popup-blocked" || code === "auth/operation-not-supported-in-this-environment") {
-            const provider = new GoogleAuthProvider();
+            const provider = new fb.GoogleAuthProvider();
             provider.setCustomParameters({ prompt: "select_account" });
-            await signInWithRedirect(auth, provider);
+            await fb.signInWithRedirect(fb.auth, provider);
             return;
           }
           if (code !== "auth/cancelled-popup-request" && code !== "auth/popup-closed-by-user") {
@@ -720,8 +753,8 @@
     };
     $("gSyncNow").onclick = () => syncFirebase(true);
     $("gOut").onclick = async () => {
-      if (confirm(`確定登出 ${fbUser?.email || "Google 帳號"} 嗎？`)) {
-        await signOut(auth);
+      if (fb && confirm(`確定登出 ${fbUser?.email || "Google 帳號"} 嗎？`)) {
+        await fb.signOut(fb.auth);
         ui("gModal", 0);
       }
     };
@@ -792,10 +825,14 @@
       if (e.key === SRC_KEY || e.key === "cached_articles_v2") sync(true);
     });
     window.addEventListener("online", () => { sync(true); syncFirebase(false); });
-    window.addEventListener("offline", () => ($("badge").textContent = `離線・已快取 ${events().length} 場`));
+    window.addEventListener("offline", () => {
+      render();
+      $("badge").textContent = `離線模式・已快取 ${events().length} 場`;
+    });
 
     updG();
     sync(false);
+    initFirebase();
     setInterval(tick, 1000);
   </script>
 </body>
