@@ -232,3 +232,366 @@ dialog::backdrop { background: rgba(3, 5, 9, 0.84); backdrop-filter: blur(6px); 
 .reader-content { display: flex; flex-direction: column; gap: 15px; font-size: var(--reader-size, 0.96rem); line-height: 1.85; letter-spacing: 0.01em; color: #cbd5e1; }
 .reader-content h3 { font-size: 1.04em; font-weight: 800; color: #f1f5f9; margin-top: 6px; padding-left: 10px; border-left: 2px solid var(--anime); }
 .reader-notice { font-size: 0.78rem; color: var(--muted); background: rgba(255, 255, 255, 0.03); border: 1px solid var(--line); border-radius: 11px; padding: 11px 13px; line-height: 1.6; }
+/* =========================================================
+   扁平化質感與適度膠囊按鈕覆蓋樣式
+   ========================================================= */
+
+:root {
+  --bg-base: #08090d;
+  --bg-surface: #101218;
+  --bg-elevated: #161922;
+  --bg-hover: #1d212d;
+  --border-hairline: rgba(255, 255, 255, 0.07);
+  --border-subtle: rgba(255, 255, 255, 0.12);
+  --text-main: #f1f5f9;
+  --text-sub: #94a3b8;
+  --text-muted: #64748b;
+  --accent-sky: #38bdf8;
+  --accent-indigo: #818cf8;
+}
+
+/* 1. 消除全域陰影、漸層與懸浮立體位移 */
+body {
+  background: var(--bg-base) !important;
+  color: var(--text-main) !important;
+  -webkit-font-smoothing: antialiased;
+}
+
+.app-header,
+.news-card,
+.skeleton-card,
+.empty-card,
+.favorites-toolbar,
+.google-search-notice,
+.status-banner,
+.pill-btn,
+.icon-btn,
+.auth-pill-btn,
+.tab,
+.btn-top,
+.modal-shell,
+.reader-shell,
+.rss-source-item,
+.sync-status-bar {
+  box-shadow: none !important;
+  text-shadow: none !important;
+}
+
+.news-card:hover,
+.pill-btn:hover,
+.icon-btn:hover,
+.auth-pill-btn:hover,
+.tab:hover,
+.btn-top:hover {
+  transform: none !important;
+}
+
+/* 2. 頂部導覽與搜尋列平面化 */
+.app-header {
+  background: rgba(8, 9, 13, 0.88) !important;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--border-hairline) !important;
+}
+
+.brand-dot {
+  background: var(--accent-sky) !important;
+  box-shadow: none !important;
+}
+
+.hz-badge {
+  background: rgba(255, 255, 255, 0.04) !important;
+  border: 1px solid var(--border-hairline) !important;
+  border-radius: 9999px !important;
+  color: var(--text-muted) !important;
+  font-size: 11px !important;
+  padding: 2px 8px !important;
+}
+
+#search-input {
+  background: var(--bg-surface) !important;
+  border: 1px solid var(--border-hairline) !important;
+  border-radius: 9999px !important;
+  color: var(--text-main) !important;
+  padding: 8px 36px 8px 15px !important;
+  font-size: 0.86rem !important;
+  transition: border-color 0.18s ease, background-color 0.18s ease;
+}
+
+#search-input:focus {
+  background: var(--bg-elevated) !important;
+  border-color: rgba(56, 189, 248, 0.4) !important;
+}
+
+#btn-clear-search {
+  border-radius: 9999px !important;
+  background: rgba(255, 255, 255, 0.06) !important;
+  color: var(--text-sub) !important;
+  width: 22px !important;
+  height: 22px !important;
+}
+
+/* 3. 按鈕適度膠囊化（克制高度與水平留白） */
+.tab {
+  border-radius: 9999px !important;
+  height: 31px !important;
+  padding: 0 13px !important;
+  font-size: 0.82rem !important;
+  font-weight: 500 !important;
+  line-height: 1 !important;
+  background: rgba(255, 255, 255, 0.03) !important;
+  border: 1px solid transparent !important;
+  color: var(--text-sub) !important;
+  transition: background-color 0.16s ease, color 0.16s ease;
+}
+
+.tab:hover {
+  background: rgba(255, 255, 255, 0.07) !important;
+  color: var(--text-main) !important;
+}
+
+.tab.active {
+  background: #f1f5f9 !important;
+  color: #08090d !important;
+  font-weight: 600 !important;
+}
+
+.auth-pill-btn {
+  border-radius: 9999px !important;
+  height: 30px !important;
+  padding: 0 12px !important;
+  font-size: 0.78rem !important;
+  font-weight: 500 !important;
+  background: var(--bg-surface) !important;
+  border: 1px solid var(--border-subtle) !important;
+  color: var(--text-main) !important;
+  gap: 6px !important;
+}
+
+.auth-pill-btn:hover {
+  background: var(--bg-hover) !important;
+}
+
+.icon-btn {
+  border-radius: 9999px !important;
+  width: 30px !important;
+  height: 30px !important;
+  padding: 0 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  background: var(--bg-surface) !important;
+  border: 1px solid var(--border-hairline) !important;
+  color: var(--text-sub) !important;
+  font-size: 0.85rem !important;
+}
+
+.icon-btn:hover {
+  background: var(--bg-hover) !important;
+  color: var(--text-main) !important;
+}
+
+.pill-btn,
+.status-sync-btn,
+.google-web-btn {
+  border-radius: 9999px !important;
+  height: 28px !important;
+  padding: 0 12px !important;
+  font-size: 0.76rem !important;
+  font-weight: 500 !important;
+  line-height: 1 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 5px !important;
+  background: rgba(255, 255, 255, 0.04) !important;
+  border: 1px solid var(--border-hairline) !important;
+  color: var(--text-sub) !important;
+  transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+}
+
+.pill-btn:hover,
+.status-sync-btn:hover {
+  background: rgba(255, 255, 255, 0.09) !important;
+  border-color: var(--border-subtle) !important;
+  color: var(--text-main) !important;
+}
+
+.pill-btn.is-saved {
+  background: rgba(56, 189, 248, 0.12) !important;
+  border-color: rgba(56, 189, 248, 0.28) !important;
+  color: #7dd3fc !important;
+}
+
+.pill-btn.is-read {
+  background: rgba(129, 140, 248, 0.12) !important;
+  border-color: rgba(129, 140, 248, 0.28) !important;
+  color: #c7d2fe !important;
+}
+
+.pill-btn.is-sync {
+  background: rgba(255, 255, 255, 0.05) !important;
+  border-color: var(--border-subtle) !important;
+  color: var(--text-main) !important;
+}
+
+.pill-btn.is-danger {
+  background: rgba(244, 63, 94, 0.1) !important;
+  border-color: rgba(244, 63, 94, 0.24) !important;
+  color: #fda4af !important;
+}
+
+.pill-btn.is-origin {
+  background: transparent !important;
+  border-color: transparent !important;
+  padding: 0 8px !important;
+  color: var(--text-muted) !important;
+}
+
+.pill-btn.is-origin:hover {
+  background: rgba(255, 255, 255, 0.05) !important;
+  color: var(--text-main) !important;
+}
+
+.btn-top {
+  border-radius: 9999px !important;
+  width: 38px !important;
+  height: 38px !important;
+  background: var(--bg-elevated) !important;
+  border: 1px solid var(--border-subtle) !important;
+  color: var(--text-main) !important;
+}
+
+/* 4. 已收藏子分類膠囊列 */
+.saved-subtabs {
+  background: var(--bg-surface) !important;
+  border: 1px solid var(--border-hairline) !important;
+  border-radius: 9999px !important;
+  padding: 3px !important;
+  gap: 4px !important;
+}
+
+.saved-subtab {
+  border-radius: 9999px !important;
+  height: 30px !important;
+  padding: 0 14px !important;
+  font-size: 0.8rem !important;
+  font-weight: 500 !important;
+  color: var(--text-sub) !important;
+}
+
+.saved-subtab.active {
+  background: #f1f5f9 !important;
+  color: #08090d !important;
+  font-weight: 600 !important;
+}
+
+/* 5. 卡片、標籤與狀態列高質感平面化 */
+.status-banner,
+.favorites-toolbar,
+.google-search-notice {
+  background: var(--bg-surface) !important;
+  border: 1px solid var(--border-hairline) !important;
+  border-radius: 14px !important;
+  padding: 9px 14px !important;
+  font-size: 0.78rem !important;
+  color: var(--text-sub) !important;
+}
+
+.news-card,
+.skeleton-card,
+.empty-card {
+  background: var(--bg-surface) !important;
+  border: 1px solid var(--border-hairline) !important;
+  border-left-width: 1px !important;
+  border-radius: 18px !important;
+  padding: 16px 18px !important;
+  transition: background-color 0.18s ease, border-color 0.18s ease;
+}
+
+.news-card:hover {
+  background: #13161f !important;
+  border-color: var(--border-subtle) !important;
+}
+
+.news-card.is-saved {
+  border-color: rgba(56, 189, 248, 0.24) !important;
+}
+
+.cat-pill,
+.info-pill {
+  border-radius: 9999px !important;
+  padding: 2px 9px !important;
+  font-size: 0.7rem !important;
+  font-weight: 500 !important;
+  background: rgba(255, 255, 255, 0.05) !important;
+  border: 1px solid var(--border-hairline) !important;
+}
+
+.card-anime .cat-pill {
+  background: rgba(56, 189, 248, 0.1) !important;
+  border-color: rgba(56, 189, 248, 0.22) !important;
+  color: #7dd3fc !important;
+}
+
+.card-jpop .cat-pill {
+  background: rgba(251, 191, 36, 0.1) !important;
+  border-color: rgba(251, 191, 36, 0.22) !important;
+  color: #fcd34d !important;
+}
+
+.card-title {
+  font-size: 0.98rem !important;
+  font-weight: 600 !important;
+  letter-spacing: -0.01em;
+  line-height: 1.48 !important;
+  color: var(--text-main) !important;
+}
+
+.card-summary {
+  color: var(--text-sub) !important;
+  font-size: 0.83rem !important;
+  line-height: 1.55 !important;
+}
+
+.card-footer {
+  border-top: 1px solid var(--border-hairline) !important;
+  padding-top: 11px !important;
+  margin-top: 12px !important;
+}
+
+.saved-cd-cell {
+  background: var(--bg-base) !important;
+  border: 1px solid var(--border-hairline) !important;
+  border-radius: 12px !important;
+}
+
+/* 6. 設定視窗與離線閱讀器平面化 */
+.modal-shell,
+.reader-shell {
+  background: var(--bg-surface) !important;
+  border: 1px solid var(--border-subtle) !important;
+  border-radius: 22px !important;
+}
+
+.modal-header,
+.reader-header {
+  background: rgba(16, 18, 24, 0.92) !important;
+  border-bottom: 1px solid var(--border-hairline) !important;
+}
+
+.reader-footer {
+  background: rgba(16, 18, 24, 0.92) !important;
+  border-top: 1px solid var(--border-hairline) !important;
+}
+
+.rss-source-item {
+  background: var(--bg-base) !important;
+  border: 1px solid var(--border-hairline) !important;
+  border-radius: 14px !important;
+}
+
+#rss-modal label.pill-btn {
+  cursor: pointer;
+}
+
