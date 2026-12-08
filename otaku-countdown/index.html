@@ -25,6 +25,7 @@
     .btn:hover { background: rgba(255,255,255,.1); }
     .btn-p { background: #4f46e5; border-color: transparent; color: #fff; font-weight: 600; }
     .btn-p:hover { background: #6366f1; }
+    .btn-saved { background: rgba(56, 189, 248, .15); border-color: rgba(56, 189, 248, .38); color: #7dd3fc; font-weight: 600; }
     .inp { width: 100%; border: 1px solid rgba(255,255,255,.1); background: #09090b; border-radius: .75rem; padding: .5rem .75rem; color: #fff; outline: none; }
     .modal { position: fixed; inset: 0; z-index: 50; display: none; align-items: center; justify-content: center; background: rgba(0,0,0,.8); padding: 1rem; backdrop-filter: blur(4px); }
     .modal.open { display: flex; }
@@ -104,7 +105,7 @@
         </div>
         <button id="gOut" class="btn">登出</button>
       </div>
-      <p class="text-zinc-400 leading-relaxed">與「ACG × J-POP 速報」共用同一個 Firebase 帳號，場次與 RSS 訂閱來源皆會自動即時同步。</p>
+      <p class="text-zinc-400 leading-relaxed">與「ACG × J-POP 速報」共用同一個 Firebase 帳號，已收藏場次與 RSS 訂閱來源皆會自動同步。</p>
       <button id="gSyncNow" class="btn btn-p mt-3 w-full py-2.5 text-xs">↻ 立即與雲端同步</button>
       <p id="gMsg" class="mt-2 hidden text-[11px]"></p>
       <div class="mt-4 flex items-center justify-between border-t border-white/[0.08] pt-3">
@@ -168,15 +169,18 @@
     navigator.serviceWorker?.register("./sw.js").then((reg) => reg.update().catch(() => {})).catch(() => {});
 
     const $ = (id) => document.getElementById(id);
+    const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
     const ui = (id, s) => $(id).classList.toggle("open", !!s);
     window.ui = ui;
 
+    const IS_EMBED = document.documentElement.classList.contains("is-embed");
     const normalizeCat = (c) => (c === "cosplay" ? "anime" : c);
 
     const CATS = {
       all: { l: "全部" },
       anime: { l: "動漫展會", c: "bg-sky-500/10 text-sky-300 border-sky-500/25" },
-      jpop: { l: "J-POP 公演", c: "bg-amber-500/10 text-amber-300 border-amber-500/25" }
+      jpop: { l: "J-POP 公演", c: "bg-amber-500/10 text-amber-300 border-amber-500/25" },
+      saved: { l: "已收藏" }
     };
     const TZS = [["event", "當地時間"], ["Asia/Taipei", "台灣 +8"], ["Asia/Tokyo", "日本 +9"]];
 
@@ -222,9 +226,36 @@
       return { id: `custom-${Date.now()}-${idx}`, category, name: host, url };
     }
 
-    let S = Object.assign({ custom: [], hidden: [], cache: [], csv: "" }, readJson("otaku_v4", {}));
+    function loadStorageState() {
+      const raw = readJson("otaku_v4", {});
+      return {
+        custom: Array.isArray(raw.custom) ? raw.custom : [],
+        hidden: Array.isArray(raw.hidden) ? raw.hidden : [],
+        saved: Array.isArray(raw.saved) ? raw.saved : [],
+        csv: typeof raw.csv === "string" ? raw.csv : ""
+      };
+    }
+
+    function mergeSavedLists(a = [], b = []) {
+      const map = new Map();
+      [...a, ...b].forEach((it) => {
+        if (!it?.id || !it?.targetIso) return;
+        const prev = map.get(it.id);
+        if (!prev || (it.savedAt || 0) >= (prev.savedAt || 0)) {
+          map.set(it.id, { ...it, category: normalizeCat(it.category) });
+        }
+      });
+      return [...map.values()].sort((x, y) => (y.savedAt || 0) - (x.savedAt || 0));
+    }
+
+    // S 僅保存個人自訂、隱藏、已收藏場次，不將全部活動快取進 localStorage
+    let S = loadStorageState();
+    let liveCache = [];
     let cat = "all", tz = "event", fbUser = null, pushTimer = null, rssSyncing = false, syncAc = null, loggingIn = false;
     let fb = null;
+
+    // 清除舊版的全量活動快取
+    save(false);
 
     const msg = (t, err = false) => {
       const e = $("gMsg");
@@ -233,7 +264,7 @@
     };
 
     const packCloudStorage = () => ({
-      otaku_v4: JSON.stringify({ custom: S.custom, hidden: S.hidden, csv: S.csv })
+      otaku_v4: JSON.stringify({ custom: S.custom, hidden: S.hidden, saved: S.saved, csv: S.csv })
     });
 
     async function pushFirebase(ts) {
@@ -243,17 +274,29 @@
       } catch {}
     }
 
-    function save(pushCloud = false) {
-      const now = Date.now();
-      if (Array.isArray(S.cache)) {
-        S.cache = S.cache.filter((x) => x?.targetIso && new Date(x.targetIso).getTime() > now);
+    function notifyParentSaved() {
+      if (IS_EMBED) {
+        try { window.parent?.postMessage({ type: "OTAKU_SAVED_UPDATED", count: S.saved.length }, "*"); } catch {}
       }
-      try { localStorage.setItem("otaku_v4", JSON.stringify(S)); } catch {}
+    }
+
+    function save(pushCloud = false) {
+      try {
+        localStorage.setItem("otaku_v4", JSON.stringify({
+          custom: S.custom,
+          hidden: S.hidden,
+          saved: S.saved,
+          csv: S.csv
+        }));
+      } catch {}
+      notifyParentSaved();
       if (pushCloud) {
         const ts = Date.now();
         setLocalTs(ts);
-        clearTimeout(pushTimer);
-        pushTimer = setTimeout(() => pushFirebase(ts), 400);
+        if (!IS_EMBED) {
+          clearTimeout(pushTimer);
+          pushTimer = setTimeout(() => pushFirebase(ts), 400);
+        }
       }
     }
 
@@ -301,16 +344,31 @@
         const cloudToolTs = Number(cloudTool?.updatedAt || 0);
         const localToolTs = getLocalTs();
 
-        if (cloudTool?.storage?.otaku_v4 && cloudToolTs > localToolTs) {
+        if (cloudTool?.storage?.otaku_v4) {
           const parsed = JSON.parse(cloudTool.storage.otaku_v4);
-          S = Object.assign(S, {
-            custom: Array.isArray(parsed.custom) ? parsed.custom : [],
-            hidden: Array.isArray(parsed.hidden) ? parsed.hidden : [],
-            csv: typeof parsed.csv === "string" ? parsed.csv : S.csv
-          });
-          setLocalTs(cloudToolTs);
-          save(false);
-          needRssReload = true;
+          const cloudSaved = Array.isArray(parsed.saved) ? parsed.saved : [];
+          const mergedSaved = cloudToolTs > localToolTs
+            ? mergeSavedLists(cloudSaved, S.saved)
+            : mergeSavedLists(S.saved, cloudSaved);
+
+          if (cloudToolTs > localToolTs) {
+            S = {
+              custom: Array.isArray(parsed.custom) ? parsed.custom : [],
+              hidden: Array.isArray(parsed.hidden) ? parsed.hidden : [],
+              saved: mergedSaved,
+              csv: typeof parsed.csv === "string" ? parsed.csv : S.csv
+            };
+            setLocalTs(cloudToolTs);
+            save(false);
+            needRssReload = true;
+          } else {
+            S.saved = mergedSaved;
+            const ts = localToolTs || Date.now();
+            setLocalTs(ts);
+            save(false);
+            await pushFirebase(ts);
+          }
+          render();
         } else {
           const ts = localToolTs || Date.now();
           setLocalTs(ts);
@@ -348,13 +406,12 @@
         }
 
         if (needRssReload || manual) await sync(manual);
-        if (manual) msg(`✅ 已與雲端同步（共用 RSS ${localSources.length} 個）`);
+        if (manual) msg(`✅ 已與雲端同步（已收藏 ${S.saved.length} 場）`);
       } catch (e) {
         if (manual) msg(`❌ 同步失敗：${e?.message || "請檢查權限"}`, true);
       }
     }
 
-    // 動態載入 Firebase，確保完全離線時頁面與倒數功能仍可獨立啟動
     async function initFirebase() {
       try {
         const [appMod, authMod, fsMod] = await Promise.all([
@@ -379,7 +436,7 @@
         authMod.onAuthStateChanged(auth, async (user) => {
           fbUser = user;
           updG();
-          if (user) await syncFirebase(false);
+          if (user && !IS_EMBED) await syncFirebase(false);
         });
         await auth.authStateReady?.();
         authMod.getRedirectResult(auth).catch(() => {});
@@ -388,13 +445,20 @@
 
     function events() {
       const now = Date.now(), hid = new Set(S.hidden), map = new Map(), seen = new Set();
-      [...BASE, ...S.cache, ...S.custom].forEach((r) => {
-        if (!r?.targetIso || hid.has(r.id)) return;
+      const savedIds = new Set(S.saved.map((x) => x.id));
+      // 離線時僅載入已收藏與自訂場次；連線時才顯示全部即時場次
+      const pool = navigator.onLine
+        ? [...BASE, ...liveCache, ...S.custom, ...S.saved]
+        : [...S.custom, ...S.saved];
+
+      pool.forEach((r) => {
+        if (!r?.targetIso || (hid.has(r.id) && !savedIds.has(r.id))) return;
         const isBase = BASE.some((d) => d.id === r.id);
-        if (!r.isCustom && !isBase && (!ok(`${r.title} ${r.note || ""}`) || new Date(r.targetIso) < now)) return;
+        const isSaved = savedIds.has(r.id);
+        if (!r.isCustom && !isBase && !isSaved && (!ok(`${r.title} ${r.note || ""}`) || new Date(r.targetIso) < now)) return;
         const title = clean(r.title), venue = (r.venue || "").replace(/^[台灣日本]會場（詳見原文）$/, "");
         const k = `${title.replace(/[\s【】「」()（）《》・\-]/g, "").slice(0, 12)}_${r.targetIso.slice(0, 10)}`;
-        if (seen.has(k) && !map.has(r.id)) return;
+        if (seen.has(k) && !map.has(r.id) && !isSaved) return;
         seen.add(k);
         map.set(r.id, { ...r, category: normalizeCat(r.category), title, venue });
       });
@@ -507,13 +571,17 @@
     }
 
     async function sync(force = false) {
+      if (!navigator.onLine) {
+        liveCache = [];
+        render();
+        $("badge").textContent = `離線模式・僅顯示已收藏 ${S.saved.length} 場`;
+        return;
+      }
+
       const mainCached = readJson("cached_articles_v2", []);
       if (Array.isArray(mainCached) && mainCached.length) {
         const instantRss = parseRss(mainCached, "shared-cache");
-        if (instantRss.length) {
-          S.cache = [...S.cache, ...instantRss];
-          save(false);
-        }
+        if (instantRss.length) liveCache = [...liveCache, ...instantRss];
       }
       render();
 
@@ -523,24 +591,10 @@
       }
       if (rssSyncing) return;
 
-      // 離線狀態優先讀取 Service Worker 快取中的 events.json 與本機資料庫
-      if (!navigator.onLine) {
-        try {
-          const cachedEvents = await fetch("./events.json").then((r) => (r.ok ? r.json() : []));
-          if (Array.isArray(cachedEvents) && cachedEvents.length) {
-            S.cache = [...S.cache, ...cachedEvents];
-            save(false);
-            render();
-          }
-        } catch {}
-        $("badge").textContent = `離線模式・已快取 ${events().length} 場`;
-        return;
-      }
-
       const ac = new AbortController();
       syncAc = ac;
       rssSyncing = true;
-      $("badge").textContent = force ? "正在重新抓取情報..." : "同步共用情報中...";
+      $("badge").textContent = force ? "正在重新抓取情報..." : "同步即時情報中...";
 
       try {
         const sources = getSharedSources().filter((s) => s?.url);
@@ -572,15 +626,12 @@
         const csv = csvRes.status === "fulfilled" && Array.isArray(csvRes.value) ? csvRes.value : [];
         const freshCached = parseRss(readJson("cached_articles_v2", []), "shared-cache");
 
-        const incoming = [...rem, ...liveRss, ...mainFeedItems, ...freshCached, ...csv];
-        if (incoming.length) {
-          S.cache = incoming;
-          save(false);
-        }
-        $("badge").textContent = `${events().length} 場・離線已就緒`;
+        // 僅存入記憶體變數 liveCache，不寫入 localStorage
+        liveCache = [...rem, ...liveRss, ...mainFeedItems, ...freshCached, ...csv];
+        $("badge").textContent = `${events().length} 場・已收藏 ${S.saved.length} 場`;
         render();
       } catch {
-        $("badge").textContent = `已顯示快取 ${events().length} 場`;
+        $("badge").textContent = `${events().length} 場・已收藏 ${S.saved.length} 場`;
       } finally {
         if (syncAc === ac) {
           rssSyncing = false;
@@ -589,23 +640,31 @@
       }
     }
 
-    window.syncCountdown = (force = false) => sync(force);
-    window.addEventListener("message", (e) => {
-      if (e.data?.type === "SYNC_COUNTDOWN") sync(Boolean(e.data.force));
-    });
-    document.addEventListener("visibilitychange", () => {
-      if (!document.hidden && navigator.onLine) sync(false);
-    });
+    function toggleSaveEvent(id) {
+      const idx = S.saved.findIndex((x) => x.id === id);
+      if (idx !== -1) {
+        S.saved.splice(idx, 1);
+      } else {
+        const target = events().find((x) => x.id === id);
+        if (!target) return;
+        S.saved.unshift({ ...target, category: normalizeCat(target.category), savedAt: Date.now() });
+      }
+      save(true);
+      $("badge").textContent = navigator.onLine
+        ? `${events().length} 場・已收藏 ${S.saved.length} 場`
+        : `離線模式・僅顯示已收藏 ${S.saved.length} 場`;
+      render();
+    }
 
-    window.setCat = (c) => { cat = normalizeCat(c); render(); };
-    window.setTz = (z) => { tz = z; render(); };
-    window.hide = (id) => {
+    function hideEvent(id) {
       S.hidden = [...new Set([...S.hidden, id])];
       S.custom = S.custom.filter((e) => e.id !== id);
+      S.saved = S.saved.filter((e) => e.id !== id);
       save(true);
       render();
-    };
-    window.ics = (id) => {
+    }
+
+    function downloadIcs(id) {
       const ev = events().find((x) => x.id === id);
       if (!ev) return;
       const s = new Date(ev.targetIso), u = (d) => d.toISOString().replace(/[-:]/g, "").split(".")[0] + "Z";
@@ -613,42 +672,92 @@
       a.href = URL.createObjectURL(new Blob([["BEGIN:VCALENDAR", "VERSION:2.0", "BEGIN:VEVENT", `UID:${ev.id}`, `DTSTAMP:${u(new Date())}`, `DTSTART:${u(s)}`, `DTEND:${u(new Date(+s + 72e5))}`, `SUMMARY:${ev.title}`, `LOCATION:${ev.venue || ev.city}`, "END:VEVENT", "END:VCALENDAR"].join("\r\n")], { type: "text/calendar" }));
       a.download = `${ev.id}.ics`;
       a.click();
+    }
+
+    window.syncCountdown = (force = false) => sync(force);
+    window.addEventListener("message", (e) => {
+      if (e.data?.type === "SYNC_COUNTDOWN") sync(Boolean(e.data.force));
+      if (e.data?.type === "RELOAD_STORAGE") {
+        S = loadStorageState();
+        render();
+      }
+    });
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden && navigator.onLine) sync(false);
+    });
+
+    window.setCat = (c) => { cat = normalizeCat(c); render(); };
+    window.setTz = (z) => { tz = z; render(); };
+
+    $("grid").onclick = (e) => {
+      const btn = e.target.closest("[data-act]");
+      if (!btn) return;
+      const { act, id } = btn.dataset;
+      if (act === "save") toggleSaveEvent(id);
+      if (act === "hide") hideEvent(id);
+      if (act === "ics") downloadIcs(id);
     };
 
     function render() {
-      const all = events(), list = all.filter((e) => cat === "all" || e.category === cat);
+      const all = events();
+      const savedSet = new Set(S.saved.map((x) => x.id));
+      const list = cat === "saved"
+        ? S.saved.map((x) => ({ ...x, category: normalizeCat(x.category) }))
+        : all.filter((e) => cat === "all" || e.category === cat);
       const rssCount = all.filter((e) => String(e.id).startsWith("rss-")).length;
 
       $("cats").innerHTML = Object.entries(CATS).map(([k, v]) => {
-        const n = k === "all" ? all.length : all.filter((e) => e.category === k).length;
+        const n = k === "all"
+          ? all.length
+          : k === "saved"
+            ? S.saved.length
+            : all.filter((e) => e.category === k).length;
         return `<button onclick="setCat('${k}')" class="shrink-0 rounded-full px-3 py-1 text-xs transition ${cat === k ? "bg-white font-semibold text-zinc-950" : "bg-white/[0.05] font-medium text-zinc-400"}">${v.l} <span class="ml-0.5 opacity-60">${n}</span></button>`;
       }).join("");
 
       $("tzBar").innerHTML = TZS.map(([k, l]) => `<button onclick="setTz('${k}')" class="rounded-lg px-2.5 py-1 transition ${tz === k ? "bg-zinc-700/80 font-semibold text-white" : "font-medium text-zinc-400"}">${l}</button>`).join("");
-      $("sum").textContent = `${CATS[cat].l}・${list.length} 場（含 RSS ${rssCount} 場）`;
+      $("sum").textContent = cat === "saved"
+        ? `已收藏・${list.length} 場（離線可用）`
+        : `${CATS[cat].l}・${list.length} 場（含 RSS ${rssCount} 場）`;
+
+      if (!list.length) {
+        $("grid").innerHTML = `<div class="col-span-full rounded-3xl border border-white/[0.08] bg-zinc-900/75 p-8 text-center text-xs text-zinc-400">${
+          cat === "saved"
+            ? "尚無收藏的倒數場次，點擊卡片右下角「收藏」即可離線保存並同步至雲端"
+            : !navigator.onLine
+              ? "目前為離線模式，僅顯示已收藏的倒數場次"
+              : "目前暫無符合條件的場次"
+        }</div>`;
+        tick();
+        return;
+      }
 
       $("grid").innerHTML = list.map((ev) => {
         const m = CATS[ev.category] || CATS.anime, url = ev.sourceUrl || `https://www.google.com/search?q=${encodeURIComponent(ev.title)}`;
         const place = ev.venue ? `${ev.venue}（${ev.city}）` : `${ev.city}（詳見官方情報）`;
         const map = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(ev.venue ? `${ev.venue} ${ev.city}` : `${ev.title} ${ev.city}`)}`;
-        return `<article class="flex flex-col justify-between rounded-3xl border border-white/[0.08] bg-zinc-900/75 p-5" data-iso="${ev.targetIso}">
+        const isSaved = savedSet.has(ev.id);
+        return `<article class="flex flex-col justify-between rounded-3xl border ${isSaved ? "border-sky-500/30" : "border-white/[0.08]"} bg-zinc-900/75 p-5" data-iso="${esc(ev.targetIso)}">
           <div>
             <div class="mb-2.5 flex items-center justify-between gap-2">
               <span class="rounded-full border px-2.5 py-0.5 text-[11px] font-medium ${m.c}">${m.l}</span>
               <div class="flex items-center gap-1.5">
-                <span class="rounded-md bg-white/[0.05] px-2 py-0.5 text-[11px] text-zinc-300">${ev.stageLabel}</span>
-                <button onclick="hide('${ev.id}')" class="rounded-md px-1.5 py-0.5 text-[11px] text-zinc-500 hover:bg-white/10 hover:text-zinc-200">✕</button>
+                <span class="rounded-md bg-white/[0.05] px-2 py-0.5 text-[11px] text-zinc-300">${esc(ev.stageLabel)}</span>
+                <button data-act="hide" data-id="${esc(ev.id)}" class="rounded-md px-1.5 py-0.5 text-[11px] text-zinc-500 hover:bg-white/10 hover:text-zinc-200">✕</button>
               </div>
             </div>
-            <h2 class="text-base font-bold leading-snug text-white">${ev.title}</h2>
+            <h2 class="text-base font-bold leading-snug text-white">${esc(ev.title)}</h2>
             <p class="mt-2.5 text-xs text-zinc-300"><span class="mr-1.5 text-zinc-500">時間</span>${fmt(ev.targetIso, ev)}</p>
-            <p class="mt-1 text-xs text-zinc-300"><span class="mr-1.5 text-zinc-500">地點</span>${place}</p>
+            <p class="mt-1 text-xs text-zinc-300"><span class="mr-1.5 text-zinc-500">地點</span>${esc(place)}</p>
           </div>
           <div class="mt-4">
             <div class="cd"></div>
-            <div class="mt-3.5 flex items-center justify-between border-t border-white/[0.06] pt-3 text-xs">
-              <div class="flex gap-3.5"><a href="${map}" target="_blank" class="font-medium text-indigo-400">地圖導航</a><a href="${url}" target="_blank" class="font-medium text-zinc-400 hover:text-white">官方情報</a></div>
-              <button onclick="ics('${ev.id}')" class="btn">＋ 行事曆</button>
+            <div class="mt-3.5 flex flex-wrap items-center justify-between gap-2 border-t border-white/[0.06] pt-3 text-xs">
+              <div class="flex gap-3"><a href="${esc(map)}" target="_blank" class="font-medium text-indigo-400">地圖導航</a><a href="${esc(url)}" target="_blank" class="font-medium text-zinc-400 hover:text-white">官方情報</a></div>
+              <div class="flex items-center gap-1.5">
+                <button data-act="save" data-id="${esc(ev.id)}" class="btn ${isSaved ? "btn-saved" : ""}">${isSaved ? "★ 已收藏" : "☆ 收藏"}</button>
+                <button data-act="ics" data-id="${esc(ev.id)}" class="btn">＋ 行事曆</button>
+              </div>
             </div>
           </div>
         </article>`;
@@ -657,7 +766,9 @@
     }
 
     function tick() {
-      const now = Date.now(), next = events().filter((e) => cat === "all" || e.category === cat).find((e) => new Date(e.targetIso) > now);
+      const now = Date.now();
+      const pool = cat === "saved" ? S.saved : events().filter((e) => cat === "all" || e.category === cat);
+      const next = pool.find((e) => new Date(e.targetIso) > now);
       if (tz === "event") {
         $("liveClk").textContent = "";
       } else {
@@ -670,7 +781,7 @@
         const d = new Date(next.targetIso) - now;
         $("spotTag").textContent = `距離下一場【${CATS[cat].l}】還有`;
         $("spotTitle").textContent = next.title;
-        $("spotMeta").innerHTML = `${next.venue || next.city} ・ ${fmt(next.targetIso, next)}`;
+        $("spotMeta").innerHTML = `${esc(next.venue || next.city)} ・ ${fmt(next.targetIso, next)}`;
         $("spotTime").textContent = `${Math.floor(d / 864e5)}天 ${String(Math.floor(d % 864e5 / 36e5)).padStart(2, "0")}時 ${String(Math.floor(d % 36e5 / 6e4)).padStart(2, "0")}分 ${String(Math.floor(d % 6e4 / 1e3)).padStart(2, "0")}秒`;
       }
       document.querySelectorAll("article[data-iso]").forEach((el) => {
@@ -691,7 +802,7 @@
 
       if (!navigator.onLine) {
         render();
-        $("badge").textContent = `離線模式・已載入本機快取 ${events().length} 場`;
+        $("badge").textContent = `離線模式・僅顯示已收藏 ${S.saved.length} 場`;
         return;
       }
 
@@ -709,7 +820,7 @@
       }
 
       await sync(true);
-      if (fbUser) await syncFirebase(false);
+      if (fbUser && !IS_EMBED) await syncFirebase(false);
     };
 
     $("addBtn").onclick = () => ui("aModal", 1);
@@ -759,14 +870,17 @@
       }
     };
     $("cpCode").onclick = () => {
-      navigator.clipboard?.writeText(btoa(encodeURIComponent(JSON.stringify({ custom: S.custom, hidden: S.hidden }))));
+      navigator.clipboard?.writeText(btoa(encodeURIComponent(JSON.stringify({ custom: S.custom, hidden: S.hidden, saved: S.saved }))));
       msg("✅ 已複製備份碼！");
     };
     $("imCode").onclick = () => {
       try {
         const c = prompt("貼上備份碼：");
         if (c) {
-          Object.assign(S, JSON.parse(decodeURIComponent(atob(c.trim()))));
+          const d = JSON.parse(decodeURIComponent(atob(c.trim())));
+          S.custom = Array.isArray(d.custom) ? d.custom : S.custom;
+          S.hidden = Array.isArray(d.hidden) ? d.hidden : S.hidden;
+          if (Array.isArray(d.saved)) S.saved = mergeSavedLists(S.saved, d.saved);
           save(true);
           render();
           msg("✅ 已還原並同步資料！");
@@ -820,14 +934,16 @@
 
     window.addEventListener("storage", (e) => {
       if (e.key === "otaku_v4" && e.newValue) {
-        try { S = Object.assign(S, JSON.parse(e.newValue)); render(); } catch {}
+        S = loadStorageState();
+        render();
       }
       if (e.key === SRC_KEY || e.key === "cached_articles_v2") sync(true);
     });
-    window.addEventListener("online", () => { sync(true); syncFirebase(false); });
+    window.addEventListener("online", () => { sync(true); if (!IS_EMBED) syncFirebase(false); });
     window.addEventListener("offline", () => {
+      liveCache = [];
       render();
-      $("badge").textContent = `離線模式・已快取 ${events().length} 場`;
+      $("badge").textContent = `離線模式・僅顯示已收藏 ${S.saved.length} 場`;
     });
 
     updG();
