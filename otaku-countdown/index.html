@@ -22,48 +22,64 @@
     .tabular { font-variant-numeric: tabular-nums; }
     .no-sb::-webkit-scrollbar { display: none; }
 
-    /* 扁平化適度膠囊按鈕 */
+    /* 無邊框素色實心膠囊按鈕 */
     .btn {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 5px;
-      height: 29px;
-      padding: 0 12px;
+      gap: 4px;
+      height: 27px;
+      padding: 0 11px;
       border-radius: 9999px;
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      background: rgba(255, 255, 255, 0.04);
+      border: none;
+      background: #1e222d;
       font-size: 11.5px;
-      font-weight: 500;
+      font-weight: 600;
       line-height: 1;
-      color: #cbd5e1;
+      white-space: nowrap;
+      color: #e2e8f0;
       box-shadow: none;
-      transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+      transition: background-color 0.15s ease, color 0.15s ease;
     }
     .btn:hover {
-      background: rgba(255, 255, 255, 0.09);
-      border-color: rgba(255, 255, 255, 0.14);
+      background: #282d3b;
       color: #f8fafc;
     }
     .btn-p {
-      background: #f1f5f9;
-      border-color: transparent;
-      color: #08090d;
-      font-weight: 600;
+      background: #facc15;
+      color: #09090b;
+      font-weight: 700;
     }
     .btn-p:hover {
-      background: #ffffff;
-      color: #08090d;
+      background: #fde047;
+      color: #09090b;
     }
     .btn-saved {
-      background: rgba(56, 189, 248, 0.12);
-      border-color: rgba(56, 189, 248, 0.28);
-      color: #7dd3fc;
-      font-weight: 500;
+      background: #facc15;
+      color: #09090b;
+      font-weight: 700;
     }
     .btn-saved:hover {
-      background: rgba(56, 189, 248, 0.18);
-      color: #bae6fd;
+      background: #fde047;
+      color: #09090b;
+    }
+    .btn-sky {
+      background: #38bdf8;
+      color: #09090b;
+      font-weight: 700;
+    }
+    .btn-sky:hover {
+      background: #7dd3fc;
+      color: #09090b;
+    }
+    .btn-mint {
+      background: #34d399;
+      color: #09090b;
+      font-weight: 700;
+    }
+    .btn-mint:hover {
+      background: #6ee7b7;
+      color: #09090b;
     }
 
     /* 平面輸入框與無陰影彈窗 */
@@ -79,7 +95,7 @@
       transition: border-color 0.16s ease;
     }
     .inp:focus {
-      border-color: rgba(129, 140, 248, 0.45);
+      border-color: rgba(250, 204, 21, 0.5);
     }
     .modal {
       position: fixed;
@@ -114,8 +130,8 @@
     <div class="mx-auto max-w-4xl px-3.5 pt-2.5 pb-2.5">
       <div id="topRow" class="flex items-center justify-between gap-2">
         <div id="brandBox" class="flex items-center gap-2.5 min-w-0">
-          <div id="brandIcon" class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-indigo-400/25 bg-indigo-500/15">
-            <svg class="h-3.5 w-3.5 text-indigo-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+          <div id="brandIcon" class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#1e222d]">
+            <svg class="h-3.5 w-3.5 text-amber-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
           </div>
           <div class="min-w-0">
             <h1 id="brandTitle" class="truncate text-sm font-semibold tracking-tight text-slate-100 sm:text-base">ACG &amp; J-POP 倒數</h1>
@@ -135,28 +151,28 @@
           <button id="addBtn" class="btn btn-p">＋ 新增</button>
         </div>
       </div>
-      <nav id="cats" class="no-sb mt-2.5 flex gap-1.5 overflow-x-auto"></nav>
+      <nav id="cats" class="no-sb mt-2.5 flex gap-1.5 overflow-x-auto pr-3"></nav>
     </div>
   </header>
 
   <main class="mx-auto max-w-4xl px-3.5 pt-3.5 pb-28">
-    <section id="spot" class="mb-5 hidden rounded-[20px] border border-indigo-400/20 bg-[#10131c] p-5">
+    <section id="spot" class="mb-5 hidden rounded-[20px] border border-white/[0.08] bg-[#101218] p-5">
       <div class="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
         <div class="min-w-0">
-          <span id="spotTag" class="inline-block rounded-full border border-indigo-400/20 bg-indigo-500/10 px-2.5 py-0.5 text-[11px] font-medium text-indigo-300"></span>
+          <span id="spotTag" class="inline-block rounded-full bg-[#1e222d] px-2.5 py-0.5 text-[11px] font-semibold text-amber-300"></span>
           <h2 id="spotTitle" class="mt-2 text-base font-semibold leading-snug tracking-tight text-slate-100 sm:text-lg"></h2>
           <p id="spotMeta" class="mt-1 text-xs text-slate-400"></p>
         </div>
-        <div id="spotTime" class="tabular shrink-0 font-mono text-2xl font-bold tracking-tight text-indigo-300 sm:text-3xl"></div>
+        <div id="spotTime" class="tabular shrink-0 font-mono text-2xl font-bold tracking-tight text-amber-300 sm:text-3xl"></div>
       </div>
     </section>
 
     <div class="mb-3.5 flex flex-wrap items-center justify-between gap-2">
       <div class="text-xs text-slate-400">
         <span id="sum" class="font-medium"></span>
-        <span id="liveClk" class="tabular ml-2 text-[11px] text-indigo-300"></span>
+        <span id="liveClk" class="tabular ml-2 text-[11px] text-amber-300"></span>
       </div>
-      <div id="tzBar" class="inline-flex gap-0.5 rounded-full border border-white/[0.07] bg-[#101218] p-0.5 text-[11px]"></div>
+      <div id="tzBar" class="inline-flex gap-1 text-[11px]"></div>
     </div>
 
     <div id="grid" class="grid gap-3 md:grid-cols-2"></div>
@@ -166,7 +182,7 @@
     <div class="box text-xs">
       <div class="mb-3 flex items-center justify-between">
         <h3 class="text-sm font-semibold text-slate-100">Firebase 雲端帳號同步</h3>
-        <button onclick="ui('gModal',0)" class="flex h-7 w-7 items-center justify-center rounded-full bg-white/[0.04] text-slate-400 hover:text-white">✕</button>
+        <button onclick="ui('gModal',0)" class="flex h-7 w-7 items-center justify-center rounded-full bg-[#1e222d] text-slate-200 hover:bg-[#282d3b]">✕</button>
       </div>
       <div id="gProf" class="mb-3 hidden items-center justify-between rounded-2xl border border-emerald-400/20 bg-emerald-500/10 p-3">
         <div class="flex items-center gap-2.5 min-w-0">
@@ -195,7 +211,7 @@
     <div class="box text-xs">
       <div class="mb-2.5 flex items-center justify-between">
         <h3 class="text-sm font-semibold text-slate-100">共用 RSS 訂閱來源</h3>
-        <button onclick="ui('fModal',0)" class="flex h-7 w-7 items-center justify-center rounded-full bg-white/[0.04] text-slate-400 hover:text-white">✕</button>
+        <button onclick="ui('fModal',0)" class="flex h-7 w-7 items-center justify-center rounded-full bg-[#1e222d] text-slate-200 hover:bg-[#282d3b]">✕</button>
       </div>
       <p class="text-slate-400">此清單與「ACG × J-POP 速報」完全共用（每行一個網址）：</p>
       <textarea id="rssIn" rows="5" class="inp mt-1.5"></textarea>
@@ -212,7 +228,7 @@
     <form id="aForm" class="box space-y-3 text-sm">
       <div class="flex items-center justify-between font-semibold text-slate-100">
         <span>新增倒數場次</span>
-        <button type="button" onclick="ui('aModal',0)" class="flex h-7 w-7 items-center justify-center rounded-full bg-white/[0.04] text-slate-400 hover:text-white">✕</button>
+        <button type="button" onclick="ui('aModal',0)" class="flex h-7 w-7 items-center justify-center rounded-full bg-[#1e222d] text-slate-200 hover:bg-[#282d3b]">✕</button>
       </div>
       <input id="fTitle" required placeholder="活動名稱 *" class="inp" />
       <div class="grid grid-cols-2 gap-2">
@@ -251,8 +267,8 @@
 
     const CATS = {
       all: { l: "全部" },
-      anime: { l: "動漫展會", c: "bg-sky-500/10 text-sky-300 border-sky-400/20" },
-      jpop: { l: "J-POP 公演", c: "bg-amber-500/10 text-amber-300 border-amber-400/20" },
+      anime: { l: "動漫展會", c: "bg-sky-400 text-zinc-950 font-bold" },
+      jpop: { l: "J-POP 公演", c: "bg-amber-400 text-zinc-950 font-bold" },
       saved: { l: "已收藏" }
     };
     const TZS = [["event", "當地時間"], ["Asia/Taipei", "台灣 +8"], ["Asia/Tokyo", "日本 +9"]];
@@ -398,6 +414,7 @@
       $("gAva").classList.toggle("hidden", !photo);
       if (photo) $("gAva").src = $("mAva").src = photo;
       $("gTxt").textContent = u ? name : "Google 登入";
+      $("gBtn").className = u ? "btn btn-mint" : "btn";
       $("mName").textContent = u?.displayName || name || "";
       $("mMail").textContent = u?.email || "";
       $("gProf").classList.toggle("hidden", !u);
@@ -541,7 +558,7 @@
       const native = evNativeTz(ev), z = tz !== "event" ? tz : native;
       const p = new Intl.DateTimeFormat("zh-TW", { timeZone: z, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hour12: false }).formatToParts(new Date(iso)).reduce((a, x) => ((a[x.type] = x.value), a), {});
       const shifted = tz !== "event" && tz !== native;
-      return `<span class="${shifted ? "font-medium text-indigo-300" : ""}">${p.year}/${p.month}/${p.day} ${p.hour}:${p.minute}（${z === "Asia/Tokyo" ? "日本 +9" : "台灣 +8"}${shifted ? "・已換算" : ""}）</span>`;
+      return `<span class="${shifted ? "font-semibold text-amber-300" : ""}">${p.year}/${p.month}/${p.day} ${p.hour}:${p.minute}（${z === "Asia/Tokyo" ? "日本 +9" : "台灣 +8"}${shifted ? "・已換算" : ""}）</span>`;
     }
 
     const MONTHS = { jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6, jul: 7, aug: 8, sep: 9, oct: 10, nov: 11, dec: 12 };
@@ -781,10 +798,10 @@
           : k === "saved"
             ? S.saved.length
             : all.filter((e) => e.category === k).length;
-        return `<button onclick="setCat('${k}')" class="inline-flex h-[30px] shrink-0 items-center rounded-full px-3.5 text-xs transition ${cat === k ? "bg-slate-100 font-semibold text-[#08090d]" : "bg-white/[0.03] font-medium text-slate-400 hover:bg-white/[0.07] hover:text-slate-100"}">${v.l}<span class="ml-1 opacity-60">${n}</span></button>`;
+        return `<button onclick="setCat('${k}')" class="inline-flex h-[29px] shrink-0 items-center rounded-full px-3 text-xs transition ${cat === k ? "bg-[#facc15] font-bold text-[#09090b]" : "bg-[#1e222d] font-semibold text-slate-300 hover:bg-[#282d3b] hover:text-white"}">${v.l}<span class="ml-1 opacity-70">${n}</span></button>`;
       }).join("");
 
-      $("tzBar").innerHTML = TZS.map(([k, l]) => `<button onclick="setTz('${k}')" class="h-[25px] rounded-full px-3 transition ${tz === k ? "bg-slate-100 font-semibold text-[#08090d]" : "font-medium text-slate-400 hover:text-slate-200"}">${l}</button>`).join("");
+      $("tzBar").innerHTML = TZS.map(([k, l]) => `<button onclick="setTz('${k}')" class="h-[26px] rounded-full px-3 transition ${tz === k ? "bg-[#facc15] font-bold text-[#09090b]" : "bg-[#1e222d] font-semibold text-slate-300 hover:bg-[#282d3b]"}">${l}</button>`).join("");
       $("sum").textContent = cat === "saved"
         ? `已收藏・${list.length} 場（離線可用）`
         : `${CATS[cat].l}・${list.length} 場（含 RSS ${rssCount} 場）`;
@@ -806,13 +823,13 @@
         const place = ev.venue ? `${ev.venue}（${ev.city}）` : `${ev.city}（詳見官方情報）`;
         const map = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(ev.venue ? `${ev.venue} ${ev.city}` : `${ev.title} ${ev.city}`)}`;
         const isSaved = savedSet.has(ev.id);
-        return `<article class="flex flex-col justify-between rounded-[18px] border ${isSaved ? "border-sky-400/25" : "border-white/[0.07]"} bg-[#101218] p-4 sm:p-5 transition-colors hover:bg-[#13161f]" data-iso="${esc(ev.targetIso)}">
+        return `<article class="flex flex-col justify-between rounded-[18px] border border-white/[0.07] bg-[#101218] p-4 sm:p-5 transition-colors hover:bg-[#13161f]" data-iso="${esc(ev.targetIso)}">
           <div>
             <div class="mb-2.5 flex items-center justify-between gap-2">
-              <span class="rounded-full border px-2.5 py-0.5 text-[11px] font-medium ${m.c}">${m.l}</span>
+              <span class="rounded-full px-2.5 py-0.5 text-[11px] ${m.c}">${m.l}</span>
               <div class="flex items-center gap-1.5">
-                <span class="rounded-full border border-white/[0.06] bg-white/[0.03] px-2.5 py-0.5 text-[11px] text-slate-400">${esc(ev.stageLabel)}</span>
-                <button data-act="hide" data-id="${esc(ev.id)}" class="flex h-6 w-6 items-center justify-center rounded-full text-[11px] text-slate-500 transition hover:bg-white/[0.08] hover:text-slate-200">✕</button>
+                <span class="rounded-full bg-[#1e222d] px-2.5 py-0.5 text-[11px] font-medium text-slate-300">${esc(ev.stageLabel)}</span>
+                <button data-act="hide" data-id="${esc(ev.id)}" class="flex h-6 w-6 items-center justify-center rounded-full bg-[#1e222d] text-[11px] text-slate-300 transition hover:bg-[#282d3b] hover:text-white">✕</button>
               </div>
             </div>
             <h2 class="text-[15px] font-semibold leading-snug tracking-tight text-slate-100">${esc(ev.title)}</h2>
@@ -821,15 +838,13 @@
           </div>
           <div class="mt-4">
             <div class="cd"></div>
-            <div class="mt-3.5 flex flex-wrap items-center justify-between gap-2 border-t border-white/[0.06] pt-3 text-xs">
-              <div class="flex items-center gap-1">
-                <a href="${esc(map)}" target="_blank" class="rounded-full px-2.5 py-1 text-[11.5px] font-medium text-indigo-300 transition hover:bg-indigo-500/10">地圖導航</a>
-                <a href="${esc(url)}" target="_blank" class="rounded-full px-2.5 py-1 text-[11.5px] font-medium text-slate-400 transition hover:bg-white/[0.05] hover:text-slate-200">官方情報</a>
-              </div>
+            <div class="mt-3.5 flex items-center justify-between gap-1.5 border-t border-white/[0.06] pt-3">
               <div class="flex items-center gap-1.5">
                 <button data-act="save" data-id="${esc(ev.id)}" class="btn ${isSaved ? "btn-saved" : ""}">${isSaved ? "★ 已收藏" : "☆ 收藏"}</button>
-                <button data-act="ics" data-id="${esc(ev.id)}" class="btn">＋ 行事曆</button>
+                <a href="${esc(map)}" target="_blank" class="btn btn-sky">地圖</a>
+                <button data-act="ics" data-id="${esc(ev.id)}" class="btn btn-mint">＋ 行事曆</button>
               </div>
+              <a href="${esc(url)}" target="_blank" class="btn">原文 ↗</a>
             </div>
           </div>
         </article>`;
@@ -858,9 +873,9 @@
       }
       document.querySelectorAll("article[data-iso]").forEach((el) => {
         const d = new Date(el.dataset.iso) - now, box = el.querySelector(".cd");
-        if (d <= 0) return (box.innerHTML = `<div class="rounded-xl border border-emerald-400/20 bg-emerald-500/10 py-2 text-center text-xs text-emerald-300">活動已開始或結束</div>`);
+        if (d <= 0) return (box.innerHTML = `<div class="rounded-xl bg-emerald-400/15 py-2 text-center text-xs font-medium text-emerald-300">活動已開始或結束</div>`);
         const v = [Math.floor(d / 864e5), Math.floor(d % 864e5 / 36e5), Math.floor(d % 36e5 / 6e4), Math.floor(d % 6e4 / 1e3)];
-        box.innerHTML = `<div class="tabular grid grid-cols-4 gap-1.5 text-center">${v.map((n, i) => `<div class="rounded-xl border border-white/[0.06] bg-[#08090d] py-2"><div class="font-mono text-base font-bold text-indigo-300">${String(n).padStart(2, "0")}</div><div class="text-[10px] text-slate-500">${"天時分秒"[i]}</div></div>`).join("")}</div>`;
+        box.innerHTML = `<div class="tabular grid grid-cols-4 gap-1.5 text-center">${v.map((n, i) => `<div class="rounded-xl bg-[#08090d] py-2"><div class="font-mono text-base font-bold text-amber-300">${String(n).padStart(2, "0")}</div><div class="text-[10px] text-slate-500">${"天時分秒"[i]}</div></div>`).join("")}</div>`;
       });
     }
 
