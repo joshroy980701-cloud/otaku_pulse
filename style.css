@@ -1084,8 +1084,8 @@ body {
   gap: 8px;
   margin-top: 4px;
 }
-/* /* /* =========================================================
-   半透明毛玻璃頂部列（與 ACG 倒數一致）
+/* /* /* /* =========================================================
+   高透光毛玻璃頂部列（主畫面）
    ========================================================= */
 
 html,
@@ -1102,27 +1102,33 @@ body > header,
   left: 0 !important;
   right: 0 !important;
   z-index: 45 !important;
-  background: rgba(8, 9, 13, 0.72) !important;
-  backdrop-filter: blur(20px) saturate(160%) !important;
-  -webkit-backdrop-filter: blur(20px) saturate(160%) !important;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
-  box-shadow: none !important;
+  background: linear-gradient(
+    180deg,
+    rgba(28, 34, 48, 0.52) 0%,
+    rgba(18, 22, 32, 0.38) 100%
+  ) !important;
+  backdrop-filter: blur(12px) saturate(210%) !important;
+  -webkit-backdrop-filter: blur(12px) saturate(210%) !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.16) !important;
+  box-shadow:
+    inset 0 -1px 0 rgba(255, 255, 255, 0.06),
+    0 10px 28px rgba(0, 0, 0, 0.45) !important;
 }
 
 header > div,
 header > nav,
-.header-top,
-.header-main,
-.brand-row,
-#category-tabs,
-#search-bar-wrap {
+header .header-top,
+header .header-main,
+header .brand-row,
+header #category-tabs,
+header #search-bar-wrap {
   background: transparent !important;
   background-color: transparent !important;
   border-top: none !important;
   border-bottom: none !important;
+  box-shadow: none !important;
 }
 
-/* 外層滿版延伸至 top:0，改由內層 #scroll-content 留出頂部間距，卡片才會滑過頂部列背後 */
 #scroll-viewport {
   position: fixed !important;
   inset: 0 !important;
@@ -1140,7 +1146,6 @@ header > nav,
   top: var(--header-h, 118px) !important;
 }
 
-/* 倒數頁容器同樣滿版至 top:0，讓倒數卡片也能滑過主頂部列背後 */
 #tool-viewport {
   position: fixed !important;
   inset: 0 !important;
