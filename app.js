@@ -270,6 +270,17 @@ class NewsApp {
     return !(r.neg.test(title) && !r.pos.test(title)) && r.pos.test(`${title} ${summary}`);
   }
 
+  syncHeaderHeight() {
+    const hdr = document.querySelector("header, .app-header, #app-header");
+    if (!hdr) return;
+    const h = hdr.offsetHeight;
+    document.documentElement.style.setProperty("--header-h", `${h}px`);
+    const frame = $("tool-viewport")?.querySelector("iframe");
+    if (frame) {
+      try { frame.contentWindow?.postMessage({ type: "SET_TOP_OFFSET", height: h }, "*"); } catch {}
+    }
+  }
+
   mountUI() {
     document
       .querySelectorAll('#category-tabs [data-category="cosplay"], #set-default-cat option[value="cosplay"], #rss-category option[value="cosplay"]')
@@ -281,9 +292,20 @@ class NewsApp {
       if (sb && !hdr.contains(sb) && !$("scroll-viewport")?.contains(sb)) {
         hdr.appendChild(sb);
       }
-      const syncHdrH = () => document.documentElement.style.setProperty("--header-h", `${hdr.offsetHeight}px`);
-      syncHdrH();
-      if ("ResizeObserver" in window) new ResizeObserver(syncHdrH).observe(hdr);
+      this.syncHeaderHeight();
+      if ("ResizeObserver" in window) new ResizeObserver(() => this.syncHeaderHeight()).observe(hdr);
+    }
+
+    const tv = $("tool-viewport");
+    if (tv && "MutationObserver" in window) {
+      new MutationObserver(() => {
+        const f = tv.querySelector("iframe");
+        if (f && !f.dataset.offsetBound) {
+          f.dataset.offsetBound = "1";
+          f.addEventListener("load", () => this.syncHeaderHeight());
+          this.syncHeaderHeight();
+        }
+      }).observe(tv, { childList: true, subtree: true });
     }
 
     if (!document.getElementById("saved-subtabs-style")) {
@@ -407,6 +429,7 @@ class NewsApp {
       }
     };
     window.IntegratedTool?.mount($("tool-viewport"), window.AppBridge);
+    this.syncHeaderHeight();
   }
 
   syncViewMode() {
@@ -414,8 +437,7 @@ class NewsApp {
     $("scroll-viewport")?.classList.toggle("hidden", isTool);
     $("search-bar-wrap")?.classList.toggle("hidden", isTool);
     $("tool-viewport")?.classList.toggle("hidden", !isTool);
-    const hdr = document.querySelector("header, .app-header, #app-header");
-    if (hdr) document.documentElement.style.setProperty("--header-h", `${hdr.offsetHeight}px`);
+    this.syncHeaderHeight();
     if (isTool) { $("btn-top")?.classList.add("hidden"); window.IntegratedTool?.render(); }
   }
 
