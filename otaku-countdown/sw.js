@@ -1,8 +1,7 @@
-const CACHE_NAME = "otaku-countdown-offline-v1";
-const CORE_ASSETS = [
+const CACHE_NAME = "otaku-countdown-shell-v2";
+const SHELL_ASSETS = [
   "./",
   "./index.html",
-  "./events.json",
   "./manifest.json",
   "./icon-512.png",
   "./custom.ttf"
@@ -19,7 +18,7 @@ self.addEventListener("install", (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME).then(async (cache) => {
       await Promise.allSettled(
-        [...CORE_ASSETS, ...RUNTIME_URLS].map(async (url) => {
+        [...SHELL_ASSETS, ...RUNTIME_URLS].map(async (url) => {
           try {
             const req = url.startsWith("http")
               ? new Request(url, { mode: "cors" })
@@ -53,13 +52,9 @@ self.addEventListener("fetch", (event) => {
   if (req.method !== "GET") return;
 
   const url = new URL(req.url);
-  const isSameOrigin = url.origin === self.location.origin;
-
-  // 快取 Tailwind CSS 與 Firebase SDK，確保離線時排版與模組正常載入
-  if (!isSameOrigin) {
+  if (url.origin !== self.location.origin) {
     const isCdn = url.hostname === "cdn.tailwindcss.com" || url.hostname === "www.gstatic.com";
     if (!isCdn) return;
-
     event.respondWith(
       caches.match(req, { ignoreSearch: true }).then((cached) => {
         const netFetch = fetch(req)
@@ -77,12 +72,13 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // 去除 ?embed=1&_t=... 等動態參數，確保內嵌與獨立模式共用同一份離線快取
+  // 不快取 events.json，避免全部場次被離線儲存
+  if (url.pathname.endsWith("events.json")) return;
+
   const cleanUrl = `${url.origin}${url.pathname}`;
   const isNav = req.mode === "navigate" || url.pathname.endsWith("/") || url.pathname.endsWith(".html");
-  const isData = url.pathname.endsWith("events.json");
 
-  if (isNav || isData) {
+  if (isNav) {
     event.respondWith(
       fetchWithTimeout(req, 3500)
         .then((res) => {
@@ -94,20 +90,12 @@ self.addEventListener("fetch", (event) => {
         })
         .catch(async () => {
           const cache = await caches.open(CACHE_NAME);
-          return (
-            (await cache.match(cleanUrl)) ||
-            (isNav ? await cache.match("./index.html") : null) ||
-            new Response(isData ? "[]" : "Offline", {
-              status: 200,
-              headers: { "Content-Type": isData ? "application/json" : "text/plain; charset=utf-8" }
-            })
-          );
+          return (await cache.match(cleanUrl)) || (await cache.match("./index.html")) || new Response("Offline", { status: 200 });
         })
     );
     return;
   }
 
-  // 字型、圖示與 manifest 採快取優先
   event.respondWith(
     caches.match(cleanUrl).then((cached) => {
       if (cached) return cached;
