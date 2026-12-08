@@ -657,4 +657,307 @@ body {
   width: 12px !important;
   height: 12px !important;
 }
+/* =========================================================
+   全站按鈕統一：無邊框素色實心膠囊樣式 ＋ 邊界裁切修正
+   ========================================================= */
+
+:root {
+  --bg-base: #08090d;
+  --bg-surface: #101218;
+  --pill-dark: #1e222d;
+  --pill-dark-hover: #282d3b;
+  --pill-yellow: #facc15;
+  --pill-yellow-hover: #fde047;
+  --pill-sky: #38bdf8;
+  --pill-sky-hover: #7dd3fc;
+  --pill-mint: #34d399;
+  --pill-mint-hover: #6ee7b7;
+  --pill-rose: #fb7185;
+  --pill-rose-hover: #fda4af;
+  --ink-dark: #09090b;
+  --ink-light: #f1f5f9;
+}
+
+/* 1. 視窗高度與安全留白（防止底部與右側貼邊裁切） */
+html,
+body {
+  height: 100vh;
+  height: 100dvh !important;
+  max-height: 100dvh !important;
+  overflow: hidden !important;
+  background: var(--bg-base) !important;
+}
+
+.scroll-viewport {
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  overflow-y: auto !important;
+  -webkit-overflow-scrolling: touch;
+}
+
+.scroll-content {
+  padding-bottom: calc(96px + env(safe-area-inset-bottom, 24px)) !important;
+}
+
+#news-list {
+  padding-bottom: 16px !important;
+}
+
+/* 2. 消除全站立體陰影、漸層與懸浮位移 */
+.app-header,
+.news-card,
+.skeleton-card,
+.empty-card,
+.favorites-toolbar,
+.google-search-notice,
+.status-banner,
+.pill-btn,
+.icon-btn,
+.auth-pill-btn,
+.tab,
+.saved-subtab,
+.status-sync-btn,
+.google-web-btn,
+.btn-top,
+.modal-shell,
+.reader-shell,
+.rss-source-item,
+.sync-status-bar {
+  box-shadow: none !important;
+  text-shadow: none !important;
+  background-image: none !important;
+}
+
+.news-card:hover,
+.pill-btn:hover,
+.icon-btn:hover,
+.auth-pill-btn:hover,
+.tab:hover,
+.saved-subtab:hover,
+.status-sync-btn:hover,
+.btn-top:hover {
+  transform: none !important;
+}
+
+/* 3. 頂部分類頁籤：全素色實心膠囊，修正右側貼邊 */
+.category-tabs {
+  display: flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  padding-right: 16px !important;
+  scroll-padding-right: 16px !important;
+}
+
+.category-tabs .tab {
+  border: none !important;
+  border-radius: 9999px !important;
+  height: 30px !important;
+  padding: 0 11px !important;
+  font-size: 0.79rem !important;
+  font-weight: 600 !important;
+  line-height: 1 !important;
+  background: var(--pill-dark) !important;
+  color: #cbd5e1 !important;
+  transition: background-color 0.15s ease, color 0.15s ease !important;
+}
+
+.category-tabs .tab:hover {
+  background: var(--pill-dark-hover) !important;
+  color: var(--ink-light) !important;
+}
+
+.category-tabs .tab.active {
+  background: var(--pill-yellow) !important;
+  color: var(--ink-dark) !important;
+  font-weight: 700 !important;
+}
+
+/* 4. 頂部右側按鈕：Google 登入、重載、設定（素色實心膠囊） */
+.auth-pill-btn {
+  border: none !important;
+  border-radius: 9999px !important;
+  height: 30px !important;
+  padding: 0 12px !important;
+  font-size: 0.78rem !important;
+  font-weight: 600 !important;
+  background: var(--pill-dark) !important;
+  color: var(--ink-light) !important;
+}
+
+.auth-pill-btn.is-logged-in {
+  background: var(--pill-mint) !important;
+  color: var(--ink-dark) !important;
+  font-weight: 700 !important;
+}
+
+.icon-btn {
+  border: none !important;
+  border-radius: 9999px !important;
+  width: 30px !important;
+  height: 30px !important;
+  padding: 0 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  background: var(--pill-dark) !important;
+  color: var(--ink-light) !important;
+}
+
+.icon-btn:hover {
+  background: var(--pill-dark-hover) !important;
+}
+
+/* 5. 已收藏子分類膠囊（新聞 / ACG倒數） */
+.saved-subtabs {
+  background: transparent !important;
+  border: none !important;
+  padding: 0 !important;
+  gap: 8px !important;
+}
+
+.saved-subtab {
+  border: none !important;
+  border-radius: 9999px !important;
+  height: 32px !important;
+  padding: 0 14px !important;
+  font-size: 0.82rem !important;
+  font-weight: 600 !important;
+  background: var(--pill-dark) !important;
+  color: #cbd5e1 !important;
+}
+
+.saved-subtab.active {
+  background: var(--pill-sky) !important;
+  color: var(--ink-dark) !important;
+  font-weight: 700 !important;
+}
+
+/* 6. 全站功能按鈕（收藏、離線閱讀、重新抓取、原文、刷新、全部更新、彈窗按鈕） */
+.pill-btn,
+.status-sync-btn,
+.google-web-btn,
+#rss-modal label.pill-btn {
+  border: none !important;
+  border-radius: 9999px !important;
+  height: 28px !important;
+  padding: 0 12px !important;
+  font-size: 0.75rem !important;
+  font-weight: 600 !important;
+  line-height: 1 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 5px !important;
+  white-space: nowrap !important;
+  background: var(--pill-dark) !important;
+  color: var(--ink-light) !important;
+  transition: background-color 0.15s ease, color 0.15s ease !important;
+}
+
+.pill-btn:hover,
+.status-sync-btn:hover,
+.google-web-btn:hover {
+  background: var(--pill-dark-hover) !important;
+}
+
+/* 已收藏 / 全部更新 / 新增：素色實心暖黃膠囊 */
+.pill-btn.is-saved {
+  background: var(--pill-yellow) !important;
+  color: var(--ink-dark) !important;
+  font-weight: 700 !important;
+}
+
+.pill-btn.is-saved:hover {
+  background: var(--pill-yellow-hover) !important;
+}
+
+/* 離線閱讀 / 地圖：素色實心天藍膠囊 */
+.pill-btn.is-read {
+  background: var(--pill-sky) !important;
+  color: var(--ink-dark) !important;
+  font-weight: 700 !important;
+}
+
+.pill-btn.is-read:hover {
+  background: var(--pill-sky-hover) !important;
+}
+
+/* 重新抓取 / 行事曆 / 立即同步：素色實心薄荷綠膠囊 */
+.pill-btn.is-sync {
+  background: var(--pill-mint) !important;
+  color: var(--ink-dark) !important;
+  font-weight: 700 !important;
+}
+
+.pill-btn.is-sync:hover {
+  background: var(--pill-mint-hover) !important;
+}
+
+/* 刪除 / 移除收藏：素色實心珊瑚紅膠囊 */
+.pill-btn.is-danger {
+  background: var(--pill-rose) !important;
+  color: var(--ink-dark) !important;
+  font-weight: 700 !important;
+}
+
+.pill-btn.is-danger:hover {
+  background: var(--pill-rose-hover) !important;
+}
+
+/* 原文按鈕：素色實心深灰膠囊 */
+.pill-btn.is-origin {
+  background: var(--pill-dark) !important;
+  color: #cbd5e1 !important;
+}
+
+.pill-btn.is-origin:hover {
+  background: var(--pill-dark-hover) !important;
+  color: var(--ink-light) !important;
+}
+
+/* 卡片底部 4 顆膠囊維持同一列整齊排列 */
+.card-footer {
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 6px !important;
+  border-top: 1px solid rgba(255, 255, 255, 0.06) !important;
+  padding-top: 11px !important;
+  margin-top: 12px !important;
+}
+
+.card-actions-left {
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  align-items: center !important;
+  gap: 5px !important;
+  min-width: 0 !important;
+}
+
+.card-footer .pill-btn {
+  height: 26px !important;
+  padding: 0 9px !important;
+  font-size: 0.72rem !important;
+}
+
+.card-footer .pill-btn svg {
+  width: 12px !important;
+  height: 12px !important;
+}
+
+.google-web-btn {
+  height: 34px !important;
+  padding: 0 16px !important;
+  margin-top: 10px !important;
+}
+
+.btn-top {
+  border: none !important;
+  border-radius: 9999px !important;
+  width: 38px !important;
+  height: 38px !important;
+  background: var(--pill-dark-hover) !important;
+  color: var(--ink-light) !important;
+}
 
