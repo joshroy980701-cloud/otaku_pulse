@@ -960,4 +960,128 @@ body {
   background: var(--pill-dark-hover) !important;
   color: var(--ink-light) !important;
 }
+/* =========================================================
+   訂閱來源與倒數資訊編輯介面樣式
+   ========================================================= */
+
+.rss-source-item {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 8px !important;
+  padding: 10px 12px !important;
+}
+
+.rss-source-item.is-editing {
+  flex-direction: column !important;
+  align-items: stretch !important;
+  gap: 8px !important;
+  background: #141821 !important;
+  border-color: rgba(56, 189, 248, 0.35) !important;
+}
+
+.rss-source-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  flex: 1;
+}
+
+.rss-source-title {
+  font-size: 0.83rem;
+  font-weight: 600;
+  color: #f1f5f9;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.rss-source-url {
+  font-size: 0.7rem;
+  color: #64748b;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.rss-source-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.rss-edit-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+}
+
+.rss-edit-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 6px;
+  margin-top: 2px;
+}
+
+.rss-edit-input,
+.cd-edit-input {
+  width: 100%;
+  min-width: 0;
+  background: #08090d !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  border-radius: 10px !important;
+  padding: 7px 10px !important;
+  font-size: 0.8rem !important;
+  color: #f1f5f9 !important;
+  outline: none !important;
+  box-shadow: none !important;
+}
+
+.rss-edit-input:focus,
+.cd-edit-input:focus {
+  border-color: #38bdf8 !important;
+}
+
+.rss-edit-cat {
+  width: 92px !important;
+  flex-shrink: 0 !important;
+}
+
+/* 收藏分頁倒數編輯彈窗 */
+#cd-edit-modal {
+  border: none;
+  padding: 0;
+  background: transparent;
+  color: #f1f5f9;
+  max-width: 420px;
+  width: calc(100% - 28px);
+}
+
+#cd-edit-modal::backdrop {
+  background: rgba(4, 5, 8, 0.78);
+  backdrop-filter: blur(8px);
+}
+
+.cd-edit-body {
+  padding: 14px 16px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.cd-edit-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.cd-edit-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 4px;
+}
 
