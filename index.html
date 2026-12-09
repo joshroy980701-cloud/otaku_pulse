@@ -588,9 +588,97 @@
     };
     const getSrcMeta = () => readJson(SRC_META_KEY, { updatedAt: 0, deletedIds: [] });
 
+    /* 相容舊版陣列 / 物件字典 / 多種鍵名的收藏資料正規化與合併 */
+    function normalizeArticleList(raw, lookupPool = []) {
+      if (!raw) return [];
+      let arr = [];
+      if (Array.isArray(raw)) {
+        arr = raw;
+      } else if (typeof raw === "object") {
+        if (Array.isArray(raw.items)) arr = raw.items;
+        else if (Array.isArray(raw.bookmarks)) arr = raw.bookmarks;
+        else if (Array.isArray(raw.saved)) arr = raw.saved;
+        else if (Array.isArray(raw.articles)) arr = raw.articles;
+        else arr = Object.entries(raw).map(([k, v]) => (v && typeof v === "object" ? { id: v.id || k, ...v } : { id: k, link: k }));
+      }
+
+      const lookup = new Map();
+      lookupPool.forEach((a) => {
+        if (!a) return;
+        if (a.id) lookup.set(a.id, a);
+        if (a.link) lookup.set(a.link, a);
+      });
+
+      return arr
+        .map((item) => {
+          if (typeof item === "string") {
+            const hit = lookup.get(item);
+            return hit
+              ? { ...hit, savedAt: hit.savedAt || Date.now() }
+              : { id: item, link: item, title: item, category: "anime", savedAt: Date.now() };
+          }
+          if (!item || typeof item !== "object") return null;
+          const id = item.id || item.link || item.url || item.title;
+          if (!id) return null;
+          const hit = lookup.get(id) || lookup.get(item.link);
+          const merged = { ...(hit || {}), ...item };
+          return {
+            ...merged,
+            id,
+            title: merged.title || merged.name || merged.link || id,
+            link: merged.link || merged.url || (String(id).startsWith("http") ? id : ""),
+            category: normalizeCat(merged.category || "anime"),
+            ts: merged.ts || Date.parse(merged.pubDate || merged.publishedAt || "") || merged.savedAt || Date.now(),
+            savedAt: merged.savedAt || Date.now()
+          };
+        })
+        .filter((x) => x && x.title);
+    }
+
+    function mergeSavedArticles(...lists) {
+      const map = new Map();
+      lists.flat().forEach((it) => {
+        if (!it?.title) return;
+        const key = it.link || it.id || it.title;
+        const prev = map.get(key);
+        if (!prev || (it.savedAt || 0) >= (prev.savedAt || 0)) {
+          map.set(key, { ...prev, ...it, id: it.id || key, category: normalizeCat(it.category || "anime") });
+        }
+      });
+      return [...map.values()].sort((a, b) => (b.savedAt || b.ts || 0) - (a.savedAt || a.ts || 0));
+    }
+
+    /* 啟動時自動從 localStorage 各舊版鍵名還原已收藏文章 */
+    function loadAllLocalSaved(cachedPool) {
+      const candidateKeys = [
+        SAVED_KEY,
+        "bookmarked_articles_v1",
+        "bookmarks_v1",
+        "bookmarks",
+        "otaku_bookmarks_v1",
+        "otaku_saved_v1",
+        "saved_news_v1",
+        "favorites_v1",
+        "read_later_v1"
+      ];
+      try {
+        for (let i = 0; i < localStorage.length; i++) {
+          const k = localStorage.key(i);
+          if (!k || candidateKeys.includes(k)) continue;
+          if (/otaku_v4|cached_articles|custom_rss|rss_source|app_prefs|live_cache|tool_meta|fulltext/i.test(k)) continue;
+          if (/save|bookmark|fav|star|keep|later/i.test(k)) candidateKeys.push(k);
+        }
+      } catch {}
+
+      const recovered = candidateKeys.flatMap((k) => normalizeArticleList(readJson(k, null), cachedPool));
+      return mergeSavedArticles(recovered);
+    }
+
     let prefs = { ...DEFAULT_PREFS, ...readJson(PREFS_KEY, {}) };
-    let articles = Array.isArray(readJson(ARTICLES_KEY, [])) ? readJson(ARTICLES_KEY, []) : [];
-    let savedArticles = Array.isArray(readJson(SAVED_KEY, [])) ? readJson(SAVED_KEY, []) : [];
+    let articles = normalizeArticleList(readJson(ARTICLES_KEY, []));
+    let savedArticles = loadAllLocalSaved(articles);
+    if (savedArticles.length) writeJson(SAVED_KEY, savedArticles);
+
     let fulltextCache = readJson(FULLTEXT_KEY, {});
     let activeTab = prefs.defaultTab || "all";
     let activeMonth = "all";
@@ -653,6 +741,26 @@
       if (pushCloud && fbUser && fb) {
         fb.setDoc(fb.doc(fb.db, "users", fbUser.uid, "meta", "config"), { prefs }, { merge: true }).catch(() => {});
       }
+    }
+
+    const safeDocId = (str) => encodeURIComponent(String(str)).replace(/%/g, "_").slice(0, 120);
+
+    async function pushSavedToCloud(removedArt = null) {
+      if (!fbUser || !fb) return;
+      try {
+        await fb.setDoc(
+          fb.doc(fb.db, "users", fbUser.uid, "meta", "bookmarks"),
+          { items: savedArticles.slice(0, 200), updatedAt: Date.now() },
+          { merge: true }
+        );
+        if (removedArt && fb.deleteDoc) {
+          const docId = safeDocId(removedArt.link || removedArt.id);
+          await fb.deleteDoc(fb.doc(fb.db, "users", fbUser.uid, "bookmarks", docId)).catch(() => {});
+          if (removedArt.id && safeDocId(removedArt.id) !== docId) {
+            await fb.deleteDoc(fb.doc(fb.db, "users", fbUser.uid, "bookmarks", safeDocId(removedArt.id))).catch(() => {});
+          }
+        }
+      } catch {}
     }
 
     function persistSources(nextSources, deletedIds = null) {
@@ -804,6 +912,7 @@
         const text = paras.slice(0, 28).join("\n\n");
         if (text.length > 60) {
           fulltextCache[art.id] = text;
+          if (art.link) fulltextCache[art.link] = text;
           writeJson(FULLTEXT_KEY, fulltextCache);
           return text;
         }
@@ -811,33 +920,48 @@
       return null;
     }
 
+    const isSameArt = (a, b) => Boolean(a && b && (a.id === b.id || (a.link && b.link && a.link === b.link)));
+
     async function toggleSaveArticle(art) {
       if (!art) return;
-      const idx = savedArticles.findIndex((x) => x.id === art.id);
+      const idx = savedArticles.findIndex((x) => isSameArt(x, art));
       if (idx !== -1) {
-        savedArticles.splice(idx, 1);
+        const removed = savedArticles.splice(idx, 1)[0];
         writeJson(SAVED_KEY, savedArticles);
         renderTabs();
         renderArticles(false);
+        $("statusLine").textContent = `共 ${articles.length} 則情報・已收藏 ${savedArticles.length} 則`;
         showToast("已取消收藏文章", "indigo");
+        await pushSavedToCloud(removed);
       } else {
         savedArticles.unshift({ ...art, savedAt: Date.now() });
         writeJson(SAVED_KEY, savedArticles);
         renderTabs();
         renderArticles(false);
+        $("statusLine").textContent = `共 ${articles.length} 則情報・已收藏 ${savedArticles.length} 則`;
         showToast("★ 已收藏文章", "blue");
+        await pushSavedToCloud(null);
         if (prefs.autoOffline) {
           const downloaded = await downloadOfflineFulltext(art);
           if (downloaded) showToast("📥 已自動下載離線全文", "cobalt");
         }
       }
-      if (currentReaderArt?.id === art.id) updateReaderSaveBtn(art.id);
+      if (currentReaderArt && isSameArt(currentReaderArt, art)) updateReaderSaveBtn(art);
     }
 
-    function updateReaderSaveBtn(id) {
-      const saved = savedArticles.some((x) => x.id === id);
+    function updateReaderSaveBtn(art) {
+      const saved = savedArticles.some((x) => isSameArt(x, art));
       $("rdSaveBtn").textContent = saved ? "★ 已收藏" : "☆ 收藏";
       $("rdSaveBtn").className = saved ? "btn btn-blue tactile text-[11px]" : "btn tactile text-[11px]";
+    }
+
+    function extractCachedText(entry) {
+      if (!entry) return "";
+      if (typeof entry === "string") return entry;
+      if (typeof entry === "object") {
+        return String(entry.text || entry.content || entry.body || entry.html || "").replace(/<[^>]+>/g, "\n").trim();
+      }
+      return "";
     }
 
     async function openReader(art) {
@@ -851,10 +975,10 @@
       $("rdTitle").textContent = art.title;
       $("rdMeta").textContent = new Date(art.ts || Date.now()).toLocaleString("zh-TW", { hour12: false });
       $("rdExtLink").href = art.link || "#";
-      updateReaderSaveBtn(art.id);
+      updateReaderSaveBtn(art);
 
       const fallbackText = String(art.description || art.summary || "").replace(/<[^>]+>/g, "\n").replace(/\n{3,}/g, "\n\n").trim();
-      const cached = fulltextCache[art.id];
+      const cached = extractCachedText(fulltextCache[art.id] || (art.link ? fulltextCache[art.link] : null));
       $("rdOfflineTag").textContent = cached ? "● 已快取離線全文" : "摘要預覽";
       $("rdBody").innerHTML = (cached || fallbackText || "點擊下方按鈕前往原始網站閱讀完整內容。")
         .split(/\n+/)
@@ -865,7 +989,7 @@
 
       if (!cached && navigator.onLine && art.link) {
         const fetched = await downloadOfflineFulltext(art);
-        if (fetched && currentReaderArt?.id === art.id) {
+        if (fetched && currentReaderArt && isSameArt(currentReaderArt, art)) {
           $("rdOfflineTag").textContent = "● 已載入並快取全文";
           $("rdBody").innerHTML = fetched.split(/\n+/).map((p) => `<p>${esc(p)}</p>`).join("");
         }
@@ -949,7 +1073,7 @@
       /* 月份篩選列 */
       const monthCounts = new Map();
       basePool.forEach((a) => {
-        const mk = getMonthKey(a.ts);
+        const mk = getMonthKey(a.ts || a.savedAt);
         monthCounts.set(mk, (monthCounts.get(mk) || 0) + 1);
       });
       if (activeMonth !== "all" && !monthCounts.has(activeMonth)) {
@@ -979,12 +1103,12 @@
 
       const q = searchQuery.trim().toLowerCase();
       const list = basePool.filter((a) => {
-        if (activeMonth !== "all" && getMonthKey(a.ts) !== activeMonth) return false;
+        if (activeMonth !== "all" && getMonthKey(a.ts || a.savedAt) !== activeMonth) return false;
         if (q && !`${a.title} ${a.summary || ""} ${a.sourceName || ""}`.toLowerCase().includes(q)) return false;
         return true;
       });
 
-      if (isLoading && !list.length) {
+      if (isLoading && !list.length && activeTab !== "saved") {
         renderSkeletons(6);
         return;
       }
@@ -996,12 +1120,11 @@
         return;
       }
 
-      const savedIds = new Set(savedArticles.map((x) => x.id));
       $("articleGrid").innerHTML = list.map((art, idx) => {
         const isAnime = art.category === "anime";
-        const isSaved = savedIds.has(art.id);
-        const hasOffline = Boolean(fulltextCache[art.id]);
-        const dateStr = new Date(art.ts || Date.now()).toLocaleDateString("zh-TW", { month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hour12: false });
+        const isSaved = savedArticles.some((x) => isSameArt(x, art));
+        const hasOffline = Boolean(fulltextCache[art.id] || (art.link && fulltextCache[art.link]));
+        const dateStr = new Date(art.ts || art.savedAt || Date.now()).toLocaleDateString("zh-TW", { month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hour12: false });
         return `<article class="mag-card ${animate ? "waterfall-card" : ""} flex flex-col justify-between rounded-[20px] p-4 sm:p-5" style="--stagger:${Math.min(idx, 10)}">
           <div>
             <div class="mb-2.5 flex items-center justify-between gap-2">
@@ -1135,7 +1258,7 @@
       e.target.value = "";
     };
 
-    /* Firebase 跨裝置同步 */
+    /* Firebase 跨裝置同步（含所有舊版書籤集合與文件自動合併） */
     function updG() {
       const u = fbUser;
       const photo = u?.photoURL || u?.providerData?.[0]?.photoURL || "";
@@ -1149,15 +1272,59 @@
     async function syncFirebase(manual = false) {
       if (!fbUser || !fb) return;
       try {
-        const cfgSnap = await fb.getDoc(fb.doc(fb.db, "users", fbUser.uid, "meta", "config"));
-        const cfg = cfgSnap.exists() ? cfgSnap.data() : null;
+        const uid = fbUser.uid;
+        const [cfgSnap, bmMetaSnap, savedMetaSnap, rootSnap, bmColSnap, savedColSnap] = await Promise.allSettled([
+          fb.getDoc(fb.doc(fb.db, "users", uid, "meta", "config")),
+          fb.getDoc(fb.doc(fb.db, "users", uid, "meta", "bookmarks")),
+          fb.getDoc(fb.doc(fb.db, "users", uid, "meta", "saved")),
+          fb.getDoc(fb.doc(fb.db, "users", uid)),
+          fb.getDocs(fb.collection(fb.db, "users", uid, "bookmarks")),
+          fb.getDocs(fb.collection(fb.db, "users", uid, "saved"))
+        ]);
+
+        const cfg = cfgSnap.status === "fulfilled" && cfgSnap.value.exists() ? cfgSnap.value.data() : null;
         if (cfg?.prefs && (cfg.prefs.updatedAt || 0) > (prefs.updatedAt || 0)) {
           prefs = { ...DEFAULT_PREFS, ...cfg.prefs };
           writeJson(PREFS_KEY, prefs);
           applyPrefsToUI();
-          renderTabs();
         } else {
-          await fb.setDoc(fb.doc(fb.db, "users", fbUser.uid, "meta", "config"), { prefs }, { merge: true });
+          await fb.setDoc(fb.doc(fb.db, "users", uid, "meta", "config"), { prefs }, { merge: true });
+        }
+
+        /* 收集雲端所有可能路徑的已收藏文章並與本機合併 */
+        const cloudCandidates = [];
+        if (cfg?.bookmarks) cloudCandidates.push(...normalizeArticleList(cfg.bookmarks, articles));
+        if (cfg?.saved) cloudCandidates.push(...normalizeArticleList(cfg.saved, articles));
+        if (bmMetaSnap.status === "fulfilled" && bmMetaSnap.value.exists()) {
+          cloudCandidates.push(...normalizeArticleList(bmMetaSnap.value.data(), articles));
+        }
+        if (savedMetaSnap.status === "fulfilled" && savedMetaSnap.value.exists()) {
+          cloudCandidates.push(...normalizeArticleList(savedMetaSnap.value.data(), articles));
+        }
+        if (rootSnap.status === "fulfilled" && rootSnap.value.exists()) {
+          const rd = rootSnap.value.data();
+          if (rd?.bookmarks) cloudCandidates.push(...normalizeArticleList(rd.bookmarks, articles));
+          if (rd?.saved) cloudCandidates.push(...normalizeArticleList(rd.saved, articles));
+          if (rd?.savedArticles) cloudCandidates.push(...normalizeArticleList(rd.savedArticles, articles));
+        }
+        if (bmColSnap.status === "fulfilled" && !bmColSnap.value.empty) {
+          const docs = bmColSnap.value.docs.map((d) => ({ id: d.id, ...d.data() }));
+          cloudCandidates.push(...normalizeArticleList(docs, articles));
+        }
+        if (savedColSnap.status === "fulfilled" && !savedColSnap.value.empty) {
+          const docs = savedColSnap.value.docs.map((d) => ({ id: d.id, ...d.data() }));
+          cloudCandidates.push(...normalizeArticleList(docs, articles));
+        }
+
+        const beforeCount = savedArticles.length;
+        if (cloudCandidates.length || savedArticles.length) {
+          savedArticles = mergeSavedArticles(savedArticles, cloudCandidates);
+          writeJson(SAVED_KEY, savedArticles);
+          await fb.setDoc(
+            fb.doc(fb.db, "users", uid, "meta", "bookmarks"),
+            { items: savedArticles.slice(0, 200), updatedAt: Date.now() },
+            { merge: true }
+          );
         }
 
         let localSources = getSources();
@@ -1170,15 +1337,23 @@
             localMeta = { updatedAt: cldMeta.updatedAt, deletedIds: [...deleted].slice(-60) };
           } else {
             localSources = dedupeSources(localSources.filter((s) => !deleted.has(s.id)));
-            await fb.setDoc(fb.doc(fb.db, "users", fbUser.uid, "meta", "config"), { sources: localSources, sourceMeta: localMeta }, { merge: true });
+            await fb.setDoc(fb.doc(fb.db, "users", uid, "meta", "config"), { sources: localSources, sourceMeta: localMeta }, { merge: true });
           }
           writeJson(SRC_KEY, localSources);
           writeJson(SRC_META_KEY, localMeta);
           if ($("settingsModal").classList.contains("open")) renderFeedSources();
         } else if (localSources.length) {
-          await fb.setDoc(fb.doc(fb.db, "users", fbUser.uid, "meta", "config"), { sources: localSources, sourceMeta: localMeta }, { merge: true });
+          await fb.setDoc(fb.doc(fb.db, "users", uid, "meta", "config"), { sources: localSources, sourceMeta: localMeta }, { merge: true });
         }
-        if (manual) showToast("☁️ 偏好設定與訂閱來源已同步", "blue");
+
+        renderTabs();
+        renderArticles(false);
+        $("statusLine").textContent = `共 ${articles.length} 則情報・已收藏 ${savedArticles.length} 則`;
+        if (manual) {
+          showToast(`☁️ 已同步（已收藏 ${savedArticles.length} 則）`, "blue");
+        } else if (savedArticles.length > beforeCount) {
+          showToast(`✨ 已從雲端還原 ${savedArticles.length} 則已收藏文章`, "blue");
+        }
       } catch {}
     }
 
@@ -1373,8 +1548,13 @@
 
     window.addEventListener("storage", (e) => {
       if (e.key === SRC_KEY && $("settingsModal").classList.contains("open")) renderFeedSources();
+      if (e.key === SAVED_KEY) {
+        savedArticles = loadAllLocalSaved(articles);
+        renderTabs();
+        renderArticles(false);
+      }
     });
-    window.addEventListener("online", () => { showToast("🌐 已恢復連線", "blue"); syncArticles(true); });
+    window.addEventListener("online", () => { showToast("🌐 已恢復連線", "blue"); syncArticles(true); if (fbUser) syncFirebase(false); });
     window.addEventListener("offline", () => { showToast("已切換為離線快取模式", "indigo"); syncArticles(false); });
 
     applyPrefsToUI();
