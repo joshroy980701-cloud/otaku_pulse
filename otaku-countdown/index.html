@@ -4,11 +4,14 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>ACG &amp; J-POP 倒數站</title>
-  <meta name="theme-color" content="#08090d" />
+  <meta name="theme-color" content="#09080f" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" href="icon-512.png" type="image/png" />
   <link rel="apple-touch-icon" href="icon-512.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
   <script>
     if (new URLSearchParams(location.search).get("embed") === "1") {
       document.documentElement.classList.add("is-embed");
@@ -17,55 +20,268 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     @font-face { font-family: 'MyFont'; src: url('./custom.ttf'); font-display: swap; }
-    html, body { height: 100%; overscroll-behavior-y: contain; -webkit-overflow-scrolling: touch; }
-    body, .font-mono { font-family: 'MyFont', system-ui, -apple-system, sans-serif; -webkit-font-smoothing: antialiased; }
-    .tabular { font-variant-numeric: tabular-nums; }
-    .no-sb::-webkit-scrollbar { display: none; }
 
-    /* 無邊框素色實心膠囊按鈕 */
+    :root {
+      --font-sans: 'Plus Jakarta Sans', 'Noto Sans TC', 'MyFont', system-ui, -apple-system, sans-serif;
+      --berry-border: rgba(251, 113, 133, 0.24);
+      --berry-glow: rgba(225, 29, 72, 0.22);
+      --specular-top: rgba(255, 255, 255, 0.24);
+      --specular-inner: rgba(255, 255, 255, 0.07);
+    }
+
+    html, body {
+      height: 100%;
+      overscroll-behavior-y: contain;
+      -webkit-overflow-scrolling: touch;
+      background-color: #09080f;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      letter-spacing: 0.01em;
+      background-image:
+        radial-gradient(circle at 12% 8%, rgba(225, 29, 72, 0.16) 0%, transparent 42%),
+        radial-gradient(circle at 88% 22%, rgba(168, 85, 247, 0.12) 0%, transparent 44%),
+        radial-gradient(circle at 50% 92%, rgba(244, 63, 94, 0.10) 0%, transparent 48%);
+      background-attachment: fixed;
+    }
+
+    .font-mono, .tabular {
+      font-family: 'Plus Jakarta Sans', 'Noto Sans TC', monospace;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+    }
+
+    .no-sb::-webkit-scrollbar { display: none; }
+    .no-sb { scrollbar-width: none; }
+
+    /* 標題排印與防斷行優化 */
+    .title-balance {
+      text-wrap: balance;
+      word-break: normal;
+      overflow-wrap: break-word;
+      line-break: strict;
+    }
+
+    /* 日系雜誌風：雙層高光邊框（內層 1px 鏡面高光＋外層柔和莓果色投影）＋飽和毛玻璃 */
+    .mag-glass {
+      position: relative;
+      background: linear-gradient(
+        155deg,
+        rgba(33, 26, 48, 0.66) 0%,
+        rgba(17, 14, 27, 0.56) 100%
+      );
+      backdrop-filter: blur(20px) saturate(215%);
+      -webkit-backdrop-filter: blur(20px) saturate(215%);
+      border: 1px solid var(--berry-border);
+      box-shadow:
+        inset 0 1px 0 0 var(--specular-top),
+        inset 0 0 0 1px var(--specular-inner),
+        0 14px 34px -8px var(--berry-glow),
+        0 6px 18px rgba(0, 0, 0, 0.45);
+    }
+
+    .mag-card {
+      position: relative;
+      background: linear-gradient(
+        160deg,
+        rgba(31, 25, 45, 0.68) 0%,
+        rgba(16, 14, 25, 0.60) 100%
+      );
+      backdrop-filter: blur(20px) saturate(210%);
+      -webkit-backdrop-filter: blur(20px) saturate(210%);
+      border: 1px solid rgba(251, 113, 133, 0.20);
+      box-shadow:
+        inset 0 1px 0 0 rgba(255, 255, 255, 0.22),
+        inset 0 0 0 1px rgba(255, 255, 255, 0.06),
+        0 12px 30px -8px rgba(225, 29, 72, 0.20),
+        0 4px 16px rgba(0, 0, 0, 0.42);
+      transition:
+        transform 0.34s cubic-bezier(0.22, 1.35, 0.36, 1),
+        border-color 0.22s ease,
+        box-shadow 0.25s ease,
+        background 0.22s ease;
+      will-change: transform;
+    }
+
+    .mag-card:hover {
+      border-color: rgba(251, 113, 133, 0.36);
+      box-shadow:
+        inset 0 1px 0 0 rgba(255, 255, 255, 0.30),
+        inset 0 0 0 1px rgba(255, 255, 255, 0.09),
+        0 16px 38px -6px rgba(244, 63, 94, 0.28),
+        0 8px 22px rgba(0, 0, 0, 0.50);
+    }
+
+    /* 懸浮導覽列：飽和毛玻璃＋雙層鏡面高光＋莓果光暈 */
+    header.glass-header {
+      background: linear-gradient(
+        180deg,
+        rgba(32, 25, 48, 0.66) 0%,
+        rgba(17, 14, 28, 0.52) 100%
+      ) !important;
+      backdrop-filter: blur(22px) saturate(225%) !important;
+      -webkit-backdrop-filter: blur(22px) saturate(225%) !important;
+      border-bottom: 1px solid rgba(251, 113, 133, 0.24) !important;
+      box-shadow:
+        inset 0 1px 0 0 rgba(255, 255, 255, 0.18),
+        inset 0 -1px 0 0 rgba(255, 255, 255, 0.08),
+        0 12px 32px -6px rgba(225, 29, 72, 0.22),
+        0 6px 20px rgba(0, 0, 0, 0.48) !important;
+    }
+
+    /* 月份篩選列：獨立毛玻璃膠囊艙＋雙層高光邊框 */
+    .month-dock {
+      background: linear-gradient(
+        155deg,
+        rgba(34, 27, 50, 0.64) 0%,
+        rgba(18, 15, 29, 0.54) 100%
+      );
+      backdrop-filter: blur(18px) saturate(210%);
+      -webkit-backdrop-filter: blur(18px) saturate(210%);
+      border: 1px solid rgba(251, 113, 133, 0.22);
+      box-shadow:
+        inset 0 1px 0 0 rgba(255, 255, 255, 0.22),
+        inset 0 0 0 1px rgba(255, 255, 255, 0.06),
+        0 10px 26px -6px rgba(225, 29, 72, 0.20),
+        0 4px 12px rgba(0, 0, 0, 0.36);
+    }
+
+    /* 彈簧按壓觸覺回饋 scale(0.96) */
+    .tactile {
+      transition:
+        transform 0.32s cubic-bezier(0.22, 1.35, 0.36, 1),
+        background-color 0.16s ease,
+        color 0.16s ease,
+        border-color 0.18s ease,
+        box-shadow 0.2s ease;
+      will-change: transform;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .tactile:active,
+    .mag-card:active {
+      transform: scale(0.96) !important;
+      transition-duration: 0.08s;
+    }
+
+    /* 卡片瀑布流依序浮現 */
+    @keyframes waterfallIn {
+      0% {
+        opacity: 0;
+        transform: translateY(18px) scale(0.97);
+        filter: blur(4px);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+        filter: blur(0);
+      }
+    }
+    .waterfall-card {
+      opacity: 0;
+      animation: waterfallIn 0.48s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      animation-delay: calc(var(--stagger, 0) * 52ms);
+    }
+
+    /* 流動光澤骨架屏 Shimmer */
+    @keyframes shimmerSweep {
+      0% { transform: translateX(-100%); }
+      100% { transform: translateX(100%); }
+    }
+    .shimmer-bar {
+      position: relative;
+      overflow: hidden;
+      background: rgba(255, 255, 255, 0.06);
+      border-radius: 9999px;
+    }
+    .shimmer-bar::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        105deg,
+        transparent 15%,
+        rgba(255, 255, 255, 0.14) 45%,
+        rgba(251, 113, 133, 0.16) 55%,
+        transparent 85%
+      );
+      animation: shimmerSweep 1.45s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+    }
+
+    /* 懸浮 Toast 通知膠囊 */
+    #toastCapsule {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      z-index: 80;
+      pointer-events: none;
+      opacity: 0;
+      transform: translate(-50%, -22px) scale(0.92);
+      transition:
+        opacity 0.26s ease,
+        transform 0.38s cubic-bezier(0.22, 1.35, 0.36, 1);
+      max-width: calc(100vw - 28px);
+    }
+    #toastCapsule.show {
+      opacity: 1;
+      transform: translate(-50%, 0) scale(1);
+    }
+    html.is-embed #toastCapsule {
+      top: calc(var(--parent-h, 96px) + 12px);
+    }
+
+    /* 膠囊按鈕系統 */
     .btn {
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 4px;
-      height: 27px;
-      padding: 0 11px;
+      height: 28px;
+      padding: 0 11.5px;
       border-radius: 9999px;
-      border: none;
-      background: #1e222d;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      background: rgba(34, 29, 48, 0.78);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
       font-size: 11.5px;
       font-weight: 600;
       line-height: 1;
       white-space: nowrap;
       color: #e2e8f0;
-      box-shadow: none;
-      transition: background-color 0.15s ease, color 0.15s ease;
       cursor: pointer;
     }
     .btn:hover {
-      background: #282d3b;
-      color: #f8fafc;
+      background: rgba(48, 41, 66, 0.92);
+      color: #ffffff;
     }
     .btn-p {
-      background: #facc15;
+      background: linear-gradient(135deg, #fde047 0%, #facc15 100%);
+      border-color: rgba(254, 240, 138, 0.5);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), 0 4px 12px rgba(250, 204, 21, 0.22);
       color: #09090b;
       font-weight: 700;
     }
     .btn-p:hover {
-      background: #fde047;
+      background: #fef08a;
       color: #09090b;
     }
     .btn-saved {
-      background: #facc15;
+      background: linear-gradient(135deg, #fde047 0%, #facc15 100%);
+      border-color: rgba(254, 240, 138, 0.5);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), 0 4px 12px rgba(250, 204, 21, 0.22);
       color: #09090b;
       font-weight: 700;
     }
     .btn-saved:hover {
-      background: #fde047;
+      background: #fef08a;
       color: #09090b;
     }
     .btn-sky {
       background: #38bdf8;
+      border-color: rgba(186, 230, 253, 0.45);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45);
       color: #09090b;
       font-weight: 700;
     }
@@ -75,6 +291,8 @@
     }
     .btn-rose {
       background: #fb7185;
+      border-color: rgba(254, 205, 211, 0.45);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45);
       color: #09090b;
       font-weight: 700;
     }
@@ -84,6 +302,8 @@
     }
     .btn-mint {
       background: #34d399;
+      border-color: rgba(167, 243, 208, 0.45);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45);
       color: #09090b;
       font-weight: 700;
     }
@@ -92,23 +312,25 @@
       color: #09090b;
     }
 
-    /* 平面輸入框與無陰影彈窗 */
+    /* 平面輸入框與毛玻璃彈窗 */
     .inp {
       width: 100%;
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      background: #08090d;
+      border: 1px solid rgba(251, 113, 133, 0.18);
+      background: rgba(10, 9, 17, 0.82);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
       border-radius: 13px;
       padding: 10px 13px;
       font-size: 13px;
       color: #f1f5f9;
       outline: none;
-      transition: border-color 0.16s ease;
+      transition: border-color 0.16s ease, box-shadow 0.16s ease;
     }
     .inp::placeholder {
       color: #64748b;
     }
     .inp:focus {
-      border-color: rgba(56, 189, 248, 0.55);
+      border-color: rgba(251, 113, 133, 0.55);
+      box-shadow: 0 0 0 3px rgba(244, 63, 94, 0.14);
     }
     .modal {
       position: fixed;
@@ -117,9 +339,10 @@
       display: none;
       align-items: center;
       justify-content: center;
-      background: rgba(4, 5, 8, 0.78);
+      background: rgba(5, 4, 10, 0.76);
       padding: 1rem;
-      backdrop-filter: blur(8px);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
     }
     .modal.open { display: flex; }
     .box {
@@ -128,25 +351,16 @@
       max-height: 86dvh;
       overflow-y: auto;
       border-radius: 22px;
-      border: 1px solid rgba(255, 255, 255, 0.09);
-      background: #101218;
-      padding: 1.25rem;
-      box-shadow: none;
-    }
-
-    /* 高透光毛玻璃頂部列（獨立與嵌入模式共用） */
-    header.glass-header {
-      background: linear-gradient(
-        180deg,
-        rgba(28, 34, 48, 0.52) 0%,
-        rgba(18, 22, 32, 0.38) 100%
-      ) !important;
-      backdrop-filter: blur(12px) saturate(210%) !important;
-      -webkit-backdrop-filter: blur(12px) saturate(210%) !important;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.16) !important;
+      background: linear-gradient(160deg, rgba(31, 25, 46, 0.86) 0%, rgba(16, 14, 26, 0.82) 100%);
+      backdrop-filter: blur(24px) saturate(210%);
+      -webkit-backdrop-filter: blur(24px) saturate(210%);
+      border: 1px solid rgba(251, 113, 133, 0.24);
       box-shadow:
-        inset 0 -1px 0 rgba(255, 255, 255, 0.06),
-        0 10px 28px rgba(0, 0, 0, 0.45) !important;
+        inset 0 1px 0 0 rgba(255, 255, 255, 0.22),
+        inset 0 0 0 1px rgba(255, 255, 255, 0.06),
+        0 18px 42px -8px rgba(225, 29, 72, 0.26),
+        0 8px 24px rgba(0, 0, 0, 0.55);
+      padding: 1.25rem;
     }
 
     html.is-embed #brandIcon, html.is-embed #brandTitle, html.is-embed #gBtn { display: none !important; }
@@ -157,7 +371,6 @@
     html.is-embed main {
       padding-top: calc(var(--parent-h, 96px) + 14px) !important;
     }
-    /* 嵌入模式：讓彈窗避開上方主頂部列，完整置中於下方可視區 */
     html.is-embed .modal {
       padding-top: calc(var(--parent-h, 96px) + 12px);
       padding-bottom: 16px;
@@ -167,31 +380,40 @@
     }
   </style>
 </head>
-<body class="min-h-[100dvh] bg-[#08090d] text-slate-100 antialiased">
+<body class="min-h-[100dvh] text-slate-100 antialiased">
 
+  <!-- 懸浮 Toast 通知膠囊 -->
+  <div id="toastCapsule" role="status" aria-live="polite">
+    <div class="mag-glass flex items-center gap-2 rounded-full px-4 py-2 text-xs font-semibold text-slate-100">
+      <span id="toastDot" class="h-2 w-2 shrink-0 rounded-full bg-rose-400 shadow-[0_0_8px_rgba(251,113,133,0.85)]"></span>
+      <span id="toastText" class="truncate">已儲存設定</span>
+    </div>
+  </div>
+
+  <!-- 懸浮毛玻璃頂部導覽列 -->
   <header class="glass-header sticky top-0 z-40">
     <div class="mx-auto max-w-4xl px-3.5 pt-2.5 pb-2.5">
       <div id="topRow" class="flex items-center justify-between gap-2">
         <div id="brandBox" class="flex items-center gap-2.5 min-w-0">
-          <div id="brandIcon" class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#1e222d]">
+          <div id="brandIcon" class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-rose-300/25 bg-rose-500/15 shadow-[inset_0_1px_0_rgba(255,255,255,0.25)]">
             <svg class="h-3.5 w-3.5 text-amber-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
           </div>
           <div class="min-w-0">
-            <h1 id="brandTitle" class="truncate text-sm font-semibold tracking-tight text-slate-100 sm:text-base">ACG &amp; J-POP 倒數</h1>
-            <p id="badge" class="truncate text-[11px] text-slate-400">載入中...</p>
+            <h1 id="brandTitle" class="title-balance truncate text-sm font-bold tracking-tight text-slate-100 sm:text-base">ACG &amp; J-POP 倒數</h1>
+            <p id="badge" class="truncate text-[11px] text-slate-300/80">載入中...</p>
           </div>
         </div>
         <div class="flex shrink-0 items-center gap-1.5">
-          <button id="gBtn" class="btn">
+          <button id="gBtn" class="btn tactile">
             <img id="gAva" class="hidden h-3.5 w-3.5 rounded-full" referrerpolicy="no-referrer" alt="" />
             <span id="gTxt">Google 登入</span>
           </button>
-          <button id="reloadBtn" class="btn" title="點一下同步最新情報，連點兩下強制重載頁面">
+          <button id="reloadBtn" class="btn tactile" title="點一下同步最新情報，連點兩下強制重載頁面">
             <svg id="reloadIco" class="h-3.5 w-3.5 transition-transform duration-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
             <span class="hidden sm:inline">重載</span>
           </button>
-          <button id="feedBtn" class="btn">RSS</button>
-          <button id="addBtn" class="btn btn-p">＋ 新增</button>
+          <button id="feedBtn" class="btn tactile">RSS</button>
+          <button id="addBtn" class="btn btn-p tactile">＋ 新增</button>
         </div>
       </div>
       <nav id="cats" class="no-sb mt-2.5 flex gap-1.5 overflow-x-auto pr-3"></nav>
@@ -199,65 +421,73 @@
   </header>
 
   <main class="mx-auto max-w-4xl px-3.5 pt-3.5 pb-28">
-    <section id="spot" class="mb-5 hidden rounded-[20px] border border-white/[0.08] bg-[#101218] p-5">
+    <!-- 月份篩選列（雙層高光邊框＋飽和毛玻璃） -->
+    <div class="month-dock mb-4 flex items-center gap-2 rounded-2xl px-3 py-2">
+      <span class="shrink-0 text-[11px] font-bold tracking-wider text-rose-200/80 uppercase">MONTH</span>
+      <div id="monthBar" class="no-sb flex flex-1 items-center gap-1.5 overflow-x-auto"></div>
+    </div>
+
+    <!-- 焦點倒數頭條卡 -->
+    <section id="spot" class="mag-glass tactile mb-5 hidden rounded-[22px] p-5">
       <div class="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
         <div class="min-w-0">
-          <span id="spotTag" class="inline-block rounded-full bg-[#1e222d] px-2.5 py-0.5 text-[11px] font-semibold text-amber-300"></span>
-          <h2 id="spotTitle" class="mt-2 text-base font-semibold leading-snug tracking-tight text-slate-100 sm:text-lg"></h2>
-          <p id="spotMeta" class="mt-1 text-xs text-slate-400"></p>
+          <span id="spotTag" class="inline-block rounded-full border border-rose-300/25 bg-rose-500/15 px-2.5 py-0.5 text-[11px] font-bold text-amber-300 shadow-[inset_0_1px_0_rgba(255,255,255,0.2)]"></span>
+          <h2 id="spotTitle" class="title-balance mt-2 text-base font-bold leading-snug tracking-tight text-slate-50 sm:text-lg"></h2>
+          <p id="spotMeta" class="mt-1 text-xs text-slate-300/80"></p>
         </div>
-        <div id="spotTime" class="tabular shrink-0 font-mono text-2xl font-bold tracking-tight text-amber-300 sm:text-3xl"></div>
+        <div id="spotTime" class="tabular shrink-0 font-mono text-2xl font-extrabold tracking-tight text-amber-300 sm:text-3xl"></div>
       </div>
     </section>
 
     <div class="mb-3.5 flex flex-wrap items-center justify-between gap-2">
-      <div class="text-xs text-slate-400">
-        <span id="sum" class="font-medium"></span>
+      <div class="text-xs text-slate-300/85">
+        <span id="sum" class="font-semibold"></span>
         <span id="liveClk" class="tabular ml-2 text-[11px] text-amber-300"></span>
       </div>
       <div id="tzBar" class="inline-flex gap-1 text-[11px]"></div>
     </div>
 
-    <div id="grid" class="grid gap-3 md:grid-cols-2"></div>
+    <div id="grid" class="grid gap-3.5 md:grid-cols-2"></div>
   </main>
 
+  <!-- Firebase 雲端帳號同步彈窗 -->
   <div id="gModal" class="modal">
     <div class="box text-xs">
       <div class="mb-3 flex items-center justify-between">
-        <h3 class="text-sm font-semibold text-slate-100">Firebase 雲端帳號同步</h3>
-        <button onclick="ui('gModal',0)" class="flex h-7 w-7 items-center justify-center rounded-full bg-[#1e222d] text-slate-200 hover:bg-[#282d3b]">✕</button>
+        <h3 class="title-balance text-sm font-bold text-slate-100">Firebase 雲端帳號同步</h3>
+        <button onclick="ui('gModal',0)" class="tactile flex h-7 w-7 items-center justify-center rounded-full border border-white/10 bg-white/10 text-slate-200 hover:bg-white/15">✕</button>
       </div>
-      <div id="gProf" class="mb-3 hidden items-center justify-between rounded-2xl border border-emerald-400/20 bg-emerald-500/10 p-3">
+      <div id="gProf" class="mb-3 hidden items-center justify-between rounded-2xl border border-emerald-400/25 bg-emerald-500/12 p-3">
         <div class="flex items-center gap-2.5 min-w-0">
           <img id="mAva" class="h-8 w-8 rounded-full" referrerpolicy="no-referrer" alt="" />
           <div class="min-w-0">
-            <p id="mName" class="truncate font-semibold text-slate-100"></p>
+            <p id="mName" class="truncate font-bold text-slate-100"></p>
             <p id="mMail" class="truncate text-[11px] text-emerald-300"></p>
           </div>
         </div>
-        <button id="gOut" class="btn">登出</button>
+        <button id="gOut" class="btn tactile">登出</button>
       </div>
-      <p class="text-slate-400 leading-relaxed">與「ACG × J-POP 速報」共用同一個 Firebase 帳號，已收藏場次與 RSS 訂閱來源皆會自動同步。</p>
-      <button id="gSyncNow" class="btn btn-p mt-3.5 h-9 w-full text-xs">↻ 立即與雲端同步</button>
+      <p class="text-slate-300/85 leading-relaxed">與「ACG × J-POP 速報」共用同一個 Firebase 帳號，已收藏場次與 RSS 訂閱來源皆會自動同步。</p>
+      <button id="gSyncNow" class="btn btn-p tactile mt-3.5 h-9 w-full text-xs">↻ 立即與雲端同步</button>
       <p id="gMsg" class="mt-2 hidden text-[11px]"></p>
-      <div class="mt-4 flex items-center justify-between border-t border-white/[0.06] pt-3">
+      <div class="mt-4 flex items-center justify-between border-t border-white/10 pt-3">
         <span class="text-slate-400">免登入移轉碼：</span>
         <div class="flex gap-1.5">
-          <button id="cpCode" class="btn">複製備份碼</button>
-          <button id="imCode" class="btn">貼上還原</button>
+          <button id="cpCode" class="btn tactile">複製備份碼</button>
+          <button id="imCode" class="btn tactile">貼上還原</button>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- RSS 訂閱來源管理彈窗（對齊主畫面設計） -->
+  <!-- RSS 訂閱來源管理彈窗 -->
   <div id="fModal" class="modal">
     <div class="box text-xs">
       <div class="mb-3.5 flex items-center justify-between">
-        <h3 class="text-sm font-bold text-slate-100">RSS 訂閱來源</h3>
+        <h3 class="title-balance text-sm font-bold text-slate-100">RSS 訂閱來源</h3>
         <div class="flex items-center gap-1.5">
-          <button type="button" id="rstFeed" class="btn">恢復預設</button>
-          <button type="button" onclick="ui('fModal',0)" class="flex h-7 w-7 items-center justify-center rounded-full bg-[#1e222d] text-slate-200 hover:bg-[#282d3b]">✕</button>
+          <button type="button" id="rstFeed" class="btn tactile">恢復預設</button>
+          <button type="button" onclick="ui('fModal',0)" class="tactile flex h-7 w-7 items-center justify-center rounded-full border border-white/10 bg-white/10 text-slate-200 hover:bg-white/15">✕</button>
         </div>
       </div>
 
@@ -268,28 +498,29 @@
         </select>
         <input id="newFeedName" type="text" required placeholder="來源名稱（例：巴哈姆特 GNN）" class="inp" />
         <input id="newFeedUrl" type="url" required placeholder="貼上 RSS 網址 (https://...)" class="inp" />
-        <button type="submit" class="mt-1 flex h-10 w-full items-center justify-center rounded-full bg-slate-100 text-[13px] font-bold text-[#09090b] transition hover:bg-white cursor-pointer">
+        <button type="submit" class="tactile mt-1 flex h-10 w-full items-center justify-center rounded-full bg-slate-100 text-[13px] font-bold text-[#09090b] shadow-[inset_0_1px_0_#ffffff,0_6px_16px_rgba(255,255,255,0.16)] transition hover:bg-white cursor-pointer">
           ＋ 新增訂閱來源
         </button>
       </form>
 
       <ul id="rssList" class="mt-3.5 max-h-[212px] space-y-2 overflow-y-auto pr-0.5"></ul>
 
-      <div class="mt-3.5 border-t border-white/[0.07] pt-3">
-        <label for="csvIn" class="block text-[11px] font-medium text-slate-400">Google 試算表 CSV 網址（選填）</label>
+      <div class="mt-3.5 border-t border-white/10 pt-3">
+        <label for="csvIn" class="block text-[11px] font-medium text-slate-300/85">Google 試算表 CSV 網址（選填）</label>
         <div class="mt-1.5 flex items-center gap-2">
           <input id="csvIn" type="url" placeholder="貼上 CSV 匯出網址 (https://...)" class="inp py-2 text-xs" />
-          <button type="button" id="savCsv" class="btn btn-sky h-9 shrink-0 px-3.5">儲存</button>
+          <button type="button" id="savCsv" class="btn btn-sky tactile h-9 shrink-0 px-3.5">儲存</button>
         </div>
       </div>
     </div>
   </div>
 
+  <!-- 新增／編輯倒數場次彈窗 -->
   <div id="aModal" class="modal">
     <form id="aForm" class="box space-y-3 text-sm">
-      <div class="flex items-center justify-between font-semibold text-slate-100">
-        <span id="aModalTitle">新增倒數場次</span>
-        <button type="button" onclick="ui('aModal',0)" class="flex h-7 w-7 items-center justify-center rounded-full bg-[#1e222d] text-slate-200 hover:bg-[#282d3b]">✕</button>
+      <div class="flex items-center justify-between font-bold text-slate-100">
+        <span id="aModalTitle" class="title-balance">新增倒數場次</span>
+        <button type="button" onclick="ui('aModal',0)" class="tactile flex h-7 w-7 items-center justify-center rounded-full border border-white/10 bg-white/10 text-slate-200 hover:bg-white/15">✕</button>
       </div>
       <input type="hidden" id="fEditId" value="" />
       <input id="fTitle" required placeholder="活動名稱 *" class="inp" />
@@ -310,14 +541,15 @@
       <input id="fVenue" placeholder="場館 / 地點" class="inp" />
       <input id="fUrl" type="url" placeholder="官方連結（選填）" class="inp" />
       <div class="flex justify-end gap-2 pt-1.5">
-        <button type="button" onclick="ui('aModal',0)" class="btn px-4">取消</button>
-        <button type="submit" id="aSubmitBtn" class="btn btn-p px-4">加入倒數</button>
+        <button type="button" onclick="ui('aModal',0)" class="btn tactile px-4">取消</button>
+        <button type="submit" id="aSubmitBtn" class="btn btn-p tactile px-4">發布倒數</button>
       </div>
     </form>
   </div>
 
   <script type="module">
     navigator.serviceWorker?.register("./sw.js").then((reg) => reg.update().catch(() => {})).catch(() => {});
+    navigator.storage?.persist?.().catch(() => {});
 
     const $ = (id) => document.getElementById(id);
     const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -327,10 +559,35 @@
     const IS_EMBED = document.documentElement.classList.contains("is-embed");
     const normalizeCat = (c) => (c === "cosplay" ? "anime" : c);
 
+    /* 懸浮 Toast 通知膠囊 */
+    let toastTimer = null;
+    function showToast(text, tone = "berry") {
+      const cap = $("toastCapsule");
+      const dot = $("toastDot");
+      const lbl = $("toastText");
+      if (!cap || !lbl) return;
+
+      const dotStyles = {
+        berry: "bg-rose-400 shadow-[0_0_8px_rgba(251,113,133,0.85)]",
+        gold: "bg-amber-300 shadow-[0_0_8px_rgba(253,224,71,0.85)]",
+        mint: "bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.85)]",
+        sky: "bg-sky-400 shadow-[0_0_8px_rgba(56,189,248,0.85)]"
+      };
+      dot.className = `h-2 w-2 shrink-0 rounded-full ${dotStyles[tone] || dotStyles.berry}`;
+      lbl.textContent = text;
+
+      cap.classList.remove("show");
+      void cap.offsetWidth;
+      cap.classList.add("show");
+
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => cap.classList.remove("show"), 2600);
+    }
+
     const CATS = {
       all: { l: "全部" },
-      anime: { l: "動漫展會", c: "bg-sky-400 text-zinc-950 font-bold" },
-      jpop: { l: "J-POP 公演", c: "bg-amber-400 text-zinc-950 font-bold" },
+      anime: { l: "動漫展會", c: "bg-sky-400 text-zinc-950 font-bold shadow-[inset_0_1px_0_rgba(255,255,255,0.45)]" },
+      jpop: { l: "J-POP 公演", c: "bg-amber-400 text-zinc-950 font-bold shadow-[inset_0_1px_0_rgba(255,255,255,0.45)]" },
       saved: { l: "已收藏" }
     };
     const TZS = [["event", "當地時間"], ["Asia/Taipei", "台灣 +8"], ["Asia/Tokyo", "日本 +9"]];
@@ -354,6 +611,7 @@
     const SRC_KEY = "custom_rss_sources_v1";
     const SRC_META_KEY = "rss_source_meta_v1";
     const META_KEY = "otaku_tool_meta_v1";
+    const LIVE_CACHE_KEY = "otaku_live_cache_v1";
 
     const ALLOW = /(動漫|動畫|漫畫|輕小說|同人|聲優|VTuber|漫博|動漫節|開拓動漫|CWT|FF\d+|PF\d+|GJ\d+|CCF\d*|Comic Market|C\d{3}|AnimeJapan|快閃店|原畫展|展覽|特展|劇場版|新番|放送|首播|上映|開賣|預售|Cosplay|Coser|外拍|場次|acosta|J-POP|JPOP|日團|日本歌手|アニソン|ライブ|ツアー|公演|武道館|ドーム|アリーナ|Zepp|演唱會|音樂會|見面會|巡迴|售票|單曲|專輯|發行|Anime|Manga|Concert|Tour|Live|Festival|Expo|Convention)/i;
     const BLOCK = /(手遊|改版|維護|虛寶|序號|抽卡|轉蛋|電競|聯賽|政治|選舉|地震|颱風|車展|旅展|美食展|週年慶|財報|股價|徵才|韓團|韓星|KPOP|K-POP|SEVENTEEN|BTS|BLACKPINK|TWICE|Stray Kids|aespa|IVE|NewJeans|LE SSERAFIM|EXO|NCT|TXT|ENHYPEN|ATEEZ|ITZY|G-IDLE|BABYMONSTER|RIIZE|ZEROBASEONE|SUPER JUNIOR|SHINee|IU|太妍|GD|G-DRAGON|BIGBANG)/i;
@@ -408,12 +666,19 @@
     }
 
     let S = loadStorageState();
-    let liveCache = [];
-    let cat = "all", tz = "event", fbUser = null, pushTimer = null, rssSyncing = false, syncAc = null, loggingIn = false;
+    let liveCache = Array.isArray(readJson(LIVE_CACHE_KEY, [])) ? readJson(LIVE_CACHE_KEY, []) : [];
+    let cat = "all", month = "all", tz = "event", fbUser = null, pushTimer = null, rssSyncing = false, syncAc = null, loggingIn = false;
+    let isInitialLoading = liveCache.length === 0;
     let editingFeedIdx = -1;
     let fb = null;
 
     save(false);
+
+    function persistLiveCache(items) {
+      try {
+        localStorage.setItem(LIVE_CACHE_KEY, JSON.stringify((items || []).slice(0, 120)));
+      } catch {}
+    }
 
     const msg = (t, err = false) => {
       const e = $("gMsg");
@@ -482,14 +747,14 @@
       if (!listEl) return;
       const sources = getSharedSources();
       if (!sources.length) {
-        listEl.innerHTML = `<li class="rounded-2xl border border-white/[0.07] bg-[#08090d] px-3.5 py-4 text-center text-xs text-slate-400">目前無訂閱來源</li>`;
+        listEl.innerHTML = `<li class="rounded-2xl border border-white/10 bg-black/40 px-3.5 py-4 text-center text-xs text-slate-400">目前無訂閱來源</li>`;
         return;
       }
 
       listEl.innerHTML = sources.map((s, i) => {
         const c = normalizeCat(s.category);
         if (editingFeedIdx === i) {
-          return `<li class="rounded-2xl border border-sky-400/35 bg-[#08090d] p-3 space-y-2">
+          return `<li class="rounded-2xl border border-rose-400/35 bg-black/50 p-3 space-y-2">
             <div class="grid grid-cols-[106px_1fr] gap-2">
               <select class="inp py-2 text-xs edit-feed-cat" aria-label="分類">
                 <option value="anime" ${c === "anime" ? "selected" : ""}>日本動漫</option>
@@ -499,20 +764,20 @@
             </div>
             <input type="url" class="inp py-2 text-xs edit-feed-url" value="${esc(s.url)}" placeholder="https://..." />
             <div class="flex justify-end gap-1.5 pt-0.5">
-              <button type="button" class="btn" data-cancel-edit="${i}">取消</button>
-              <button type="button" class="btn btn-sky" data-save-edit="${i}">儲存</button>
+              <button type="button" class="btn tactile" data-cancel-edit="${i}">取消</button>
+              <button type="button" class="btn btn-sky tactile" data-save-edit="${i}">儲存</button>
             </div>
           </li>`;
         }
 
-        return `<li class="flex items-center justify-between gap-2.5 rounded-2xl border border-white/[0.07] bg-[#08090d] px-3.5 py-2.5">
+        return `<li class="flex items-center justify-between gap-2.5 rounded-2xl border border-white/10 bg-black/40 px-3.5 py-2.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]">
           <div class="min-w-0 flex-1">
             <div class="truncate text-[13px] font-bold text-slate-100">[${esc(c.toUpperCase())}] ${esc(s.name)}</div>
             <div class="mt-0.5 truncate text-[11px] text-slate-400">${esc(s.url)}</div>
           </div>
           <div class="flex shrink-0 items-center gap-1.5">
-            <button type="button" class="btn btn-sky" data-edit="${i}">編輯</button>
-            <button type="button" class="btn btn-rose" data-del="${i}">刪除</button>
+            <button type="button" class="btn btn-sky tactile" data-edit="${i}">編輯</button>
+            <button type="button" class="btn btn-rose tactile" data-del="${i}">刪除</button>
           </div>
         </li>`;
       }).join("");
@@ -525,7 +790,7 @@
       $("gAva").classList.toggle("hidden", !photo);
       if (photo) $("gAva").src = $("mAva").src = photo;
       $("gTxt").textContent = u ? name : "Google 登入";
-      $("gBtn").className = u ? "btn btn-mint" : "btn";
+      $("gBtn").className = u ? "btn btn-mint tactile" : "btn tactile";
       $("mName").textContent = u?.displayName || name || "";
       $("mMail").textContent = u?.email || "";
       $("gProf").classList.toggle("hidden", !u);
@@ -567,7 +832,7 @@
             save(false);
             await pushFirebase(ts);
           }
-          render();
+          render(false);
         } else {
           const ts = localToolTs || Date.now();
           setLocalTs(ts);
@@ -606,7 +871,10 @@
         }
 
         if (needRssReload || manual) await sync(manual);
-        if (manual) msg(`✅ 已與雲端同步（已收藏 ${S.saved.length} 場）`);
+        if (manual) {
+          msg(`✅ 已與雲端同步（已收藏 ${S.saved.length} 場）`);
+          showToast(`☁️ 已與雲端同步（已收藏 ${S.saved.length} 場）`, "mint");
+        }
       } catch (e) {
         if (manual) msg(`❌ 同步失敗：${e?.message || "請檢查權限"}`, true);
       }
@@ -647,9 +915,7 @@
       const now = Date.now(), hid = new Set(S.hidden), map = new Map(), seen = new Set();
       const savedIds = new Set(S.saved.map((x) => x.id));
       const customIds = new Set(S.custom.map((x) => x.id));
-      const rawPool = navigator.onLine
-        ? [...S.custom, ...S.saved, ...BASE, ...liveCache]
-        : [...S.custom, ...S.saved];
+      const rawPool = [...S.custom, ...S.saved, ...BASE, ...liveCache];
 
       rawPool.forEach((r) => {
         if (!r?.targetIso || (hid.has(r.id) && !savedIds.has(r.id))) return;
@@ -668,6 +934,18 @@
     }
 
     const evNativeTz = (ev) => ev.localTimezone || (String(ev.targetIso).includes("+09:00") ? "Asia/Tokyo" : "Asia/Taipei");
+
+    function getEventMonthKey(ev) {
+      const z = tz !== "event" ? tz : evNativeTz(ev);
+      const parts = new Intl.DateTimeFormat("en-CA", {
+        timeZone: z,
+        year: "numeric",
+        month: "2-digit"
+      }).formatToParts(new Date(ev.targetIso));
+      const y = parts.find((p) => p.type === "year")?.value || ev.targetIso.slice(0, 4);
+      const m = parts.find((p) => p.type === "month")?.value || ev.targetIso.slice(5, 7);
+      return `${y}-${m}`;
+    }
 
     function fmt(iso, ev) {
       const native = evNativeTz(ev), z = tz !== "event" ? tz : native;
@@ -772,20 +1050,62 @@
       }
     }
 
-    async function sync(force = false) {
-      if (!navigator.onLine) {
-        liveCache = [];
-        render();
-        $("badge").textContent = `離線模式・僅顯示已收藏 ${S.saved.length} 場`;
-        return;
-      }
+    function renderSkeletons(count = 4) {
+      $("grid").innerHTML = Array.from({ length: count }, (_, i) => `
+        <div class="mag-card waterfall-card rounded-[20px] p-4 sm:p-5" style="--stagger:${i}">
+          <div class="mb-3 flex items-center justify-between gap-2">
+            <div class="shimmer-bar h-5 w-16"></div>
+            <div class="flex gap-1.5">
+              <div class="shimmer-bar h-5 w-20"></div>
+              <div class="shimmer-bar h-5 w-10"></div>
+            </div>
+          </div>
+          <div class="shimmer-bar h-5 w-4/5"></div>
+          <div class="shimmer-bar mt-2 h-4 w-3/5"></div>
+          <div class="mt-3.5 space-y-2">
+            <div class="shimmer-bar h-3.5 w-2/3"></div>
+            <div class="shimmer-bar h-3.5 w-1/2"></div>
+          </div>
+          <div class="mt-4 grid grid-cols-4 gap-1.5">
+            <div class="shimmer-bar h-12 rounded-xl"></div>
+            <div class="shimmer-bar h-12 rounded-xl"></div>
+            <div class="shimmer-bar h-12 rounded-xl"></div>
+            <div class="shimmer-bar h-12 rounded-xl"></div>
+          </div>
+          <div class="mt-3.5 flex items-center justify-between border-t border-white/10 pt-3">
+            <div class="flex gap-1.5">
+              <div class="shimmer-bar h-7 w-16"></div>
+              <div class="shimmer-bar h-7 w-12"></div>
+              <div class="shimmer-bar h-7 w-16"></div>
+            </div>
+            <div class="shimmer-bar h-7 w-14"></div>
+          </div>
+        </div>
+      `).join("");
+    }
 
+    async function sync(force = false) {
       const mainCached = readJson("cached_articles_v2", []);
       if (Array.isArray(mainCached) && mainCached.length) {
         const instantRss = parseRss(mainCached, "shared-cache");
-        if (instantRss.length) liveCache = [...liveCache, ...instantRss];
+        if (instantRss.length) {
+          liveCache = [...liveCache, ...instantRss];
+          isInitialLoading = false;
+        }
       }
-      render();
+
+      if (force) {
+        renderSkeletons(4);
+      } else {
+        render(true);
+      }
+
+      if (!navigator.onLine) {
+        isInitialLoading = false;
+        render(false);
+        $("badge").textContent = `離線模式・快取 ${events().length} 場（已收藏 ${S.saved.length} 場）`;
+        return;
+      }
 
       if (force && syncAc) {
         syncAc.abort();
@@ -828,11 +1148,19 @@
         const csv = csvRes.status === "fulfilled" && Array.isArray(csvRes.value) ? csvRes.value : [];
         const freshCached = parseRss(readJson("cached_articles_v2", []), "shared-cache");
 
-        liveCache = [...rem, ...liveRss, ...mainFeedItems, ...freshCached, ...csv];
+        const merged = [...rem, ...liveRss, ...mainFeedItems, ...freshCached, ...csv];
+        if (merged.length) {
+          liveCache = merged;
+          persistLiveCache(merged);
+        }
+        isInitialLoading = false;
         $("badge").textContent = `${events().length} 場・已收藏 ${S.saved.length} 場`;
-        render();
+        render(force);
+        if (force) showToast(`✨ 已同步最新情報（共 ${events().length} 場）`, "berry");
       } catch {
+        isInitialLoading = false;
         $("badge").textContent = `${events().length} 場・已收藏 ${S.saved.length} 場`;
+        render(false);
       } finally {
         if (syncAc === ac) {
           rssSyncing = false;
@@ -846,7 +1174,7 @@
       if (!ev) {
         $("fEditId").value = "";
         $("aModalTitle").textContent = "新增倒數場次";
-        $("aSubmitBtn").textContent = "加入倒數";
+        $("aSubmitBtn").textContent = "發布倒數";
         $("fStage").value = "開演 / 入場";
         ui("aModal", 1);
         return;
@@ -865,7 +1193,7 @@
 
       $("fEditId").value = ev.id;
       $("aModalTitle").textContent = "編輯倒數場次";
-      $("aSubmitBtn").textContent = "儲存變更";
+      $("aSubmitBtn").textContent = "儲存並發布";
       $("fTitle").value = ev.title || "";
       $("fCat").value = normalizeCat(ev.category);
       $("fStage").value = ev.stageLabel || "開演 / 入場";
@@ -879,17 +1207,20 @@
     function toggleSaveEvent(id) {
       const idx = S.saved.findIndex((x) => x.id === id);
       if (idx !== -1) {
-        S.saved.splice(idx, 1);
+        const removed = S.saved.splice(idx, 1)[0];
+        save(true);
+        showToast(`已取消收藏「${removed?.title?.slice(0, 14) || "場次"}」`, "berry");
       } else {
         const target = events().find((x) => x.id === id);
         if (!target) return;
         S.saved.unshift({ ...target, category: normalizeCat(target.category), savedAt: Date.now() });
+        save(true);
+        showToast(`★ 已收藏「${target.title.slice(0, 14)}」`, "gold");
       }
-      save(true);
       $("badge").textContent = navigator.onLine
         ? `${events().length} 場・已收藏 ${S.saved.length} 場`
-        : `離線模式・僅顯示已收藏 ${S.saved.length} 場`;
-      render();
+        : `離線模式・快取 ${events().length} 場（已收藏 ${S.saved.length} 場）`;
+      render(false);
     }
 
     function hideEvent(id) {
@@ -897,7 +1228,8 @@
       S.custom = S.custom.filter((e) => e.id !== id);
       S.saved = S.saved.filter((e) => e.id !== id);
       save(true);
-      render();
+      render(false);
+      showToast("已隱藏該倒數場次", "berry");
     }
 
     function downloadIcs(id) {
@@ -908,6 +1240,7 @@
       a.href = URL.createObjectURL(new Blob([["BEGIN:VCALENDAR", "VERSION:2.0", "BEGIN:VEVENT", `UID:${ev.id}`, `DTSTAMP:${u(new Date())}`, `DTSTART:${u(s)}`, `DTEND:${u(new Date(+s + 72e5))}`, `SUMMARY:${ev.title}`, `LOCATION:${ev.venue || ev.city}`, "END:VEVENT", "END:VCALENDAR"].join("\r\n")], { type: "text/calendar" }));
       a.download = `${ev.id}.ics`;
       a.click();
+      showToast("📅 已匯出 iCalendar 行事曆檔", "mint");
     }
 
     window.syncCountdown = (force = false) => sync(force);
@@ -918,15 +1251,25 @@
       if (e.data?.type === "SYNC_COUNTDOWN") sync(Boolean(e.data.force));
       if (e.data?.type === "RELOAD_STORAGE") {
         S = loadStorageState();
-        render();
+        render(false);
       }
     });
     document.addEventListener("visibilitychange", () => {
       if (!document.hidden && navigator.onLine) sync(false);
     });
 
-    window.setCat = (c) => { cat = normalizeCat(c); render(); };
-    window.setTz = (z) => { tz = z; render(); };
+    window.setCat = (c) => {
+      cat = normalizeCat(c);
+      render(true);
+    };
+    window.setMonth = (m) => {
+      month = m;
+      render(true);
+    };
+    window.setTz = (z) => {
+      tz = z;
+      render(false);
+    };
 
     $("grid").onclick = (e) => {
       const btn = e.target.closest("[data-act]");
@@ -941,12 +1284,52 @@
       if (act === "ics") downloadIcs(id);
     };
 
-    function render() {
+    function getFilteredPool(all) {
+      if (cat === "saved") {
+        return S.saved.map((x) => ({ ...x, category: normalizeCat(x.category) }));
+      }
+      return all.filter((e) => cat === "all" || e.category === cat);
+    }
+
+    function render(animate = false) {
       const all = events();
       const savedSet = new Set(S.saved.map((x) => x.id));
-      const list = cat === "saved"
-        ? S.saved.map((x) => ({ ...x, category: normalizeCat(x.category) }))
-        : all.filter((e) => cat === "all" || e.category === cat);
+      const catPool = getFilteredPool(all);
+
+      /* 動態統計月份篩選列 */
+      const monthCounts = new Map();
+      catPool.forEach((ev) => {
+        const mk = getEventMonthKey(ev);
+        monthCounts.set(mk, (monthCounts.get(mk) || 0) + 1);
+      });
+      if (month !== "all" && !monthCounts.has(month)) {
+        month = "all";
+      }
+
+      const curYear = String(new Date().getFullYear());
+      const sortedMonths = [...monthCounts.entries()].sort((a, b) => a[0].localeCompare(b[0]));
+
+      $("monthBar").innerHTML = [
+        `<button onclick="setMonth('all')" class="tactile inline-flex h-[26px] shrink-0 items-center rounded-full px-3 text-[11.5px] ${
+          month === "all"
+            ? "bg-rose-400 font-bold text-zinc-950 shadow-[inset_0_1px_0_rgba(255,255,255,0.5),0_4px_12px_rgba(251,113,133,0.3)]"
+            : "border border-white/10 bg-white/[0.06] font-semibold text-slate-300 hover:bg-white/12 hover:text-white"
+        }">全部月份<span class="ml-1 opacity-75">${catPool.length}</span></button>`,
+        ...sortedMonths.map(([mk, cnt]) => {
+          const [y, m] = mk.split("-");
+          const label = y === curYear ? `${Number(m)}月` : `${y.slice(2)}/${Number(m)}月`;
+          const active = month === mk;
+          return `<button onclick="setMonth('${mk}')" class="tactile inline-flex h-[26px] shrink-0 items-center rounded-full px-3 text-[11.5px] ${
+            active
+              ? "bg-rose-400 font-bold text-zinc-950 shadow-[inset_0_1px_0_rgba(255,255,255,0.5),0_4px_12px_rgba(251,113,133,0.3)]"
+              : "border border-white/10 bg-white/[0.06] font-semibold text-slate-300 hover:bg-white/12 hover:text-white"
+          }">${label}<span class="ml-1 opacity-75">${cnt}</span></button>`;
+        })
+      ].join("");
+
+      const list = month === "all"
+        ? catPool
+        : catPool.filter((ev) => getEventMonthKey(ev) === month);
       const rssCount = all.filter((e) => String(e.id).startsWith("rss-")).length;
 
       $("cats").innerHTML = Object.entries(CATS).map(([k, v]) => {
@@ -955,54 +1338,69 @@
           : k === "saved"
             ? S.saved.length
             : all.filter((e) => e.category === k).length;
-        return `<button onclick="setCat('${k}')" class="inline-flex h-[29px] shrink-0 items-center rounded-full px-3 text-xs transition ${cat === k ? "bg-[#facc15] font-bold text-[#09090b]" : "bg-[#1e222d] font-semibold text-slate-300 hover:bg-[#282d3b] hover:text-white"}">${v.l}<span class="ml-1 opacity-70">${n}</span></button>`;
+        return `<button onclick="setCat('${k}')" class="tactile inline-flex h-[29px] shrink-0 items-center rounded-full px-3 text-xs ${
+          cat === k
+            ? "bg-gradient-to-r from-amber-300 to-yellow-400 font-bold text-[#09090b] shadow-[inset_0_1px_0_rgba(255,255,255,0.55),0_4px_12px_rgba(250,204,21,0.25)]"
+            : "border border-white/10 bg-white/[0.06] font-semibold text-slate-300 hover:bg-white/12 hover:text-white"
+        }">${v.l}<span class="ml-1 opacity-75">${n}</span></button>`;
       }).join("");
 
-      $("tzBar").innerHTML = TZS.map(([k, l]) => `<button onclick="setTz('${k}')" class="h-[26px] rounded-full px-3 transition ${tz === k ? "bg-[#facc15] font-bold text-[#09090b]" : "bg-[#1e222d] font-semibold text-slate-300 hover:bg-[#282d3b]"}">${l}</button>`).join("");
+      $("tzBar").innerHTML = TZS.map(([k, l]) => `<button onclick="setTz('${k}')" class="tactile h-[26px] rounded-full px-3 ${
+        tz === k
+          ? "bg-amber-300 font-bold text-[#09090b] shadow-[inset_0_1px_0_rgba(255,255,255,0.55)]"
+          : "border border-white/10 bg-white/[0.06] font-semibold text-slate-300 hover:bg-white/12"
+      }">${l}</button>`).join("");
+
+      const monthText = month === "all" ? "" : `・${Number(month.split("-")[1])}月`;
       $("sum").textContent = cat === "saved"
-        ? `已收藏・${list.length} 場（離線可用）`
-        : `${CATS[cat].l}・${list.length} 場（含 RSS ${rssCount} 場）`;
+        ? `已收藏${monthText}・${list.length} 場（離線可用）`
+        : `${CATS[cat].l}${monthText}・${list.length} 場（含 RSS ${rssCount} 場）`;
+
+      if (isInitialLoading && !list.length) {
+        renderSkeletons(4);
+        tick();
+        return;
+      }
 
       if (!list.length) {
-        $("grid").innerHTML = `<div class="col-span-full rounded-[18px] border border-white/[0.07] bg-[#101218] p-8 text-center text-xs text-slate-400">${
+        $("grid").innerHTML = `<div class="mag-glass waterfall-card col-span-full rounded-[20px] p-8 text-center text-xs text-slate-300/80" style="--stagger:0">${
           cat === "saved"
             ? "尚無收藏的倒數場次，點擊卡片右下角「收藏」即可離線保存並同步至雲端"
-            : !navigator.onLine
-              ? "目前為離線模式，僅顯示已收藏的倒數場次"
-              : "目前暫無符合條件的場次"
+            : "目前暫無符合條件的場次"
         }</div>`;
         tick();
         return;
       }
 
-      $("grid").innerHTML = list.map((ev) => {
+      $("grid").innerHTML = list.map((ev, idx) => {
         const m = CATS[ev.category] || CATS.anime, url = ev.sourceUrl || `https://www.google.com/search?q=${encodeURIComponent(ev.title)}`;
         const place = ev.venue ? `${ev.venue}（${ev.city}）` : `${ev.city}（詳見官方情報）`;
         const map = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(ev.venue ? `${ev.venue} ${ev.city}` : `${ev.title} ${ev.city}`)}`;
         const isSaved = savedSet.has(ev.id);
-        return `<article class="flex flex-col justify-between rounded-[18px] border border-white/[0.07] bg-[#101218] p-4 sm:p-5 transition-colors hover:bg-[#13161f]" data-iso="${esc(ev.targetIso)}">
+        const staggerIdx = Math.min(idx, 10);
+        return `<article class="mag-card ${animate ? "waterfall-card" : ""} flex flex-col justify-between rounded-[20px] p-4 sm:p-5" style="--stagger:${staggerIdx}" data-iso="${esc(ev.targetIso)}">
           <div>
             <div class="mb-2.5 flex items-center justify-between gap-2">
               <span class="shrink-0 rounded-full px-2.5 py-0.5 text-[11px] ${m.c}">${m.l}</span>
               <div class="flex min-w-0 items-center gap-1.5">
-                <span class="max-w-[96px] truncate rounded-full bg-[#1e222d] px-2.5 py-0.5 text-[11px] font-medium text-slate-300">${esc(ev.stageLabel)}</span>
-                <button data-act="edit" data-id="${esc(ev.id)}" class="btn h-6 px-2.5 text-[11px]">編輯</button>
-                <button data-act="hide" data-id="${esc(ev.id)}" class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#1e222d] text-[11px] text-slate-300 transition hover:bg-[#282d3b] hover:text-white">✕</button>
+                <span class="max-w-[96px] truncate rounded-full border border-white/10 bg-white/[0.07] px-2.5 py-0.5 text-[11px] font-medium text-slate-200">${esc(ev.stageLabel)}</span>
+                <button data-act="edit" data-id="${esc(ev.id)}" class="btn tactile h-6 px-2.5 text-[11px]">編輯</button>
+                <button data-act="hide" data-id="${esc(ev.id)}" class="tactile flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-white/10 bg-white/[0.07] text-[11px] text-slate-300 hover:bg-white/15 hover:text-white">✕</button>
               </div>
             </div>
-            <h2 class="text-[15px] font-semibold leading-snug tracking-tight text-slate-100">${esc(ev.title)}</h2>
-            <p class="mt-2.5 text-xs text-slate-400"><span class="mr-1.5 text-slate-500">時間</span>${fmt(ev.targetIso, ev)}</p>
-            <p class="mt-1 text-xs text-slate-400"><span class="mr-1.5 text-slate-500">地點</span>${esc(place)}</p>
+            <h2 class="title-balance text-[15.5px] font-bold leading-snug tracking-tight text-slate-50">${esc(ev.title)}</h2>
+            <p class="mt-2.5 text-xs text-slate-300/85"><span class="mr-1.5 text-rose-200/60">時間</span>${fmt(ev.targetIso, ev)}</p>
+            <p class="mt-1 text-xs text-slate-300/85"><span class="mr-1.5 text-rose-200/60">地點</span>${esc(place)}</p>
           </div>
           <div class="mt-4">
             <div class="cd"></div>
-            <div class="mt-3.5 flex items-center justify-between gap-1.5 border-t border-white/[0.06] pt-3">
+            <div class="mt-3.5 flex items-center justify-between gap-1.5 border-t border-white/10 pt-3">
               <div class="flex items-center gap-1.5">
-                <button data-act="save" data-id="${esc(ev.id)}" class="btn ${isSaved ? "btn-saved" : ""}">${isSaved ? "★ 已收藏" : "☆ 收藏"}</button>
-                <a href="${esc(map)}" target="_blank" class="btn btn-sky">地圖</a>
-                <button data-act="ics" data-id="${esc(ev.id)}" class="btn btn-mint">＋ 行事曆</button>
+                <button data-act="save" data-id="${esc(ev.id)}" class="btn tactile ${isSaved ? "btn-saved" : ""}">${isSaved ? "★ 已收藏" : "☆ 收藏"}</button>
+                <a href="${esc(map)}" target="_blank" class="btn btn-sky tactile">地圖</a>
+                <button data-act="ics" data-id="${esc(ev.id)}" class="btn btn-mint tactile">＋ 行事曆</button>
               </div>
-              <a href="${esc(url)}" target="_blank" class="btn">原文 ↗</a>
+              <a href="${esc(url)}" target="_blank" class="btn tactile">原文 ↗</a>
             </div>
           </div>
         </article>`;
@@ -1012,7 +1410,8 @@
 
     function tick() {
       const now = Date.now();
-      const pool = cat === "saved" ? S.saved : events().filter((e) => cat === "all" || e.category === cat);
+      const catPool = getFilteredPool(events());
+      const pool = month === "all" ? catPool : catPool.filter((e) => getEventMonthKey(e) === month);
       const next = pool.find((e) => new Date(e.targetIso) > now);
       if (tz === "event") {
         $("liveClk").textContent = "";
@@ -1024,16 +1423,17 @@
       $("spot").classList.toggle("hidden", !next);
       if (next) {
         const d = new Date(next.targetIso) - now;
-        $("spotTag").textContent = `距離下一場【${CATS[cat].l}】還有`;
+        const mSuffix = month === "all" ? "" : `・${Number(month.split("-")[1])}月`;
+        $("spotTag").textContent = `距離下一場【${CATS[cat].l}${mSuffix}】還有`;
         $("spotTitle").textContent = next.title;
         $("spotMeta").innerHTML = `${esc(next.venue || next.city)} ・ ${fmt(next.targetIso, next)}`;
         $("spotTime").textContent = `${Math.floor(d / 864e5)}天 ${String(Math.floor(d % 864e5 / 36e5)).padStart(2, "0")}時 ${String(Math.floor(d % 36e5 / 6e4)).padStart(2, "0")}分 ${String(Math.floor(d % 6e4 / 1e3)).padStart(2, "0")}秒`;
       }
       document.querySelectorAll("article[data-iso]").forEach((el) => {
         const d = new Date(el.dataset.iso) - now, box = el.querySelector(".cd");
-        if (d <= 0) return (box.innerHTML = `<div class="rounded-xl bg-emerald-400/15 py-2 text-center text-xs font-medium text-emerald-300">活動已開始或結束</div>`);
+        if (d <= 0) return (box.innerHTML = `<div class="rounded-xl border border-emerald-400/20 bg-emerald-400/12 py-2 text-center text-xs font-semibold text-emerald-300">活動已開始或結束</div>`);
         const v = [Math.floor(d / 864e5), Math.floor(d % 864e5 / 36e5), Math.floor(d % 36e5 / 6e4), Math.floor(d % 6e4 / 1e3)];
-        box.innerHTML = `<div class="tabular grid grid-cols-4 gap-1.5 text-center">${v.map((n, i) => `<div class="rounded-xl bg-[#08090d] py-2"><div class="font-mono text-base font-bold text-amber-300">${String(n).padStart(2, "0")}</div><div class="text-[10px] text-slate-500">${"天時分秒"[i]}</div></div>`).join("")}</div>`;
+        box.innerHTML = `<div class="tabular grid grid-cols-4 gap-1.5 text-center">${v.map((n, i) => `<div class="rounded-xl border border-white/[0.08] bg-black/35 py-2 shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]"><div class="font-mono text-base font-extrabold text-amber-300">${String(n).padStart(2, "0")}</div><div class="text-[10px] font-medium text-slate-400">${"天時分秒"[i]}</div></div>`).join("")}</div>`;
       });
     }
 
@@ -1046,8 +1446,9 @@
       $("reloadIco").style.transform = `rotate(${reloadClicks * 360}deg)`;
 
       if (!navigator.onLine) {
-        render();
-        $("badge").textContent = `離線模式・僅顯示已收藏 ${S.saved.length} 場`;
+        render(true);
+        $("badge").textContent = `離線模式・快取 ${events().length} 場（已收藏 ${S.saved.length} 場）`;
+        showToast("目前為離線模式，已載入本機快取", "berry");
         return;
       }
 
@@ -1112,11 +1513,13 @@
       if (fb && confirm(`確定登出 ${fbUser?.email || "Google 帳號"} 嗎？`)) {
         await fb.signOut(fb.auth);
         ui("gModal", 0);
+        showToast("已登出 Google 帳號", "berry");
       }
     };
     $("cpCode").onclick = () => {
       navigator.clipboard?.writeText(btoa(encodeURIComponent(JSON.stringify({ custom: S.custom, hidden: S.hidden, saved: S.saved }))));
       msg("✅ 已複製備份碼！");
+      showToast("📋 已複製移轉備份碼", "mint");
     };
     $("imCode").onclick = () => {
       try {
@@ -1127,8 +1530,9 @@
           S.hidden = Array.isArray(d.hidden) ? d.hidden : S.hidden;
           if (Array.isArray(d.saved)) S.saved = mergeSavedLists(S.saved, d.saved);
           save(true);
-          render();
+          render(true);
           msg("✅ 已還原並同步資料！");
+          showToast("✅ 已還原並同步備份資料", "mint");
         }
       } catch {
         alert("格式錯誤");
@@ -1162,6 +1566,7 @@
       persistSharedSources(list);
       e.target.reset();
       renderFeedSources();
+      showToast(`📡 已新增訂閱來源「${name}」`, "sky");
       sync(true);
     };
 
@@ -1204,6 +1609,7 @@
         editingFeedIdx = -1;
         persistSharedSources(list);
         renderFeedSources();
+        showToast(`✅ 已儲存訂閱來源「${name}」`, "mint");
         sync(true);
         return;
       }
@@ -1219,6 +1625,7 @@
         if (rm.id) deleted.add(rm.id);
         persistSharedSources(list, [...deleted]);
         renderFeedSources();
+        showToast(`已移除來源「${rm.name}」`, "berry");
         sync(true);
       }
     };
@@ -1228,6 +1635,7 @@
       editingFeedIdx = -1;
       persistSharedSources([...DEFAULT_SOURCES], []);
       renderFeedSources();
+      showToast("已恢復預設 5 個訂閱來源", "sky");
       sync(true);
     };
 
@@ -1235,6 +1643,7 @@
       S.csv = $("csvIn").value.trim();
       save(true);
       ui("fModal", 0);
+      showToast("✅ 已儲存 CSV 網址並同步", "mint");
       sync(true);
     };
 
@@ -1274,13 +1683,19 @@
       e.target.reset();
       $("fEditId").value = "";
       ui("aModal", 0);
-      render();
+      render(true);
+      showToast(
+        editId
+          ? `✅ 已更新並發布「${payload.title.slice(0, 14)}」`
+          : `🎉 已發布倒數場次「${payload.title.slice(0, 14)}」`,
+        "gold"
+      );
     };
 
     window.addEventListener("storage", (e) => {
       if (e.key === "otaku_v4" && e.newValue) {
         S = loadStorageState();
-        render();
+        render(false);
       }
       if (e.key === SRC_KEY) {
         if ($("fModal")?.classList.contains("open")) renderFeedSources();
@@ -1288,11 +1703,15 @@
       }
       if (e.key === "cached_articles_v2") sync(true);
     });
-    window.addEventListener("online", () => { sync(true); if (!IS_EMBED) syncFirebase(false); });
+    window.addEventListener("online", () => {
+      showToast("🌐 已恢復連線，正在同步情報", "mint");
+      sync(true);
+      if (!IS_EMBED) syncFirebase(false);
+    });
     window.addEventListener("offline", () => {
-      liveCache = [];
-      render();
-      $("badge").textContent = `離線模式・僅顯示已收藏 ${S.saved.length} 場`;
+      render(false);
+      $("badge").textContent = `離線模式・快取 ${events().length} 場（已收藏 ${S.saved.length} 場）`;
+      showToast("已切換為離線快取模式", "berry");
     });
 
     updG();
