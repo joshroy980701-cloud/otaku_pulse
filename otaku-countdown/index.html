@@ -41,7 +41,13 @@
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-    html, body { width: 100%; overflow-x: hidden; }
+
+    html, body {
+      width: 100%;
+      max-width: 100%;
+      overflow-x: hidden;
+      overflow-x: clip;
+    }
 
     body {
       font-family: "Plus Jakarta Sans", "Noto Sans TC", -apple-system, BlinkMacSystemFont, "PingFang TC", "Microsoft JhengHei", sans-serif;
@@ -59,8 +65,8 @@
     button, input, select, textarea { font-family: inherit; }
 
     h1, h2, h3, .event-title, .brand-title {
-      word-break: keep-all;
-      overflow-wrap: break-word;
+      word-break: normal;
+      overflow-wrap: anywhere;
       text-wrap: balance;
     }
 
@@ -89,6 +95,7 @@
       position: sticky;
       top: 0;
       z-index: 40;
+      width: 100%;
       padding: max(10px, env(safe-area-inset-top)) 14px 10px;
       background: var(--glass-bar);
       backdrop-filter: blur(14px) saturate(155%);
@@ -182,8 +189,11 @@
 
     /* === Main Container === */
     .container {
-      max-width: 1120px; width: 100%; margin: 0 auto;
+      width: 100%;
+      max-width: 1120px;
+      margin: 0 auto;
       padding: 12px 14px calc(48px + env(safe-area-inset-bottom));
+      overflow-x: clip;
     }
 
     .filter-drawer {
@@ -264,11 +274,24 @@
 
     .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr));
+      grid-template-columns: minmax(0, 1fr);
       gap: 14px;
+      width: 100%;
+      max-width: 100%;
+      margin: 0 auto;
+    }
+
+    @media (min-width: 680px) {
+      .grid {
+        grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+      }
     }
 
     .card {
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+      margin: 0 auto;
       background: var(--glass-surface);
       box-shadow: var(--shadow-dual);
       border-radius: var(--radius);
@@ -276,7 +299,6 @@
       display: flex;
       flex-direction: column;
       gap: 11px;
-      min-width: 0;
       contain: layout paint;
       animation: cascadeFadeUp 0.34s cubic-bezier(0.22, 1, 0.36, 1) backwards;
       animation-delay: calc(min(var(--i, 0), 8) * 38ms);
@@ -288,6 +310,13 @@
 
     .card:hover { background: var(--glass-surface-hover); box-shadow: var(--shadow-dual-hover); }
     .card.ended { opacity: 0.72; }
+
+    .card-top,
+    .card-footer,
+    .card-left-actions {
+      min-width: 0;
+      max-width: 100%;
+    }
 
     .card-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
     .card-badge-group { display: flex; align-items: center; gap: 7px; min-width: 0; }
@@ -332,7 +361,7 @@
     .timer-unit { display: block; font-size: 0.64rem; font-weight: 700; color: #7c93b8; margin-top: 2px; }
 
     .card-footer {
-      display: flex; align-items: center; justify-content: space-between;
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap;
       gap: 8px; padding-top: 11px; border-top: 1px solid rgba(125, 211, 252, 0.12); margin-top: auto;
     }
 
@@ -373,6 +402,7 @@
     }
 
     .skeleton-card {
+      width: 100%; max-width: 100%; min-width: 0;
       background: var(--glass-surface);
       box-shadow: var(--shadow-dual);
       border-radius: var(--radius);
@@ -498,7 +528,6 @@
         animation: none !important; transition: none !important;
       }
     }
-    @media (max-width: 640px) { .grid { grid-template-columns: 1fr; } }
   </style>
 </head>
 <body>
@@ -667,7 +696,7 @@
     </div>
   </div>
 
-  <!-- Reader Modal (查看完整情報摘要) -->
+  <!-- Reader Modal -->
   <div class="modal-backdrop" id="readerModal">
     <div class="modal">
       <div class="modal-header">
@@ -711,7 +740,6 @@
       measurementId: "G-TWE8V2DN2Y"
     };
 
-    // 與新聞主頁完全一致的共用儲存鍵值
     const BASE_KEYS = {
       FEEDS: 'news_sokuhou_feeds_v5',
       PREFS: 'news_sokuhou_prefs_v5',
@@ -827,7 +855,6 @@
       `).join('');
     }
 
-    /* === Firebase Initialization & Unified Account Sync === */
     async function initFirebase() {
       try {
         fbApp = getApps().length ? getApps()[0] : initializeApp(FIREBASE_CONFIG);
@@ -933,7 +960,6 @@
       } catch (e) { console.warn('Cloud save failed:', e); }
     }
 
-    /* === Smart RSS Event Extraction (Uses Same RSS Sources as News) === */
     function inferCountdownCategory(text, fallbackCat) {
       const t = (text || '').toLowerCase();
       if (/售票|搶票|開賣|抽選|登記|門票|票價/.test(t)) return 'ticket';
@@ -947,7 +973,6 @@
       const now = new Date();
       const curYear = now.getFullYear();
 
-      // 1. 完整年月日：2026年12月20日 或 2027/1/15 或 2027-02-06
       const fullMatch = combined.match(/(202[6-9])\s*[年\/\-]\s*(1[0-2]|0?[1-9])\s*[月\/\-]\s*(3[01]|[12]\d|0?[1-9])\s*日?(?:\s*(?:（[^）]*）|\([^)]*\))?\s*([01]?\d|2[0-3])\s*[:：]\s*([0-5]\d))?/);
       if (fullMatch) {
         const y = Number(fullMatch[1]);
@@ -959,7 +984,6 @@
         if (!isNaN(dt.getTime())) return dt.toISOString();
       }
 
-      // 2. 月日（含「日」字或括號星期，避免誤抓 1/7 比例模型）：12月20日、1月15日、12/20（日）
       const mdMatch = combined.match(/(1[0-2]|0?[1-9])\s*月\s*(3[01]|[12]\d|0?[1-9])\s*日(?:\s*(?:（[^）]*）|\([^)]*\))?\s*([01]?\d|2[0-3])\s*[:：]\s*([0-5]\d))?/)
         || combined.match(/(1[0-2]|0?[1-9])\/(3[01]|[12]\d|0?[1-9])\s*(?:（[日一二三四五六週]|\([日一二三四五六週]|舉辦|開演|開播|上映|發售|售票)/);
 
@@ -970,7 +994,6 @@
         const min = mdMatch[4] ? Number(mdMatch[4]) : 0;
         let y = curYear;
         let dt = new Date(y, m - 1, d, hr, min, 0);
-        // 若該月日已過去超過 5 天（例如目前 12 月，新聞寫 1 月或 2 月），自動推算為明年
         if (dt.getTime() < now.getTime() - 5 * 86400000) {
           y = curYear + 1;
           dt = new Date(y, m - 1, d, hr, min, 0);
@@ -992,7 +1015,6 @@
         if (!title || !link) return;
         const targetISO = extractTargetISOFromText(title, desc);
         if (!targetISO) return;
-        // 僅保留未來或近 2 天內的活動倒數
         if (new Date(targetISO).getTime() < Date.now() - 2 * 86400000) return;
 
         out.push({
@@ -1101,18 +1123,14 @@
       renderAll();
     }
 
-    /* === Unified Event Pool (Custom + RSS + Offline Bookmarked Snapshots) === */
     function getAllMergedEvents() {
       const map = new Map();
-      // 1. 先放入離線收藏快取，確保離線或 RSS 過期後已收藏項目永遠存在
       Object.values(bookmarkCache).forEach(ev => {
         if (ev && ev.id) map.set(ev.id, ev);
       });
-      // 2. 放入 RSS 擷取的倒數
       rssEvents.forEach(ev => {
         if (ev && ev.id) map.set(ev.id, ev);
       });
-      // 3. 放入使用者自訂倒數（優先權最高）
       customEvents.forEach(ev => {
         if (ev && ev.id) map.set(ev.id, ev);
       });
@@ -1162,7 +1180,6 @@
 
       const allEvents = getAllMergedEvents();
 
-      // Render Source Pills in Filter Drawer
       const enabledFeeds = feeds.filter(f => f.enabled);
       sourceFilterBar.innerHTML = [
         `<button class="source-pill ${state.sourceId === 'all' ? 'active' : ''}" data-src="all">全部來源</button>`,
@@ -1170,7 +1187,6 @@
         ...enabledFeeds.map(f => `<button class="source-pill ${state.sourceId === f.id ? 'active' : ''}" data-src="${f.id}">${escapeHTML(f.name)}</button>`)
       ].join('');
 
-      // Base pool for month counts
       const basePool = state.category === 'bookmarks'
         ? allEvents.filter(ev => bookmarks.includes(ev.id))
         : allEvents;
@@ -1297,7 +1313,6 @@
       `).join('');
     }
 
-    /* === Event Listeners === */
     topFilterBtn.addEventListener('click', () => {
       state.drawerOpen = !state.drawerOpen;
       filterDrawer.classList.toggle('open', state.drawerOpen);
@@ -1361,7 +1376,6 @@
       state.query = ''; searchInput.value = ''; clearSearchBtn.classList.remove('visible'); renderAll();
     });
 
-    // Card Actions: Offline Bookmark, Reader Modal, Edit, Delete
     countdownGrid.addEventListener('click', async e => {
       const btn = e.target.closest('[data-action]');
       if (!btn) return;
@@ -1378,7 +1392,6 @@
           showToast('已取消收藏');
         } else {
           bookmarks.push(id);
-          // 儲存完整離線快照，斷網或 RSS 輪替後仍可完整離線閱讀
           bookmarkCache[id] = { ...ev, savedAt: new Date().toISOString() };
           showToast('★ 已收藏並離線快取（同步至帳號）');
         }
@@ -1429,7 +1442,6 @@
       showToast('📋 已複製內容');
     });
 
-    // Add / Edit Event Modal
     const eventModal = document.getElementById('eventModal');
     function toLocalInput(iso) {
       const d = iso ? new Date(iso) : new Date(Date.now() + 7 * 86400000);
@@ -1481,7 +1493,6 @@
       renderAll();
     });
 
-    // Settings & Shared RSS Subscription Modal
     const settingsModal = document.getElementById('settingsModal');
     function openSettingsModal() {
       renderFeedList();
