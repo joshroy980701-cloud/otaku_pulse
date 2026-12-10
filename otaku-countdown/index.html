@@ -2,1060 +2,1778 @@
 <html lang="zh-Hant">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>台灣動漫展會 × J-POP 演唱會倒數追蹤器</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>ACG &amp; J-POP 倒數站</title>
+  <meta name="theme-color" content="#060a14" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" href="icon-512.png" type="image/png" />
+  <link rel="apple-touch-icon" href="icon-512.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    if (new URLSearchParams(location.search).get("embed") === "1") {
+      document.documentElement.classList.add("is-embed");
+    }
+  </script>
+  <script src="https://cdn.tailwindcss.com"></script>
   <style>
+    @font-face { font-family: 'MyFont'; src: url('./custom.ttf'); font-display: swap; }
+
     :root {
-      --bg: #0a0c12;
-      --bg-soft: #111521;
-      --card: #161b2b;
-      --card-hover: #1d2438;
-      --border: #273049;
-      --text: #f1f5f9;
-      --muted: #94a3b8;
-      --pink: #ec4899;
-      --purple: #8b5cf6;
-      --cyan: #06b6d4;
-      --green: #10b981;
-      --amber: #f59e0b;
-      --red: #ef4444;
-      --radius: 14px;
+      --font-sans: 'Plus Jakarta Sans', 'Noto Sans TC', 'MyFont', system-ui, -apple-system, sans-serif;
+      --blue-border: rgba(56, 189, 248, 0.26);
+      --blue-glow: rgba(37, 99, 235, 0.24);
+      --specular-top: rgba(255, 255, 255, 0.25);
+      --specular-inner: rgba(186, 230, 253, 0.08);
+      --hz-scale: 1;
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      height: 100%;
+      overscroll-behavior-y: contain;
+      -webkit-overflow-scrolling: touch;
+      background-color: #060a14;
+    }
+
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
-      background: radial-gradient(circle at 85% 0%, #241436 0%, var(--bg) 52%);
-      color: var(--text);
-      line-height: 1.6;
-      min-height: 100vh;
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      letter-spacing: 0.01em;
     }
 
-    a { color: inherit; text-decoration: none; }
-    button, input, select, textarea { font-family: inherit; }
-
-    header {
-      position: sticky;
-      top: 0;
-      z-index: 40;
-      background: rgba(10, 12, 18, 0.88);
-      backdrop-filter: blur(14px);
-      border-bottom: 1px solid var(--border);
-    }
-
-    .header-inner {
-      max-width: 1200px;
-      margin: 0 auto;
-      padding: 14px 18px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .brand-icon {
-      width: 38px;
-      height: 38px;
-      border-radius: 10px;
-      background: linear-gradient(135deg, var(--pink), var(--purple));
-      display: grid;
-      place-items: center;
-      font-size: 18px;
-      box-shadow: 0 4px 16px rgba(236, 72, 153, 0.35);
-    }
-
-    .brand h1 { font-size: 1.06rem; font-weight: 800; }
-    .brand p { font-size: 0.75rem; color: var(--muted); }
-
-    .header-actions {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .btn {
-      border: 1px solid var(--border);
-      background: var(--card);
-      color: var(--text);
-      padding: 8px 13px;
-      border-radius: 10px;
-      font-size: 0.84rem;
-      font-weight: 600;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      transition: all 0.16s ease;
-    }
-    .btn:hover { background: var(--card-hover); border-color: #3d4d73; }
-    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
-    .btn-primary {
-      background: linear-gradient(135deg, var(--pink), var(--purple));
-      border-color: transparent;
-      color: #fff;
-    }
-    .btn-primary:hover { filter: brightness(1.08); }
-    .btn-online {
-      background: linear-gradient(135deg, #0891b2, #2563eb);
-      border-color: transparent;
-      color: #fff;
-      white-space: nowrap;
-    }
-    .btn-online:hover { filter: brightness(1.1); }
-
-    .container {
-      max-width: 1200px;
-      margin: 0 auto;
-      padding: 18px;
-    }
-
-    /* Filter Bars */
-    .filter-panel {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      margin-bottom: 18px;
-    }
-
-    .search-row {
-      display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
-      align-items: center;
-    }
-
-    .search-box {
-      flex: 1;
-      min-width: 240px;
-      display: flex;
-      align-items: center;
-      background: var(--bg-soft);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 4px 6px 4px 12px;
-      gap: 8px;
-    }
-    .search-box:focus-within {
-      border-color: var(--cyan);
-      box-shadow: 0 0 0 3px rgba(6, 182, 212, 0.15);
-    }
-    .search-box input {
-      width: 100%;
-      background: transparent;
-      border: none;
-      outline: none;
-      color: var(--text);
-      font-size: 0.9rem;
-      padding: 6px 0;
-    }
-    .clear-btn {
-      background: transparent;
-      border: none;
-      color: var(--muted);
-      cursor: pointer;
-      padding: 4px 6px;
-      display: none;
-    }
-    .clear-btn.visible { display: inline-block; }
-
-    .pill-row {
-      display: flex;
-      gap: 8px;
-      overflow-x: auto;
-      padding-bottom: 4px;
-      scrollbar-width: none;
-    }
-    .pill-row::-webkit-scrollbar { display: none; }
-
-    .pill {
-      white-space: nowrap;
-      padding: 6px 13px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      background: var(--bg-soft);
-      color: var(--muted);
-      font-size: 0.82rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.15s ease;
-    }
-    .pill:hover { color: var(--text); border-color: #3f5078; }
-    .pill.active {
-      background: var(--purple);
-      border-color: var(--purple);
-      color: #fff;
-    }
-    .pill.status-pill.active {
-      background: var(--cyan);
-      border-color: var(--cyan);
-      color: #082f49;
-    }
-
-    .status-strip {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 8px;
-      font-size: 0.82rem;
-      color: var(--muted);
-      background: var(--bg-soft);
-      border: 1px solid var(--border);
-      padding: 9px 14px;
-      border-radius: 12px;
-      margin-bottom: 16px;
-    }
-
-    /* Countdown Grid */
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
-      gap: 16px;
-    }
-
-    .event-card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      position: relative;
-      transition: transform 0.18s ease, border-color 0.18s ease;
-    }
-
-    .event-card:hover {
-      transform: translateY(-2px);
-      border-color: #465782;
-    }
-
-    .event-card.urgent {
-      border-color: rgba(236, 72, 153, 0.55);
-      box-shadow: 0 8px 24px rgba(236, 72, 153, 0.14);
-    }
-
-    .event-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 8px;
-    }
-
-    .tag-row {
-      display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
-
-    .tag {
-      font-size: 0.72rem;
-      font-weight: 700;
-      padding: 2px 8px;
-      border-radius: 6px;
-      background: rgba(139, 92, 246, 0.18);
-      color: #c4b5fd;
-      border: 1px solid rgba(139, 92, 246, 0.35);
-    }
-    .tag.live { background: rgba(236, 72, 153, 0.18); color: #f9a8d4; border-color: rgba(236, 72, 153, 0.35); }
-    .tag.expo { background: rgba(6, 182, 212, 0.18); color: #67e8f9; border-color: rgba(6, 182, 212, 0.35); }
-    .tag.online { background: rgba(16, 185, 129, 0.2); color: #6ee7b7; border-color: rgba(16, 185, 129, 0.45); }
-
-    .status-badge {
-      font-size: 0.72rem;
-      font-weight: 700;
-      padding: 2px 8px;
-      border-radius: 6px;
-    }
-    .st-onsale { background: rgba(16, 185, 129, 0.18); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.35); }
-    .st-free { background: rgba(6, 182, 212, 0.18); color: #67e8f9; border: 1px solid rgba(6, 182, 212, 0.35); }
-    .st-tba { background: rgba(245, 158, 11, 0.18); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.35); }
-
-    .event-title {
-      font-size: 1.04rem;
-      font-weight: 800;
-      line-height: 1.4;
-    }
-
-    .event-info {
-      font-size: 0.83rem;
-      color: var(--muted);
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-
-    /* Countdown Timer Box */
-    .timer-box {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 8px;
-      background: var(--bg-soft);
-      border: 1px solid var(--border);
-      border-radius: 11px;
-      padding: 10px 8px;
-      text-align: center;
-    }
-
-    .timer-cell strong {
-      display: block;
-      font-size: 1.25rem;
-      font-weight: 800;
-      font-variant-numeric: tabular-nums;
-      color: #fff;
-    }
-
-    .timer-cell span {
-      font-size: 0.7rem;
-      color: var(--muted);
-    }
-
-    .event-note {
-      font-size: 0.81rem;
-      color: #cbd5e1;
-      background: rgba(255, 255, 255, 0.03);
-      padding: 8px 10px;
-      border-radius: 8px;
-    }
-
-    .event-footer {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      padding-top: 10px;
-      border-top: 1px solid rgba(255, 255, 255, 0.06);
-      margin-top: auto;
-    }
-
-    .small-btn {
-      background: var(--bg-soft);
-      border: 1px solid var(--border);
-      color: var(--muted);
-      padding: 5px 9px;
-      border-radius: 8px;
-      font-size: 0.78rem;
-      cursor: pointer;
-    }
-    .small-btn:hover { color: var(--text); border-color: #4a5c88; }
-    .small-btn.fav {
-      color: #fbbf24;
-      border-color: rgba(251, 191, 36, 0.45);
-      background: rgba(251, 191, 36, 0.12);
-    }
-
-    /* Modal */
-    .modal-backdrop {
+    /* 獨立 GPU 固定背景光暈層 */
+    .ambient-bg {
       position: fixed;
       inset: 0;
-      background: rgba(5, 7, 13, 0.8);
-      backdrop-filter: blur(6px);
-      z-index: 60;
-      display: none;
+      z-index: -1;
+      pointer-events: none;
+      transform: translate3d(0, 0, 0);
+      background-color: #060a14;
+      background-image:
+        radial-gradient(circle at 12% 6%, rgba(56, 189, 248, 0.18) 0%, transparent 44%),
+        radial-gradient(circle at 88% 18%, rgba(59, 130, 246, 0.16) 0%, transparent 46%),
+        radial-gradient(circle at 50% 94%, rgba(99, 102, 241, 0.14) 0%, transparent 52%);
+    }
+
+    .font-mono, .tabular {
+      font-family: 'Plus Jakarta Sans', 'Noto Sans TC', monospace;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+    }
+
+    .no-sb::-webkit-scrollbar { display: none; }
+    .no-sb { scrollbar-width: none; }
+
+    /* 標題排印與防斷行優化 */
+    .title-balance {
+      text-wrap: balance;
+      word-break: normal;
+      overflow-wrap: break-word;
+      line-break: strict;
+    }
+
+    /* 固定頂欄／Toast／Spotlight 飽和毛玻璃 */
+    .mag-glass {
+      position: relative;
+      background: linear-gradient(
+        155deg,
+        rgba(20, 33, 58, 0.76) 0%,
+        rgba(11, 18, 34, 0.68) 100%
+      );
+      backdrop-filter: blur(20px) saturate(210%);
+      -webkit-backdrop-filter: blur(20px) saturate(210%);
+      border: 1px solid var(--blue-border);
+      box-shadow:
+        inset 0 1px 0 0 var(--specular-top),
+        inset 0 0 0 1px var(--specular-inner),
+        0 14px 34px -8px var(--blue-glow),
+        0 6px 18px rgba(0, 0, 0, 0.48);
+      transform: translate3d(0, 0, 0);
+    }
+
+    /* 120Hz 高速滾動卡片：純 GPU 合成層＋雙層高光邊框 */
+    .mag-card {
+      position: relative;
+      background: linear-gradient(
+        160deg,
+        rgba(22, 36, 62, 0.88) 0%,
+        rgba(11, 19, 36, 0.84) 100%
+      );
+      border: 1px solid rgba(56, 189, 248, 0.24);
+      box-shadow:
+        inset 0 1px 0 0 rgba(255, 255, 255, 0.24),
+        inset 0 0 0 1px rgba(186, 230, 253, 0.07),
+        0 12px 28px -8px rgba(37, 99, 235, 0.22),
+        0 4px 14px rgba(0, 0, 0, 0.42);
+      transform: translate3d(0, 0, 0);
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      content-visibility: auto;
+      contain-intrinsic-size: auto 255px;
+      transition: transform calc(0.28s * var(--hz-scale)) cubic-bezier(0.2, 0.9, 0.3, 1.0);
+    }
+
+    @media (hover: hover) {
+      .mag-card:hover {
+        border-color: rgba(125, 211, 252, 0.42);
+        transform: translate3d(0, -2px, 0);
+      }
+    }
+
+    /* 懸浮導覽列 */
+    header.glass-header {
+      background: linear-gradient(
+        180deg,
+        rgba(19, 32, 56, 0.78) 0%,
+        rgba(11, 18, 34, 0.66) 100%
+      ) !important;
+      backdrop-filter: blur(20px) saturate(215%) !important;
+      -webkit-backdrop-filter: blur(20px) saturate(215%) !important;
+      border-bottom: 1px solid rgba(56, 189, 248, 0.26) !important;
+      box-shadow:
+        inset 0 1px 0 0 rgba(255, 255, 255, 0.18),
+        inset 0 -1px 0 0 rgba(186, 230, 253, 0.09),
+        0 10px 28px -6px rgba(37, 99, 235, 0.22),
+        0 4px 16px rgba(0, 0, 0, 0.46) !important;
+      transform: translate3d(0, 0, 0);
+    }
+
+    /* 月份篩選列 */
+    .month-dock {
+      background: linear-gradient(
+        155deg,
+        rgba(22, 36, 62, 0.86) 0%,
+        rgba(12, 20, 38, 0.80) 100%
+      );
+      border: 1px solid rgba(56, 189, 248, 0.24);
+      box-shadow:
+        inset 0 1px 0 0 rgba(255, 255, 255, 0.22),
+        inset 0 0 0 1px rgba(186, 230, 253, 0.07),
+        0 10px 24px -6px rgba(37, 99, 235, 0.20),
+        0 4px 12px rgba(0, 0, 0, 0.36);
+      transform: translate3d(0, 0, 0);
+    }
+
+    /* 120Hz 彈簧按壓觸覺回饋 scale(0.96) */
+    .tactile {
+      transition: transform calc(0.26s * var(--hz-scale)) cubic-bezier(0.2, 0.9, 0.3, 1.0);
+      transform: translate3d(0, 0, 0);
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+    .tactile:active,
+    .mag-card:active {
+      transform: scale3d(0.96, 0.96, 1) !important;
+      transition-duration: 0.06s;
+    }
+
+    /* 純 GPU 合成層瀑布流進場 */
+    @keyframes waterfallIn {
+      0% {
+        opacity: 0;
+        transform: translate3d(0, 14px, 0) scale3d(0.98, 0.98, 1);
+      }
+      100% {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scale3d(1, 1, 1);
+      }
+    }
+    .waterfall-card {
+      opacity: 0;
+      animation: waterfallIn calc(0.38s * var(--hz-scale)) cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      animation-delay: calc(var(--stagger, 0) * 34ms * var(--hz-scale));
+    }
+
+    /* 流動光澤骨架屏 Shimmer */
+    @keyframes shimmerSweep {
+      0% { transform: translate3d(-100%, 0, 0); }
+      100% { transform: translate3d(100%, 0, 0); }
+    }
+    .shimmer-bar {
+      position: relative;
+      overflow: hidden;
+      background: rgba(148, 163, 184, 0.11);
+      border-radius: 9999px;
+    }
+    .shimmer-bar::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        105deg,
+        transparent 15%,
+        rgba(255, 255, 255, 0.16) 45%,
+        rgba(56, 189, 248, 0.22) 55%,
+        transparent 85%
+      );
+      animation: shimmerSweep 1.25s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+      will-change: transform;
+    }
+
+    /* 懸浮 Toast 通知膠囊 */
+    #toastCapsule {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      z-index: 80;
+      pointer-events: none;
+      opacity: 0;
+      transform: translate3d(-50%, -20px, 0) scale3d(0.94, 0.94, 1);
+      transition:
+        opacity calc(0.22s * var(--hz-scale)) ease,
+        transform calc(0.32s * var(--hz-scale)) cubic-bezier(0.16, 1, 0.3, 1);
+      max-width: calc(100vw - 28px);
+      will-change: transform, opacity;
+    }
+    #toastCapsule.show {
+      opacity: 1;
+      transform: translate3d(-50%, 0, 0) scale3d(1, 1, 1);
+    }
+    html.is-embed #toastCapsule {
+      top: calc(var(--parent-h, 96px) + 12px);
+    }
+
+    /* 藍色系漸層膠囊按鈕系統 */
+    .btn {
+      display: inline-flex;
       align-items: center;
       justify-content: center;
-      padding: 16px;
+      gap: 4px;
+      height: 28px;
+      padding: 0 11.5px;
+      border-radius: 9999px;
+      border: 1px solid rgba(148, 197, 255, 0.16);
+      background: rgba(24, 38, 66, 0.85);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.15);
+      font-size: 11.5px;
+      font-weight: 600;
+      line-height: 1;
+      white-space: nowrap;
+      color: #e2e8f0;
+      cursor: pointer;
     }
-    .modal-backdrop.open { display: flex; }
+    .btn:hover {
+      background: rgba(33, 52, 88, 0.95);
+      color: #ffffff;
+    }
+    .btn-p, .btn-saved {
+      background: linear-gradient(135deg, #38bdf8 0%, #3b82f6 55%, #6366f1 100%);
+      border-color: rgba(186, 230, 253, 0.55);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.50), 0 4px 14px rgba(59, 130, 246, 0.30);
+      color: #ffffff;
+      font-weight: 700;
+    }
+    .btn-sky {
+      background: linear-gradient(135deg, #7dd3fc 0%, #38bdf8 100%);
+      border-color: rgba(224, 242, 254, 0.55);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55);
+      color: #060a14;
+      font-weight: 700;
+    }
+    .btn-indigo {
+      background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);
+      border-color: rgba(199, 210, 254, 0.45);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
+      color: #ffffff;
+      font-weight: 700;
+    }
+    .btn-cyan {
+      background: linear-gradient(135deg, #22d3ee 0%, #0284c7 100%);
+      border-color: rgba(165, 243, 252, 0.5);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45);
+      color: #ffffff;
+      font-weight: 700;
+    }
+
+    /* 輸入框與彈窗 */
+    .inp {
+      width: 100%;
+      border: 1px solid rgba(56, 189, 248, 0.22);
+      background: rgba(8, 14, 28, 0.88);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      border-radius: 13px;
+      padding: 10px 13px;
+      font-size: 13px;
+      color: #f1f5f9;
+      outline: none;
+    }
+    .inp::placeholder { color: #64748b; }
+    .inp:focus {
+      border-color: rgba(56, 189, 248, 0.62);
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.16);
+    }
 
     .modal {
-      background: var(--bg-soft);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      width: 100%;
-      max-width: 560px;
-      max-height: 88vh;
-      overflow-y: auto;
-      padding: 20px;
-    }
-
-    .modal-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 14px;
-      padding-bottom: 10px;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .field {
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-      margin-bottom: 11px;
-    }
-    .field label { font-size: 0.8rem; color: var(--muted); font-weight: 600; }
-    .field input, .field select, .field textarea {
-      background: var(--card);
-      border: 1px solid var(--border);
-      color: var(--text);
-      padding: 8px 10px;
-      border-radius: 9px;
-      font-size: 0.88rem;
-    }
-
-    .toast {
       position: fixed;
-      bottom: 20px;
-      right: 20px;
-      background: #1e293b;
-      color: #f8fafc;
-      border: 1px solid #334155;
-      padding: 10px 16px;
-      border-radius: 10px;
-      font-size: 0.85rem;
-      z-index: 80;
+      inset: 0;
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(4, 8, 18, 0.78);
+      padding: 1rem;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
       opacity: 0;
-      transform: translateY(10px);
+      visibility: hidden;
       pointer-events: none;
-      transition: all 0.2s ease;
+      transition: opacity calc(0.22s * var(--hz-scale)) ease, visibility calc(0.22s * var(--hz-scale)) ease;
     }
-    .toast.show { opacity: 1; transform: translateY(0); }
+    .modal.open {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+    }
+    .box {
+      width: 100%;
+      max-width: 27rem;
+      max-height: 86dvh;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      border-radius: 22px;
+      background: linear-gradient(160deg, rgba(19, 32, 56, 0.94) 0%, rgba(10, 17, 32, 0.92) 100%);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      box-shadow:
+        inset 0 1px 0 0 rgba(255, 255, 255, 0.24),
+        inset 0 0 0 1px rgba(186, 230, 253, 0.08),
+        0 20px 44px -8px rgba(37, 99, 235, 0.30),
+        0 8px 24px rgba(0, 0, 0, 0.58);
+      padding: 1.25rem;
+      transform: translate3d(0, 14px, 0) scale3d(0.97, 0.97, 1);
+      transition: transform calc(0.28s * var(--hz-scale)) cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .modal.open .box {
+      transform: translate3d(0, 0, 0) scale3d(1, 1, 1);
+    }
 
-    @media (max-width: 640px) {
-      .grid { grid-template-columns: 1fr; }
-      .btn-online { width: 100%; justify-content: center; }
+    html.is-embed #brandIcon, html.is-embed #brandTitle, html.is-embed #gBtn { display: none !important; }
+    html.is-embed #topRow { justify-content: space-between; }
+    html.is-embed header.glass-header {
+      top: var(--parent-h, 96px) !important;
+    }
+    html.is-embed main {
+      padding-top: calc(var(--parent-h, 96px) + 14px) !important;
+    }
+    html.is-embed .modal {
+      padding-top: calc(var(--parent-h, 96px) + 12px);
+      padding-bottom: 16px;
+    }
+    html.is-embed .box {
+      max-height: calc(100dvh - var(--parent-h, 96px) - 28px);
     }
   </style>
 </head>
-<body>
+<body class="min-h-[100dvh] text-slate-100 antialiased">
+  <div class="ambient-bg" aria-hidden="true"></div>
 
-  <header>
-    <div class="header-inner">
-      <div class="brand">
-        <div class="brand-icon">⏳</div>
-        <div>
-          <h1>台灣動漫展會 × J-POP 演唱會倒數</h1>
-          <p>開演倒數計時・售票狀態・線上場次搜尋</p>
-        </div>
-      </div>
-
-      <div class="header-actions">
-        <a href="../" class="btn">📰 返回 ACG × J-POP 速報</a>
-        <button id="favFilterBtn" class="btn">★ 我的收藏 (<span id="favCount">0</span>)</button>
-        <button id="autoDiscoverBtn" class="btn">↻ 同步最新場次</button>
-        <button id="addEventBtn" class="btn btn-primary">＋ 手動新增</button>
-      </div>
-    </div>
-  </header>
-
-  <main class="container">
-    <section class="filter-panel">
-      <!-- Search & Online Event Search Bar -->
-      <div class="search-row">
-        <div class="search-box">
-          <span>🔍</span>
-          <input id="eventSearchInput" type="search" placeholder="篩選場次，或輸入歌手/展會名稱按 Enter / 點擊右側按鈕連網搜尋..." />
-          <button id="clearEventSearchBtn" class="clear-btn" title="清除">✕</button>
-          <button id="onlineEventSearchBtn" class="btn btn-online">🌐 線上搜尋場次</button>
-        </div>
-      </div>
-
-      <!-- Month Filter Tabs -->
-      <div class="pill-row" id="monthTabs"></div>
-
-      <!-- Category Filter -->
-      <div class="pill-row" id="catTabs">
-        <button class="pill active" data-cat="all">全部分類</button>
-        <button class="pill" data-cat="expo">動漫展會</button>
-        <button class="pill" data-cat="live">演唱會・Live</button>
-        <button class="pill" data-cat="voice">聲優・見面會</button>
-        <button class="pill" data-cat="popup">電影・快閃店</button>
-      </div>
-
-      <!-- Status Filter -->
-      <div class="pill-row" id="statusTabs">
-        <button class="pill status-pill active" data-st="all">全部狀態</button>
-        <button class="pill status-pill" data-st="onsale">售票中・即將開賣</button>
-        <button class="pill status-pill" data-st="free">開放免費入場</button>
-        <button class="pill status-pill" data-st="tba">籌備中・待公布</button>
-      </div>
-    </section>
-
-    <div class="status-strip">
-      <span id="summaryLine">載入倒數場次中...</span>
-      <span id="syncLine">本機已快取保存 · 支援「🌐 線上搜尋場次」即時抓取新活動</span>
-    </div>
-
-    <section class="grid" id="eventsGrid"></section>
-  </main>
-
-  <!-- Add / Edit Event Modal -->
-  <div class="modal-backdrop" id="eventModal">
-    <div class="modal">
-      <div class="modal-header">
-        <h2 id="modalHeading">＋ 新增活動・演唱會倒數</h2>
-        <button class="btn" id="closeModalBtn">✕ 關閉</button>
-      </div>
-
-      <form id="eventForm">
-        <input type="hidden" id="editEventId" />
-        <div class="field">
-          <label>活動 / 演唱會名稱 *</label>
-          <input id="fTitle" type="text" required placeholder="例：2027 台北國際動漫節 / YOASOBI 台北小巨蛋演唱會" />
-        </div>
-        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
-          <div class="field">
-            <label>活動分類</label>
-            <select id="fCategory">
-              <option value="expo">動漫展會</option>
-              <option value="live">演唱會・Live</option>
-              <option value="voice">聲優・見面會</option>
-              <option value="popup">電影・快閃店</option>
-            </select>
-          </div>
-          <div class="field">
-            <label>售票 / 入場狀態</label>
-            <select id="fStatus">
-              <option value="onsale">售票中・即將開賣</option>
-              <option value="free">開放免費入場</option>
-              <option value="tba">籌備中・待公布</option>
-            </select>
-          </div>
-        </div>
-        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
-          <div class="field">
-            <label>開演 / 開展日期時間 *</label>
-            <input id="fDate" type="datetime-local" required />
-          </div>
-          <div class="field">
-            <label>舉辦城市與場館</label>
-            <input id="fVenue" type="text" placeholder="例：台北南港展覽館一館" />
-          </div>
-        </div>
-        <div class="field">
-          <label>官方網站 / 售票連結</label>
-          <input id="fUrl" type="url" placeholder="https://..." />
-        </div>
-        <div class="field">
-          <label>備註 / 搶票時間提醒</label>
-          <textarea id="fNote" rows="3" placeholder="例：遠大售票系統實名制抽選、早鳥票開賣日期..."></textarea>
-        </div>
-
-        <div style="display:flex; justify-content:space-between; gap:8px; margin-top:14px;">
-          <button type="button" id="deleteEventBtn" class="btn" style="color:#fca5a5; display:none;">🗑 刪除此場次</button>
-          <div style="display:flex; gap:8px; margin-left:auto;">
-            <button type="button" id="cancelFormBtn" class="btn">取消</button>
-            <button type="submit" class="btn btn-primary">儲存倒數場次</button>
-          </div>
-        </div>
-      </form>
+  <!-- 懸浮 Toast 通知膠囊 -->
+  <div id="toastCapsule" role="status" aria-live="polite">
+    <div class="mag-glass flex items-center gap-2 rounded-full px-4 py-2 text-xs font-semibold text-slate-100">
+      <span id="toastDot" class="h-2 w-2 shrink-0 rounded-full bg-sky-400 shadow-[0_0_8px_rgba(56,189,248,0.9)]"></span>
+      <span id="toastText" class="truncate">已儲存設定</span>
     </div>
   </div>
 
-  <div id="toast" class="toast"></div>
+  <!-- 懸浮毛玻璃頂部導覽列 -->
+  <header class="glass-header sticky top-0 z-40">
+    <div class="mx-auto max-w-4xl px-3.5 pt-2.5 pb-2.5">
+      <div id="topRow" class="flex items-center justify-between gap-2">
+        <div id="brandBox" class="flex items-center gap-2.5 min-w-0">
+          <div id="brandIcon" class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-sky-300/30 bg-sky-500/20 shadow-[inset_0_1px_0_rgba(255,255,255,0.28)]">
+            <svg class="h-3.5 w-3.5 text-sky-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+          </div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5">
+              <h1 id="brandTitle" class="title-balance truncate text-sm font-bold tracking-tight text-slate-50 sm:text-base">ACG &amp; J-POP 倒數</h1>
+              <span id="hzBadge" class="tabular rounded-full border border-sky-300/25 bg-sky-500/15 px-1.5 py-0.5 text-[10px] font-bold text-sky-200">-- Hz</span>
+            </div>
+            <p id="badge" class="truncate text-[11px] text-sky-200/75">載入中...</p>
+          </div>
+        </div>
+        <div class="flex shrink-0 items-center gap-1.5">
+          <button id="gBtn" class="btn tactile">
+            <img id="gAva" class="hidden h-3.5 w-3.5 rounded-full" referrerpolicy="no-referrer" alt="" />
+            <span id="gTxt">Google 登入</span>
+          </button>
+          <button id="reloadBtn" class="btn tactile" title="點一下同步最新情報，連點兩下強制重載頁面">
+            <svg id="reloadIco" class="h-3.5 w-3.5 transition-transform duration-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+            <span class="hidden sm:inline">重載</span>
+          </button>
+          <button id="feedBtn" class="btn tactile">RSS</button>
+          <button id="addBtn" class="btn btn-p tactile">＋ 新增</button>
+        </div>
+      </div>
+      <nav id="cats" class="no-sb mt-2.5 flex gap-1.5 overflow-x-auto pr-3"></nav>
+    </div>
+  </header>
 
-  <script>
-    const KEYS = {
-      EVENTS: 'tw_otaku_countdown_events_v3',
-      FAVS: 'tw_otaku_countdown_favs_v3'
+  <main class="mx-auto max-w-4xl px-3.5 pt-3.5 pb-28">
+    <!-- 月份篩選列 -->
+    <div class="month-dock mb-4 flex items-center gap-2 rounded-2xl px-3 py-2">
+      <span class="shrink-0 text-[11px] font-bold tracking-wider text-sky-300/90 uppercase">MONTH</span>
+      <div id="monthBar" class="no-sb flex flex-1 items-center gap-1.5 overflow-x-auto"></div>
+    </div>
+
+    <!-- 焦點倒數頭條卡 -->
+    <section id="spot" class="mag-glass tactile mb-5 hidden rounded-[22px] p-5">
+      <div class="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
+        <div class="min-w-0">
+          <span id="spotTag" class="inline-block rounded-full border border-sky-300/30 bg-sky-500/20 px-2.5 py-0.5 text-[11px] font-bold text-sky-200 shadow-[inset_0_1px_0_rgba(255,255,255,0.22)]"></span>
+          <h2 id="spotTitle" class="title-balance mt-2 text-base font-bold leading-snug tracking-tight text-slate-50 sm:text-lg"></h2>
+          <p id="spotMeta" class="mt-1 text-xs text-sky-200/75"></p>
+        </div>
+        <div id="spotTime" class="tabular shrink-0 bg-gradient-to-r from-sky-200 via-sky-300 to-indigo-300 bg-clip-text font-mono text-2xl font-extrabold tracking-tight text-transparent sm:text-3xl"></div>
+      </div>
+    </section>
+
+    <div class="mb-3.5 flex flex-wrap items-center justify-between gap-2">
+      <div class="text-xs text-sky-200/80">
+        <span id="sum" class="font-semibold"></span>
+        <span id="liveClk" class="tabular ml-2 text-[11px] text-sky-300"></span>
+      </div>
+      <div id="tzBar" class="inline-flex gap-1 text-[11px]"></div>
+    </div>
+
+    <div id="grid" class="grid gap-3.5 md:grid-cols-2"></div>
+  </main>
+
+  <!-- Firebase 雲端帳號同步彈窗 -->
+  <div id="gModal" class="modal">
+    <div class="box text-xs">
+      <div class="mb-3 flex items-center justify-between">
+        <h3 class="title-balance text-sm font-bold text-slate-100">Firebase 雲端帳號同步</h3>
+        <button onclick="ui('gModal',0)" class="tactile flex h-7 w-7 items-center justify-center rounded-full border border-white/10 bg-white/10 text-slate-200">✕</button>
+      </div>
+      <div id="gProf" class="mb-3 hidden items-center justify-between rounded-2xl border border-sky-400/25 bg-sky-500/15 p-3">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <img id="mAva" class="h-8 w-8 rounded-full" referrerpolicy="no-referrer" alt="" />
+          <div class="min-w-0">
+            <p id="mName" class="truncate font-bold text-slate-100"></p>
+            <p id="mMail" class="truncate text-[11px] text-sky-300"></p>
+          </div>
+        </div>
+        <button id="gOut" class="btn tactile">登出</button>
+      </div>
+      <p class="text-slate-300/85 leading-relaxed">與「ACG × J-POP 速報」共用同一個 Firebase 帳號，已收藏場次與 RSS 訂閱來源皆會自動同步。</p>
+      <button id="gSyncNow" class="btn btn-p tactile mt-3.5 h-9 w-full text-xs">↻ 立即與雲端同步</button>
+      <p id="gMsg" class="mt-2 hidden text-[11px]"></p>
+      <div class="mt-4 flex items-center justify-between border-t border-sky-300/15 pt-3">
+        <span class="text-slate-400">免登入移轉碼：</span>
+        <div class="flex gap-1.5">
+          <button id="cpCode" class="btn tactile">複製備份碼</button>
+          <button id="imCode" class="btn tactile">貼上還原</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RSS 訂閱來源管理彈窗 -->
+  <div id="fModal" class="modal">
+    <div class="box text-xs">
+      <div class="mb-3.5 flex items-center justify-between">
+        <h3 class="title-balance text-sm font-bold text-slate-100">RSS 訂閱來源</h3>
+        <div class="flex items-center gap-1.5">
+          <button type="button" id="rstFeed" class="btn tactile">恢復預設</button>
+          <button type="button" onclick="ui('fModal',0)" class="tactile flex h-7 w-7 items-center justify-center rounded-full border border-white/10 bg-white/10 text-slate-200">✕</button>
+        </div>
+      </div>
+
+      <form id="addFeedForm" class="space-y-2.5">
+        <select id="newFeedCat" class="inp">
+          <option value="anime">日本動漫</option>
+          <option value="jpop">J-POP</option>
+        </select>
+        <input id="newFeedName" type="text" required placeholder="來源名稱（例：巴哈姆特 GNN）" class="inp" />
+        <input id="newFeedUrl" type="url" required placeholder="貼上 RSS 網址 (https://...)" class="inp" />
+        <button type="submit" class="btn-p tactile mt-1 flex h-10 w-full items-center justify-center rounded-full text-[13px] cursor-pointer">
+          ＋ 新增訂閱來源
+        </button>
+      </form>
+
+      <ul id="rssList" class="mt-3.5 max-h-[212px] space-y-2 overflow-y-auto pr-0.5"></ul>
+
+      <div class="mt-3.5 border-t border-sky-300/15 pt-3">
+        <label for="csvIn" class="block text-[11px] font-medium text-sky-200/80">Google 試算表 CSV 網址（選填）</label>
+        <div class="mt-1.5 flex items-center gap-2">
+          <input id="csvIn" type="url" placeholder="貼上 CSV 匯出網址 (https://...)" class="inp py-2 text-xs" />
+          <button type="button" id="savCsv" class="btn btn-sky tactile h-9 shrink-0 px-3.5">儲存</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 新增／編輯倒數場次彈窗 -->
+  <div id="aModal" class="modal">
+    <form id="aForm" class="box space-y-3 text-sm">
+      <div class="flex items-center justify-between font-bold text-slate-100">
+        <span id="aModalTitle" class="title-balance">新增倒數場次</span>
+        <button type="button" onclick="ui('aModal',0)" class="tactile flex h-7 w-7 items-center justify-center rounded-full border border-white/10 bg-white/10 text-slate-200">✕</button>
+      </div>
+      <input type="hidden" id="fEditId" value="" />
+      <input id="fTitle" required placeholder="活動名稱 *" class="inp" />
+      <div class="grid grid-cols-2 gap-2">
+        <select id="fCat" class="inp">
+          <option value="anime">動漫展會</option>
+          <option value="jpop">J-POP 公演</option>
+        </select>
+        <input id="fStage" value="開演 / 入場" placeholder="階段標籤" class="inp" />
+      </div>
+      <div class="grid grid-cols-2 gap-2">
+        <input id="fDt" type="datetime-local" required class="inp" />
+        <select id="fTz" class="inp">
+          <option value="+08:00|Asia/Taipei|台北">台灣 (UTC+8)</option>
+          <option value="+09:00|Asia/Tokyo|東京">日本 (UTC+9)</option>
+        </select>
+      </div>
+      <input id="fVenue" placeholder="場館 / 地點" class="inp" />
+      <input id="fUrl" type="url" placeholder="官方連結（選填）" class="inp" />
+      <div class="flex justify-end gap-2 pt-1.5">
+        <button type="button" onclick="ui('aModal',0)" class="btn tactile px-4">取消</button>
+        <button type="submit" id="aSubmitBtn" class="btn btn-p tactile px-4">發布倒數</button>
+      </div>
+    </form>
+  </div>
+
+  <script type="module">
+    navigator.serviceWorker?.register("./sw.js").then((reg) => reg.update().catch(() => {})).catch(() => {});
+    navigator.storage?.persist?.().catch(() => {});
+
+    const $ = (id) => document.getElementById(id);
+    const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+    const ui = (id, s) => $(id).classList.toggle("open", !!s);
+    window.ui = ui;
+
+    const IS_EMBED = document.documentElement.classList.contains("is-embed");
+    const normalizeCat = (c) => (c === "cosplay" ? "anime" : c);
+
+    /* 懸浮 Toast 通知膠囊 */
+    let toastTimer = null;
+    function showToast(text, tone = "blue") {
+      const cap = $("toastCapsule");
+      const dot = $("toastDot");
+      const lbl = $("toastText");
+      if (!cap || !lbl) return;
+
+      const dotStyles = {
+        blue: "bg-sky-400 shadow-[0_0_8px_rgba(56,189,248,0.9)]",
+        cobalt: "bg-blue-400 shadow-[0_0_8px_rgba(96,165,250,0.9)]",
+        indigo: "bg-indigo-400 shadow-[0_0_8px_rgba(129,140,248,0.9)]"
+      };
+      dot.className = `h-2 w-2 shrink-0 rounded-full ${dotStyles[tone] || dotStyles.blue}`;
+      lbl.textContent = text;
+
+      cap.classList.remove("show");
+      void cap.offsetWidth;
+      cap.classList.add("show");
+
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => cap.classList.remove("show"), 2500);
+    }
+
+    const CATS = {
+      all: { l: "全部" },
+      anime: { l: "動漫展會", c: "bg-sky-400 text-slate-950 font-bold shadow-[inset_0_1px_0_rgba(255,255,255,0.45)]" },
+      jpop: { l: "J-POP 公演", c: "bg-indigo-400 text-slate-950 font-bold shadow-[inset_0_1px_0_rgba(255,255,255,0.45)]" },
+      saved: { l: "已收藏" }
     };
+    const TZS = [["event", "當地時間"], ["Asia/Taipei", "台灣 +8"], ["Asia/Tokyo", "日本 +9"]];
 
-    const SEED_EVENTS = [
-      {
-        id: 'ev-tica-2027',
-        title: '2027 台北國際動漫節 (TICA)',
-        category: 'expo',
-        status: 'onsale',
-        date: '2027-02-04T10:00:00+08:00',
-        venue: '台北南港展覽館一館',
-        url: 'https://www.ccpa.org.tw/tica/',
-        note: '寒假最大規模動漫盛會，各大出版社首發新書、日本聲優與作者舞台活動陸續公開。'
-      },
-      {
-        id: 'ev-ff48-2027',
-        title: 'Fancy Frontier 48 開拓動漫祭 (FF48)',
-        category: 'expo',
-        status: 'tba',
-        date: '2027-02-20T10:30:00+08:00',
-        venue: '台北花博爭豔館',
-        url: 'https://www.f-2.com.tw/',
-        note: '台灣指標性同人誌即賣會，企業攤、Cosplay 攝影區與海外嘉賓舞台同步登場。'
-      },
-      {
-        id: 'ev-cwt-2027',
-        title: 'CWT-75 台灣同人誌販售會《台北場》',
-        category: 'expo',
-        status: 'onsale',
-        date: '2027-03-06T10:30:00+08:00',
-        venue: '國立臺灣大學綜合體育館',
-        url: 'https://www.comicworld.com.tw/',
-        note: '同人社團原創與二創作品首發場次，建議提前購入場刊或電子票券。'
-      },
-      {
-        id: 'ev-jpop-spring-2027',
-        title: 'J-POP 動漫金曲春季專場 Live（台北站）',
-        category: 'live',
-        status: 'onsale',
-        date: '2027-01-23T19:00:00+08:00',
-        venue: 'Zepp New Taipei（新莊宏匯廣場）',
-        url: 'https://www.zepp.co.jp/hall/newtaipei/',
-        note: '支援實體應援棒與全場大合唱，進場前請留意官方公告之應援規範。'
-      },
-      {
-        id: 'ev-seiyuu-fm-2027',
-        title: '人氣動畫聲優台北特別見面會',
-        category: 'voice',
-        status: 'tba',
-        date: '2027-04-17T18:30:00+08:00',
-        venue: 'CLAPPER STUDIO（三創生活園區）',
-        url: 'https://www.syntrend.com.tw/',
-        note: '包含現場配音朗讀劇、Q&A 互動與限定特典手渡環節。'
-      },
-      {
-        id: 'ev-popup-2026',
-        title: '年末冬季人氣番劇主題快閃店',
-        category: 'popup',
-        status: 'free',
-        date: '2026-12-26T11:00:00+08:00',
-        venue: '華山 1914 文化創意產業園區',
-        url: 'https://www.huashan1914.com/',
-        note: '免費入場，假日人潮較多建議提前領取整理券，現場設有 1:1 角色立牌拍照區。'
-      }
+    const BASE = [
+      { id: "cwt-74", title: "CWT-74《台北場》台灣同人誌販售會", category: "anime", stageLabel: "首日開場", targetIso: "2026-12-12T10:30:00+08:00", localTimezone: "Asia/Taipei", venue: "國立臺灣大學綜合體育館", city: "台北", sourceUrl: "https://www.comicworld.com.tw/" },
+      { id: "acosta-12", title: "acosta! @ 池袋太陽城 Cosplay 祭典", category: "anime", stageLabel: "一般入場", targetIso: "2026-12-19T10:00:00+09:00", localTimezone: "Asia/Tokyo", venue: "池袋陽光城展示廳 B・C・D", city: "東京", sourceUrl: "https://acosta.jp/" },
+      { id: "yonezu-tw", title: "米津玄師 臺北大巨蛋演唱會", category: "jpop", stageLabel: "首日開演", targetIso: "2026-12-26T18:00:00+08:00", localTimezone: "Asia/Taipei", venue: "臺北大巨蛋 Taipei Dome", city: "台北", sourceUrl: "https://reissuerecords.net/" },
+      { id: "c109", title: "Comic Market 109 (C109) 冬季同人展", category: "anime", stageLabel: "Day 1 開場", targetIso: "2026-12-29T10:30:00+09:00", localTimezone: "Asia/Tokyo", venue: "東京國際展示場 Tokyo Big Sight", city: "東京", sourceUrl: "https://www.comiket.co.jp/" },
+      { id: "yoasobi-tw", title: "YOASOBI ASIA TOUR 超惑星 IN TAIPEI", category: "jpop", stageLabel: "首日開演", targetIso: "2027-01-09T18:00:00+08:00", localTimezone: "Asia/Taipei", venue: "臺北大巨蛋 Taipei Dome", city: "台北", sourceUrl: "https://www.yoasobi-music.jp/" }
     ];
 
-    let events = loadJSON(KEYS.EVENTS, SEED_EVENTS);
-    let favs = loadJSON(KEYS.FAVS, []);
+    const DEFAULT_SOURCES = [
+      { id: "gnn-acg", category: "anime", name: "巴哈姆特 GNN", url: "https://gnn.gamer.com.tw/rss.xml" },
+      { id: "ann-news", category: "anime", name: "Anime News Network", url: "https://www.animenewsnetwork.com/all/rss.xml" },
+      { id: "tw-cosplay", category: "anime", name: "台灣 Cosplay 場次", url: "https://news.google.com/rss/search?q=台灣+Cosplay+場次+OR+CWT+OR+開拓動漫祭&hl=zh-TW&gl=TW&ceid=TW:zh-Hant" },
+      { id: "natalie-music", category: "jpop", name: "音楽ナタリー", url: "https://natalie.mu/music/feed/news" },
+      { id: "jpop-tw", category: "jpop", name: "J-POP 演唱會情報", url: "https://news.google.com/rss/search?q=日本歌手+演唱會+OR+新曲+OR+J-POP&hl=zh-TW&gl=TW&ceid=TW:zh-Hant" }
+    ];
 
-    let filter = {
-      month: 'all',
-      category: 'all',
-      status: 'all',
-      query: '',
-      onlyFav: false
+    const SRC_KEY = "custom_rss_sources_v1";
+    const SRC_META_KEY = "rss_source_meta_v1";
+    const META_KEY = "otaku_tool_meta_v1";
+    const LIVE_CACHE_KEY = "otaku_live_cache_v1";
+
+    const ALLOW = /(動漫|動畫|漫畫|輕小說|同人|聲優|VTuber|漫博|動漫節|開拓動漫|CWT|FF\d+|PF\d+|GJ\d+|CCF\d*|Comic Market|C\d{3}|AnimeJapan|快閃店|原畫展|展覽|特展|劇場版|新番|放送|首播|上映|開賣|預售|Cosplay|Coser|外拍|場次|acosta|J-POP|JPOP|日團|日本歌手|アニソン|ライブ|ツアー|公演|武道館|ドーム|アリーナ|Zepp|演唱會|音樂會|見面會|巡迴|售票|單曲|專輯|發行|Anime|Manga|Concert|Tour|Live|Festival|Expo|Convention)/i;
+    const BLOCK = /(手遊|改版|維護|虛寶|序號|抽卡|轉蛋|電競|聯賽|政治|選舉|地震|颱風|車展|旅展|美食展|週年慶|財報|股價|徵才|韓團|韓星|KPOP|K-POP|SEVENTEEN|BTS|BLACKPINK|TWICE|Stray Kids|aespa|IVE|NewJeans|LE SSERAFIM|EXO|NCT|TXT|ENHYPEN|ATEEZ|ITZY|G-IDLE|BABYMONSTER|RIIZE|ZEROBASEONE|SUPER JUNIOR|SHINee|IU|太妍|GD|G-DRAGON|BIGBANG)/i;
+
+    const ok = (t) => ALLOW.test(t) && !BLOCK.test(t);
+    const clean = (t) => t.replace(/\s*(?:[-–—｜|]\s*(?:Yahoo!ニュース|Yahoo奇摩.*|ETtoday.*|自由時報.*|聯合.*|TVBS.*|三立.*|中時.*|商周.*|活動旅遊全攻略.*|巴哈姆特.*|GNN.*|音楽ナタリー|コミックナタリー|ORICON.*|PR TIMES.*))+$/gi, "").replace(/（[^）]*(?:TALENTBANK|ナタリー|ORICON|PR TIMES|公式)[^）]*）/gi, "").trim();
+
+    const readJson = (k, fb) => { try { const v = localStorage.getItem(k); return v !== null ? JSON.parse(v) : fb; } catch { return fb; } };
+    const normUrlKey = (u) => String(u || "").trim().replace(/^http:\/\//i, "https://").replace(/\/+$/, "").toLowerCase();
+
+    function dedupeSources(list) {
+      const seen = new Set();
+      const out = [];
+      for (const s of list || []) {
+        if (!s?.url) continue;
+        const k = normUrlKey(s.url);
+        if (seen.has(k)) continue;
+        seen.add(k);
+        out.push({ ...s, category: normalizeCat(s.category) });
+      }
+      return out;
+    }
+
+    const getSharedSources = () => {
+      const arr = readJson(SRC_KEY, null);
+      return Array.isArray(arr) ? dedupeSources(arr) : [...DEFAULT_SOURCES];
+    };
+    const getSrcMeta = () => readJson(SRC_META_KEY, { updatedAt: 0, deletedIds: [] });
+    const getLocalTs = () => Number(readJson(META_KEY, {}).updatedAt || 0);
+    const setLocalTs = (ts) => { try { localStorage.setItem(META_KEY, JSON.stringify({ updatedAt: ts })); } catch {} };
+
+    function loadStorageState() {
+      const raw = readJson("otaku_v4", {});
+      return {
+        custom: Array.isArray(raw.custom) ? raw.custom : [],
+        hidden: Array.isArray(raw.hidden) ? raw.hidden : [],
+        saved: Array.isArray(raw.saved) ? raw.saved : [],
+        csv: typeof raw.csv === "string" ? raw.csv : ""
+      };
+    }
+
+    function mergeSavedLists(a = [], b = []) {
+      const map = new Map();
+      [...a, ...b].forEach((it) => {
+        if (!it?.id || !it?.targetIso) return;
+        const prev = map.get(it.id);
+        if (!prev || (it.savedAt || 0) >= (prev.savedAt || 0)) {
+          map.set(it.id, { ...it, category: normalizeCat(it.category) });
+        }
+      });
+      return [...map.values()].sort((x, y) => (y.savedAt || 0) - (x.savedAt || 0));
+    }
+
+    let S = loadStorageState();
+    let liveCache = Array.isArray(readJson(LIVE_CACHE_KEY, [])) ? readJson(LIVE_CACHE_KEY, []) : [];
+    let cat = "all", month = "all", tz = "event", fbUser = null, pushTimer = null, rssSyncing = false, syncAc = null, loggingIn = false;
+    let isInitialLoading = liveCache.length === 0;
+    let editingFeedIdx = -1;
+    let fb = null;
+    let isEmbedActive = !IS_EMBED;
+    let cardNodesCache = [];
+
+    save(false);
+
+    function persistLiveCache(items) {
+      try {
+        localStorage.setItem(LIVE_CACHE_KEY, JSON.stringify((items || []).slice(0, 120)));
+      } catch {}
+    }
+
+    const msg = (t, err = false) => {
+      const e = $("gMsg");
+      e.className = `mt-2 text-[11px] ${err ? "text-indigo-300" : "text-sky-300"}`;
+      e.textContent = t;
     };
 
-    const eventsGrid = document.getElementById('eventsGrid');
-    const monthTabs = document.getElementById('monthTabs');
-    const eventSearchInput = document.getElementById('eventSearchInput');
-    const clearEventSearchBtn = document.getElementById('clearEventSearchBtn');
-    const onlineEventSearchBtn = document.getElementById('onlineEventSearchBtn');
+    const packCloudStorage = () => ({
+      otaku_v4: JSON.stringify({ custom: S.custom, hidden: S.hidden, saved: S.saved, csv: S.csv })
+    });
 
-    function loadJSON(k, fallback) {
+    async function pushFirebase(ts) {
+      if (!fbUser || !fb) return;
       try {
-        const raw = localStorage.getItem(k);
-        return raw ? JSON.parse(raw) : fallback;
-      } catch (e) {
-        return fallback;
+        await fb.setDoc(fb.doc(fb.db, "users", fbUser.uid, "meta", "tool"), { storage: packCloudStorage(), updatedAt: ts }, { merge: true });
+      } catch {}
+    }
+
+    function notifyParentSaved() {
+      if (IS_EMBED) {
+        try { window.parent?.postMessage({ type: "OTAKU_SAVED_UPDATED", count: S.saved.length }, "*"); } catch {}
       }
     }
 
-    function saveJSON(k, val) {
+    function save(pushCloud = false) {
       try {
-        localStorage.setItem(k, JSON.stringify(val));
-      } catch (e) {}
-    }
-
-    function showToast(msg) {
-      const t = document.getElementById('toast');
-      t.textContent = msg;
-      t.classList.add('show');
-      clearTimeout(t._timer);
-      t._timer = setTimeout(() => t.classList.remove('show'), 2800);
-    }
-
-    function escapeHTML(str) {
-      return (str || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-    }
-
-    function getMonthKey(isoDate) {
-      const d = new Date(isoDate);
-      if (isNaN(d.getTime())) return 'unknown';
-      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
-    }
-
-    function formatMonthLabel(ym) {
-      if (ym === 'unknown') return '待定月份';
-      const [y, m] = ym.split('-');
-      return `${y}年${Number(m)}月`;
-    }
-
-    function renderMonthTabs() {
-      const months = Array.from(new Set(events.map(e => getMonthKey(e.date)))).sort();
-      const buttons = [
-        `<button class="pill ${filter.month === 'all' ? 'active' : ''}" data-month="all">全部月份 (${events.length})</button>`,
-        ...months.map(m => {
-          const cnt = events.filter(e => getMonthKey(e.date) === m).length;
-          return `<button class="pill ${filter.month === m ? 'active' : ''}" data-month="${m}">${formatMonthLabel(m)} (${cnt})</button>`;
-        })
-      ];
-      monthTabs.innerHTML = buttons.join('');
-    }
-
-    function calcCountdown(isoDate) {
-      const target = new Date(isoDate).getTime();
-      const diff = target - Date.now();
-      if (isNaN(target)) return { expired: false, days: '--', hours: '--', mins: '--', secs: '--', totalMs: 999999999 };
-      if (diff <= 0) return { expired: true, days: 0, hours: 0, mins: 0, secs: 0, totalMs: 0 };
-
-      const days = Math.floor(diff / 86400000);
-      const hours = Math.floor((diff % 86400000) / 3600000);
-      const mins = Math.floor((diff % 3600000) / 60000);
-      const secs = Math.floor((diff % 60000) / 1000);
-      return { expired: false, days, hours, mins, secs, totalMs: diff };
-    }
-
-    function renderEvents() {
-      document.getElementById('favCount').textContent = favs.length;
-      renderMonthTabs();
-
-      const sorted = [...events].sort((a, b) => new Date(a.date) - new Date(b.date));
-      const filtered = sorted.filter(ev => {
-        if (filter.onlyFav && !favs.includes(ev.id)) return false;
-        if (filter.month !== 'all' && getMonthKey(ev.date) !== filter.month) return false;
-        if (filter.category !== 'all' && ev.category !== filter.category) return false;
-        if (filter.status !== 'all' && ev.status !== filter.status) return false;
-        if (filter.query) {
-          const q = filter.query.toLowerCase();
-          const hay = `${ev.title} ${ev.venue} ${ev.note}`.toLowerCase();
-          if (!hay.includes(q)) return false;
+        localStorage.setItem("otaku_v4", JSON.stringify({
+          custom: S.custom,
+          hidden: S.hidden,
+          saved: S.saved,
+          csv: S.csv
+        }));
+      } catch {}
+      notifyParentSaved();
+      if (pushCloud) {
+        const ts = Date.now();
+        setLocalTs(ts);
+        if (!IS_EMBED) {
+          clearTimeout(pushTimer);
+          pushTimer = setTimeout(() => pushFirebase(ts), 400);
         }
-        return true;
-      });
+      }
+    }
 
-      document.getElementById('summaryLine').textContent = `共顯示 ${filtered.length} 場活動（總追蹤 ${events.length} 場）`;
+    function persistSharedSources(nextSources, deletedIds = null) {
+      const deduped = dedupeSources(nextSources);
+      const prevMeta = getSrcMeta();
+      const nextMeta = {
+        updatedAt: Date.now(),
+        deletedIds: (deletedIds !== null ? deletedIds : (prevMeta.deletedIds || [])).slice(-60)
+      };
+      localStorage.setItem(SRC_KEY, JSON.stringify(deduped));
+      localStorage.setItem(SRC_META_KEY, JSON.stringify(nextMeta));
 
-      if (!filtered.length) {
-        eventsGrid.innerHTML = `
-          <div style="grid-column:1/-1; text-align:center; padding:42px 20px; background:var(--card); border:1px dashed var(--border); border-radius:var(--radius); color:var(--muted);">
-            <h3 style="color:var(--text); margin-bottom:8px;">本機清單中尚未找到符合條件的場次</h3>
-            <p style="margin-bottom:14px;">你可以直接點擊「🌐 線上搜尋場次」，自動從全網搜尋相關活動並加入倒數！</p>
-            <button class="btn btn-online" onclick="discoverOnlineEvents('${escapeHTML(filter.query)}')">🌐 立即連網搜尋場次</button>
-          </div>
-        `;
+      if (fbUser && fb) {
+        fb.setDoc(
+          fb.doc(fb.db, "users", fbUser.uid, "meta", "config"),
+          { sources: deduped, sourceMeta: nextMeta },
+          { merge: true }
+        ).catch(() => {});
+      }
+    }
+
+    function renderFeedSources() {
+      const listEl = $("rssList");
+      if (!listEl) return;
+      const sources = getSharedSources();
+      if (!sources.length) {
+        listEl.innerHTML = `<li class="rounded-2xl border border-sky-300/15 bg-sky-950/30 px-3.5 py-4 text-center text-xs text-slate-400">目前無訂閱來源</li>`;
         return;
       }
 
-      eventsGrid.innerHTML = filtered.map(ev => {
-        const cd = calcCountdown(ev.date);
-        const isFav = favs.includes(ev.id);
-        const isUrgent = !cd.expired && cd.days <= 14;
-        const catMap = { expo: ['動漫展會', 'expo'], live: ['演唱會・Live', 'live'], voice: ['聲優・見面會', ''], popup: ['電影・快閃店', ''] };
-        const [catText, catCls] = catMap[ev.category] || ['動漫活動', ''];
-        const stMap = { onsale: ['售票中・即將開賣', 'st-onsale'], free: ['開放免費入場', 'st-free'], tba: ['籌備中・待公布', 'st-tba'] };
-        const [stText, stCls] = stMap[ev.status] || ['售票中', 'st-onsale'];
-
-        const dObj = new Date(ev.date);
-        const dateDisplay = isNaN(dObj.getTime())
-          ? '日期待公布'
-          : dObj.toLocaleString('zh-TW', { year: 'numeric', month: '2-digit', day: '2-digit', weekday: 'short', hour: '2-digit', minute: '2-digit' });
-
-        return `
-          <article class="event-card ${isUrgent ? 'urgent' : ''}" data-event-id="${escapeHTML(ev.id)}">
-            <div class="event-top">
-              <div class="tag-row">
-                ${ev.isOnline ? '<span class="tag online">🌐 線上搜尋</span>' : ''}
-                <span class="tag ${catCls}">${catText}</span>
-              </div>
-              <span class="status-badge ${stCls}">${stText}</span>
+      listEl.innerHTML = sources.map((s, i) => {
+        const c = normalizeCat(s.category);
+        if (editingFeedIdx === i) {
+          return `<li class="rounded-2xl border border-sky-400/45 bg-sky-950/40 p-3 space-y-2">
+            <div class="grid grid-cols-[106px_1fr] gap-2">
+              <select class="inp py-2 text-xs edit-feed-cat" aria-label="分類">
+                <option value="anime" ${c === "anime" ? "selected" : ""}>日本動漫</option>
+                <option value="jpop" ${c === "jpop" ? "selected" : ""}>J-POP</option>
+              </select>
+              <input type="text" class="inp py-2 text-xs edit-feed-name" value="${esc(s.name)}" placeholder="來源名稱" />
             </div>
-
-            <h3 class="event-title">${escapeHTML(ev.title)}</h3>
-
-            <div class="event-info">
-              <div>📅 ${escapeHTML(dateDisplay)}</div>
-              <div>📍 ${escapeHTML(ev.venue || '台灣地區（場館待公布）')}</div>
+            <input type="url" class="inp py-2 text-xs edit-feed-url" value="${esc(s.url)}" placeholder="https://..." />
+            <div class="flex justify-end gap-1.5 pt-0.5">
+              <button type="button" class="btn tactile" data-cancel-edit="${i}">取消</button>
+              <button type="button" class="btn btn-sky tactile" data-save-edit="${i}">儲存</button>
             </div>
-
-            <div class="timer-box" data-target="${escapeHTML(ev.date)}">
-              ${cd.expired
-                ? `<div style="grid-column:1/-1; font-weight:800; color:#6ee7b7; padding:6px 0;">🎉 活動進行中或已圓滿結束</div>`
-                : `
-                  <div class="timer-cell"><strong class="cd-d">${cd.days}</strong><span>天</span></div>
-                  <div class="timer-cell"><strong class="cd-h">${String(cd.hours).padStart(2, '0')}</strong><span>時</span></div>
-                  <div class="timer-cell"><strong class="cd-m">${String(cd.mins).padStart(2, '0')}</strong><span>分</span></div>
-                  <div class="timer-cell"><strong class="cd-s">${String(cd.secs).padStart(2, '0')}</strong><span>秒</span></div>
-                `
-              }
-            </div>
-
-            ${ev.note ? `<div class="event-note">${escapeHTML(ev.note)}</div>` : ''}
-
-            <div class="event-footer">
-              <div style="display:flex; gap:6px;">
-                <button class="small-btn ${isFav ? 'fav' : ''}" data-act="fav" data-id="${escapeHTML(ev.id)}">
-                  ${isFav ? '★ 已收藏' : '☆ 收藏'}
-                </button>
-                <button class="small-btn" data-act="edit" data-id="${escapeHTML(ev.id)}">📝 編輯</button>
-              </div>
-              ${ev.url ? `<a href="${escapeHTML(ev.url)}" target="_blank" rel="noopener noreferrer" style="font-size:0.8rem; font-weight:700; color:#f9a8d4;">詳情 / 售票情報 ↗</a>` : ''}
-            </div>
-          </article>
-        `;
-      }).join('');
-    }
-
-    function tickAllTimers() {
-      document.querySelectorAll('.timer-box[data-target]').forEach(box => {
-        const cd = calcCountdown(box.dataset.target);
-        if (cd.expired) return;
-        const dEl = box.querySelector('.cd-d');
-        const hEl = box.querySelector('.cd-h');
-        const mEl = box.querySelector('.cd-m');
-        const sEl = box.querySelector('.cd-s');
-        if (dEl) dEl.textContent = cd.days;
-        if (hEl) hEl.textContent = String(cd.hours).padStart(2, '0');
-        if (mEl) mEl.textContent = String(cd.mins).padStart(2, '0');
-        if (sEl) sEl.textContent = String(cd.secs).padStart(2, '0');
-      });
-    }
-
-    function parseSmartDateFromTitle(title) {
-      const fullMatch = title.match(/(202[6-9])[年\/\-](\d{1,2})[月\/\-](\d{1,2})/);
-      if (fullMatch) {
-        return `${fullMatch[1]}-${fullMatch[2].padStart(2, '0')}-${fullMatch[3].padStart(2, '0')}T18:00:00+08:00`;
-      }
-      const mdMatch = title.match(/(\d{1,2})[月\/](\d{1,2})[日號]?/);
-      if (mdMatch) {
-        const now = new Date();
-        const m = Number(mdMatch[1]);
-        const d = Number(mdMatch[2]);
-        const year = m < now.getMonth() + 1 ? now.getFullYear() + 1 : now.getFullYear();
-        return `${year}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}T18:00:00+08:00`;
-      }
-      const future = new Date(Date.now() + 45 * 86400000);
-      future.setHours(18, 0, 0, 0);
-      return future.toISOString();
-    }
-
-    function parseVenueFromTitle(title) {
-      const venues = ['台北小巨蛋', '南港展覽館', 'Zepp New Taipei', '花博爭豔館', '台大綜合體育館', '高雄巨蛋', '高雄流行音樂中心', '華山1914', '松菸', '三創', 'Legacy', 'TICC'];
-      for (const v of venues) {
-        if (title.includes(v)) return v;
-      }
-      return '台灣地區（點擊詳情確認場館）';
-    }
-
-    async function discoverOnlineEvents(customKeyword = '') {
-      const btn = document.getElementById('autoDiscoverBtn');
-      btn.disabled = true;
-      onlineEventSearchBtn.disabled = true;
-      onlineEventSearchBtn.textContent = '⏳ 搜尋中...';
-      document.getElementById('syncLine').textContent = customKeyword
-        ? `正在線上搜尋「${customKeyword}」的場次情報...`
-        : '正在從台灣動漫與演唱會情報源自動探索新場次...';
-
-      const searchQuery = customKeyword
-        ? `${customKeyword} (演唱會 OR 展覽 OR 動漫節 OR 見面會 OR 售票)`
-        : '台灣 動漫展 OR 演唱會 OR 聲優見面會 售票';
-      const rssUrl = `https://news.google.com/rss/search?q=${encodeURIComponent(searchQuery)}&hl=zh-TW&gl=TW&ceid=TW:zh-Hant`;
-      const encoded = encodeURIComponent(rssUrl);
-
-      let items = [];
-      try {
-        const res = await fetch(`https://api.rss2json.com/v1/api.json?rss_url=${encoded}`);
-        const data = await res.json();
-        if (data.status === 'ok' && Array.isArray(data.items)) {
-          items = data.items;
+          </li>`;
         }
-      } catch (e) {}
 
-      if (!items.length) {
-        try {
-          const res = await fetch(`https://api.allorigins.win/raw?url=${encoded}`);
-          const xml = await res.text();
-          const doc = new DOMParser().parseFromString(xml, 'text/xml');
-          items = Array.from(doc.querySelectorAll('item')).map(el => ({
-            title: el.querySelector('title')?.textContent || '',
-            link: el.querySelector('link')?.textContent || ''
-          }));
-        } catch (e) {}
-      }
-
-      if (items.length > 0) {
-        let added = 0;
-        items.slice(0, 8).forEach(it => {
-          const cleanTitle = (it.title || '').replace(/\s*-\s*[^-]+$/, '').trim();
-          if (!cleanTitle || events.some(e => e.title === cleanTitle)) return;
-
-          const isLive = /演唱會|live|巡演|門票|小巨蛋|zepp/i.test(cleanTitle);
-          const isVoice = /聲優|見面會|vtuber/i.test(cleanTitle);
-          events.unshift({
-            id: 'online-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
-            title: cleanTitle,
-            category: isLive ? 'live' : isVoice ? 'voice' : 'expo',
-            status: 'onsale',
-            date: parseSmartDateFromTitle(cleanTitle),
-            venue: parseVenueFromTitle(cleanTitle),
-            url: it.link,
-            note: '🌐 透過線上搜尋自動擷取之情報，可點擊「📝 編輯」微調精確開演時間。',
-            isOnline: true
-          });
-          added++;
-        });
-
-        saveJSON(KEYS.EVENTS, events);
-        document.getElementById('syncLine').textContent = `線上搜尋完成（新增 ${added} 筆場次）`;
-        showToast(added > 0 ? `🌐 已從線上搜尋並加入 ${added} 場活動倒數！` : '目前已收錄最新場次，無重複新增');
-        renderEvents();
-      } else {
-        document.getElementById('syncLine').textContent = '目前無法連線至搜尋服務，顯示本機已儲存場次';
-        showToast('連線逾時，請稍後再試或使用「＋ 手動新增」');
-      }
-
-      btn.disabled = false;
-      onlineEventSearchBtn.disabled = false;
-      onlineEventSearchBtn.textContent = '🌐 線上搜尋場次';
+        return `<li class="flex items-center justify-between gap-2.5 rounded-2xl border border-sky-300/15 bg-sky-950/30 px-3.5 py-2.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]">
+          <div class="min-w-0 flex-1">
+            <div class="truncate text-[13px] font-bold text-slate-100">[${esc(c.toUpperCase())}] ${esc(s.name)}</div>
+            <div class="mt-0.5 truncate text-[11px] text-sky-200/65">${esc(s.url)}</div>
+          </div>
+          <div class="flex shrink-0 items-center gap-1.5">
+            <button type="button" class="btn btn-sky tactile" data-edit="${i}">編輯</button>
+            <button type="button" class="btn btn-indigo tactile" data-del="${i}">刪除</button>
+          </div>
+        </li>`;
+      }).join("");
     }
 
-    // Modal Form Handling
-    const eventModal = document.getElementById('eventModal');
-    const eventForm = document.getElementById('eventForm');
+    function updG() {
+      const u = fbUser;
+      const photo = u?.photoURL || u?.providerData?.[0]?.photoURL || "";
+      const name = (u?.displayName || u?.email?.split("@")[0] || "已登入").split(" ")[0];
+      $("gAva").classList.toggle("hidden", !photo);
+      if (photo) $("gAva").src = $("mAva").src = photo;
+      $("gTxt").textContent = u ? name : "Google 登入";
+      $("gBtn").className = u ? "btn btn-p tactile" : "btn tactile";
+      $("mName").textContent = u?.displayName || name || "";
+      $("mMail").textContent = u?.email || "";
+      $("gProf").classList.toggle("hidden", !u);
+      $("gProf").classList.toggle("flex", !!u);
+    }
+
+    async function syncFirebase(manual = false) {
+      if (!fbUser || !fb) return;
+      if (manual) msg("⏳ 正在與 Firebase 雲端同步...");
+      try {
+        let needRssReload = false;
+
+        const toolSnap = await fb.getDoc(fb.doc(fb.db, "users", fbUser.uid, "meta", "tool"));
+        const cloudTool = toolSnap.exists() ? toolSnap.data() : null;
+        const cloudToolTs = Number(cloudTool?.updatedAt || 0);
+        const localToolTs = getLocalTs();
+
+        if (cloudTool?.storage?.otaku_v4) {
+          const parsed = JSON.parse(cloudTool.storage.otaku_v4);
+          const cloudSaved = Array.isArray(parsed.saved) ? parsed.saved : [];
+          const mergedSaved = cloudToolTs > localToolTs
+            ? mergeSavedLists(cloudSaved, S.saved)
+            : mergeSavedLists(S.saved, cloudSaved);
+
+          if (cloudToolTs > localToolTs) {
+            S = {
+              custom: Array.isArray(parsed.custom) ? parsed.custom : [],
+              hidden: Array.isArray(parsed.hidden) ? parsed.hidden : [],
+              saved: mergedSaved,
+              csv: typeof parsed.csv === "string" ? parsed.csv : S.csv
+            };
+            setLocalTs(cloudToolTs);
+            save(false);
+            needRssReload = true;
+          } else {
+            S.saved = mergedSaved;
+            const ts = localToolTs || Date.now();
+            setLocalTs(ts);
+            save(false);
+            await pushFirebase(ts);
+          }
+          render(false);
+        } else {
+          const ts = localToolTs || Date.now();
+          setLocalTs(ts);
+          await pushFirebase(ts);
+        }
+
+        const cfgSnap = await fb.getDoc(fb.doc(fb.db, "users", fbUser.uid, "meta", "config"));
+        const cfg = cfgSnap.exists() ? cfgSnap.data() : null;
+        let localSources = getSharedSources();
+        let localMeta = getSrcMeta();
+
+        if (cfg?.sources?.length) {
+          const cldMeta = cfg.sourceMeta || { updatedAt: 1, deletedIds: [] };
+          const deleted = new Set([...(localMeta.deletedIds || []), ...(cldMeta.deletedIds || [])]);
+          const prevUrls = localSources.map((s) => s.url).join("|");
+
+          if ((cldMeta.updatedAt || 0) >= (localMeta.updatedAt || 0)) {
+            const extras = localSources.filter((s) => s.id?.startsWith("custom-") && !deleted.has(s.id) && !cfg.sources.some((c) => c.url === s.url));
+            localSources = dedupeSources([...cfg.sources, ...extras].filter((s) => !deleted.has(s.id)));
+            localMeta = { updatedAt: cldMeta.updatedAt, deletedIds: [...deleted].slice(-60) };
+            if (extras.length || cfg.sources.some((c) => c.category === "cosplay")) {
+              await fb.setDoc(fb.doc(fb.db, "users", fbUser.uid, "meta", "config"), { sources: localSources, sourceMeta: localMeta }, { merge: true });
+            }
+          } else {
+            localSources = dedupeSources(localSources.filter((s) => !deleted.has(s.id)));
+            localMeta.deletedIds = [...deleted].slice(-60);
+            await fb.setDoc(fb.doc(fb.db, "users", fbUser.uid, "meta", "config"), { sources: localSources, sourceMeta: localMeta }, { merge: true });
+          }
+
+          localStorage.setItem(SRC_KEY, JSON.stringify(localSources));
+          localStorage.setItem(SRC_META_KEY, JSON.stringify(localMeta));
+          if ($("fModal")?.classList.contains("open")) renderFeedSources();
+          if (localSources.map((s) => s.url).join("|") !== prevUrls) needRssReload = true;
+        } else if (localSources.length) {
+          await fb.setDoc(fb.doc(fb.db, "users", fbUser.uid, "meta", "config"), { sources: localSources, sourceMeta: localMeta }, { merge: true });
+        }
+
+        if (needRssReload || manual) await sync(manual);
+        if (manual) {
+          msg(`✅ 已與雲端同步（已收藏 ${S.saved.length} 場）`);
+          showToast(`☁️ 已與雲端同步（已收藏 ${S.saved.length} 場）`, "cobalt");
+        }
+      } catch (e) {
+        if (manual) msg(`❌ 同步失敗：${e?.message || "請檢查權限"}`, true);
+      }
+    }
+
+    async function initFirebase() {
+      try {
+        const [appMod, authMod, fsMod] = await Promise.all([
+          import("https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js"),
+          import("https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js"),
+          import("https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js")
+        ]);
+        const firebaseConfig = {
+          apiKey: "AIzaSyADmsiPXV8K2pTch5_mO5VUFzYTu_210NM",
+          authDomain: "otaku-pulse.firebaseapp.com",
+          projectId: "otaku-pulse",
+          storageBucket: "otaku-pulse.firebasestorage.app",
+          messagingSenderId: "444762943616",
+          appId: "1:444762943616:web:0e8e795c7f8e2edf553665",
+          measurementId: "G-TWE8V2DN2Y"
+        };
+        const fbApp = appMod.initializeApp(firebaseConfig);
+        const auth = authMod.getAuth(fbApp);
+        const db = fsMod.getFirestore(fbApp);
+        fb = { auth, db, ...authMod, ...fsMod };
+
+        authMod.onAuthStateChanged(auth, async (user) => {
+          fbUser = user;
+          updG();
+          if (user && !IS_EMBED) await syncFirebase(false);
+        });
+        await auth.authStateReady?.();
+        authMod.getRedirectResult(auth).catch(() => {});
+      } catch {}
+    }
+
+    function events() {
+      const now = Date.now(), hid = new Set(S.hidden), map = new Map(), seen = new Set();
+      const savedIds = new Set(S.saved.map((x) => x.id));
+      const customIds = new Set(S.custom.map((x) => x.id));
+      const rawPool = [...S.custom, ...S.saved, ...BASE, ...liveCache];
+
+      rawPool.forEach((r) => {
+        if (!r?.targetIso || (hid.has(r.id) && !savedIds.has(r.id))) return;
+        const isBase = BASE.some((d) => d.id === r.id);
+        const isSaved = savedIds.has(r.id);
+        const isEdited = customIds.has(r.id);
+        if (!r.isCustom && !isEdited && !isBase && !isSaved && (!ok(`${r.title} ${r.note || ""}`) || new Date(r.targetIso) < now)) return;
+        if (map.has(r.id)) return;
+        const title = clean(r.title), venue = (r.venue || "").replace(/^[台灣日本]會場（詳見原文）$/, "");
+        const k = `${title.replace(/[\s【】「」()（）《》・\-]/g, "").slice(0, 12)}_${r.targetIso.slice(0, 10)}`;
+        if (seen.has(k) && !isEdited && !isSaved) return;
+        seen.add(k);
+        map.set(r.id, { ...r, category: normalizeCat(r.category), title, venue });
+      });
+      return [...map.values()].sort((a, b) => new Date(a.targetIso) - new Date(b.targetIso));
+    }
+
+    const evNativeTz = (ev) => ev.localTimezone || (String(ev.targetIso).includes("+09:00") ? "Asia/Tokyo" : "Asia/Taipei");
+
+    function getEventMonthKey(ev) {
+      const z = tz !== "event" ? tz : evNativeTz(ev);
+      const parts = new Intl.DateTimeFormat("en-CA", {
+        timeZone: z,
+        year: "numeric",
+        month: "2-digit"
+      }).formatToParts(new Date(ev.targetIso));
+      const y = parts.find((p) => p.type === "year")?.value || ev.targetIso.slice(0, 4);
+      const m = parts.find((p) => p.type === "month")?.value || ev.targetIso.slice(5, 7);
+      return `${y}-${m}`;
+    }
+
+    function fmt(iso, ev) {
+      const native = evNativeTz(ev), z = tz !== "event" ? tz : native;
+      const p = new Intl.DateTimeFormat("zh-TW", { timeZone: z, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hour12: false }).formatToParts(new Date(iso)).reduce((a, x) => ((a[x.type] = x.value), a), {});
+      const shifted = tz !== "event" && tz !== native;
+      return `<span class="${shifted ? "font-semibold text-sky-300" : ""}">${p.year}/${p.month}/${p.day} ${p.hour}:${p.minute}（${z === "Asia/Tokyo" ? "日本 +9" : "台灣 +8"}${shifted ? "・已換算" : ""}）</span>`;
+    }
+
+    const MONTHS = { jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6, jul: 7, aug: 8, sep: 9, oct: 10, nov: 11, dec: 12 };
+    function extractEventDate(txt, now) {
+      const m1 = txt.match(/(202\d)\s*[-/.年]\s*(\d{1,2})\s*[-/.月]\s*(\d{1,2})/);
+      if (m1) return { y: +m1[1], mo: +m1[2], d: +m1[3] };
+
+      const mEn = txt.match(/\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?\s+(\d{1,2})(?:st|nd|rd|th)?,?\s*(202\d)?/i);
+      if (mEn) {
+        const mo = MONTHS[mEn[1].slice(0, 3).toLowerCase()];
+        const d = +mEn[2];
+        const y = mEn[3] ? +mEn[3] : now.getFullYear() + (mo < now.getMonth() + 1 ? 1 : 0);
+        return { y, mo, d };
+      }
+
+      const m2 = txt.match(/(?:^|[^\d.$vV第])(\d{1,2})\s*[月/.]\s*(\d{1,2})\s*日?(?![\d.])/);
+      if (m2) {
+        const mo = +m2[1], d = +m2[2];
+        if (mo >= 1 && mo <= 12 && d >= 1 && d <= 31) {
+          return { y: now.getFullYear() + (mo < now.getMonth() + 1 ? 1 : 0), mo, d };
+        }
+      }
+      return null;
+    }
+
+    function parseRss(items, hint = "") {
+      const now = new Date(), out = [];
+      items.forEach((el) => {
+        const title = clean(el.title || ""), link = (el.link || "").trim();
+        const desc = (el.description || el.summary || el.content || "").replace(/<[^>]+>/g, " ");
+        const txt = `${title} ${desc}`;
+        if (!ok(txt)) return;
+
+        const dt = extractEventDate(txt, now);
+        if (!dt || dt.mo < 1 || dt.mo > 12 || dt.d < 1 || dt.d > 31) return;
+
+        const category = (/ライブ|ツアー|公演|演唱會|音樂會|見面會|巡迴|アニソン|Concert|Tour|Live/i.test(txt) || /music|jpop/i.test(hint))
+          && !/cos|外拍|acosta|コスプレ|CWT|FF\d+|CCF/i.test(txt)
+          ? "jpop"
+          : "anime";
+        const mt = txt.match(/\b([01]?\d|2[0-3]):([0-5]\d)\b/);
+        const jp = /natalie\.mu|\.jp\b|Tokyo|Osaka/i.test(`${hint} ${link} ${txt}`) || (/[\u3040-\u30ff]/.test(title) && !/台灣|台北|台中|高雄|Taipei/.test(txt));
+        const targetIso = `${dt.y}-${String(dt.mo).padStart(2, "0")}-${String(dt.d).padStart(2, "0")}T${mt ? mt[1].padStart(2, "0") + ":" + mt[2] : (category === "jpop" ? "18:00" : "10:30")}:00${jp ? "+09:00" : "+08:00"}`;
+        if (new Date(targetIso) < now) return;
+
+        const mv = txt.match(/([^\s、。，「」【】()（）『』]+?(?:大巨蛋|小巨蛋|巨蛋|Zepp|武道館|ドーム|アリーナ|ホール|競技場|展示場|展覽館|體育館|爭艷館|世貿|駁二|文創園區|Legacy|TICC|流行音樂中心|高流|北流|會館|太陽城|サンシャインシティ|幕張メッセ|ビッグサイト))/i);
+        out.push({
+          id: `rss-${title.slice(0, 12)}-${dt.mo}${dt.d}`,
+          title,
+          category,
+          stageLabel: el.sourceName ? `RSS · ${el.sourceName}` : "RSS 情報",
+          targetIso,
+          localTimezone: jp ? "Asia/Tokyo" : "Asia/Taipei",
+          venue: mv ? mv[1] : "",
+          city: jp ? "日本" : "台灣",
+          sourceUrl: link
+        });
+      });
+      return out;
+    }
+
+    function fetchTimeout(url, ms = 8500, sig = null) {
+      const ac = new AbortController(), t = setTimeout(() => ac.abort(), ms);
+      if (sig) sig.addEventListener("abort", () => ac.abort(), { once: true });
+      return fetch(url, { signal: ac.signal, cache: "no-store" }).finally(() => clearTimeout(t));
+    }
+
+    async function fetchFeedItems(src, outerSig = null) {
+      const u = src.url, enc = encodeURIComponent(u), g = new AbortController();
+      if (outerSig) outerSig.addEventListener("abort", () => g.abort(), { once: true });
+      const okText = (r) => { if (!r.ok) throw 0; return r.text(); };
+      const parseXml = (xml) => {
+        const nodes = [...new DOMParser().parseFromString(xml, "text/xml").querySelectorAll("item, entry")].slice(0, 25);
+        if (!nodes.length) throw 0;
+        return nodes.map((n) => ({
+          sourceName: src.name,
+          title: n.querySelector("title")?.textContent || "",
+          link: n.querySelector("link")?.textContent || n.querySelector("link")?.getAttribute("href") || "",
+          description: n.querySelector("description, summary, content")?.textContent || ""
+        }));
+      };
+      try {
+        return await Promise.any([
+          fetchTimeout(`https://api.allorigins.win/get?url=${enc}`, 8500, g.signal).then((r) => r.json()).then((d) => { if (!d?.contents) throw 0; return parseXml(d.contents); }),
+          fetchTimeout(`https://api.codetabs.com/v1/proxy?quest=${enc}`, 8500, g.signal).then(okText).then(parseXml),
+          fetchTimeout(`https://corsproxy.io/?url=${enc}`, 8500, g.signal).then(okText).then(parseXml),
+          fetchTimeout(`https://api.rss2json.com/v1/api.json?rss_url=${enc}`, 8000, g.signal).then((r) => r.json()).then((d) => {
+            if (d.status !== "ok" || !d.items?.length) throw 0;
+            return d.items.slice(0, 25).map((it) => ({ ...it, sourceName: src.name }));
+          })
+        ]);
+      } catch {
+        return [];
+      } finally {
+        g.abort();
+      }
+    }
+
+    function renderSkeletons(count = 4) {
+      cardNodesCache = [];
+      $("grid").innerHTML = Array.from({ length: count }, (_, i) => `
+        <div class="mag-card waterfall-card rounded-[20px] p-4 sm:p-5" style="--stagger:${i}">
+          <div class="mb-3 flex items-center justify-between gap-2">
+            <div class="shimmer-bar h-5 w-16"></div>
+            <div class="flex gap-1.5">
+              <div class="shimmer-bar h-5 w-20"></div>
+              <div class="shimmer-bar h-5 w-10"></div>
+            </div>
+          </div>
+          <div class="shimmer-bar h-5 w-4/5"></div>
+          <div class="shimmer-bar mt-2 h-4 w-3/5"></div>
+          <div class="mt-3.5 space-y-2">
+            <div class="shimmer-bar h-3.5 w-2/3"></div>
+            <div class="shimmer-bar h-3.5 w-1/2"></div>
+          </div>
+          <div class="mt-4 grid grid-cols-4 gap-1.5">
+            <div class="shimmer-bar h-12 rounded-xl"></div>
+            <div class="shimmer-bar h-12 rounded-xl"></div>
+            <div class="shimmer-bar h-12 rounded-xl"></div>
+            <div class="shimmer-bar h-12 rounded-xl"></div>
+          </div>
+          <div class="mt-3.5 flex items-center justify-between border-t border-sky-300/15 pt-3">
+            <div class="flex gap-1.5">
+              <div class="shimmer-bar h-7 w-16"></div>
+              <div class="shimmer-bar h-7 w-12"></div>
+              <div class="shimmer-bar h-7 w-16"></div>
+            </div>
+            <div class="shimmer-bar h-7 w-14"></div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    async function sync(force = false) {
+      const mainCached = readJson("cached_articles_v2", []);
+      if (Array.isArray(mainCached) && mainCached.length) {
+        const instantRss = parseRss(mainCached, "shared-cache");
+        if (instantRss.length) {
+          liveCache = [...liveCache, ...instantRss];
+          isInitialLoading = false;
+        }
+      }
+
+      if (force) renderSkeletons(4);
+      else render(true);
+
+      if (!navigator.onLine) {
+        isInitialLoading = false;
+        render(false);
+        $("badge").textContent = `離線模式・快取 ${events().length} 場（已收藏 ${S.saved.length} 場）`;
+        return;
+      }
+
+      if (force && syncAc) {
+        syncAc.abort();
+        rssSyncing = false;
+      }
+      if (rssSyncing) return;
+
+      const ac = new AbortController();
+      syncAc = ac;
+      rssSyncing = true;
+      $("badge").textContent = force ? "正在重新抓取情報..." : "同步即時情報中...";
+
+      try {
+        const sources = getSharedSources().filter((s) => s?.url);
+
+        const [remRes, mainFeedRes, rssRes, csvRes] = await Promise.allSettled([
+          fetchTimeout(`./events.json?t=${Date.now()}`, 5000, ac.signal).then((r) => (r.ok ? r.json() : [])),
+          fetchTimeout(`../data/feeds.json?t=${Date.now()}`, 5000, ac.signal).then((r) => (r.ok ? r.json() : { items: [] })),
+          Promise.allSettled(sources.map(async (s) => parseRss(await fetchFeedItems(s, ac.signal), `${s.category} ${s.url}`))),
+          S.csv
+            ? fetchTimeout(S.csv, 6000, ac.signal)
+                .then((r) => r.text())
+                .then((txt) =>
+                  txt.trim().split(/\r?\n/).slice(1).map((l, i) => {
+                    const c = l.split(",").map((x) => x.replace(/^"|"$/g, "").trim());
+                    const normC = normalizeCat(c[1]);
+                    return c[3]
+                      ? { id: `csv-${i}`, title: c[0], category: CATS[normC] ? normC : "anime", stageLabel: c[2] || "公開場次", targetIso: c[3], localTimezone: c[3].includes("+09:00") ? "Asia/Tokyo" : "Asia/Taipei", venue: c[4] || "", city: c[5] || "", sourceUrl: c[6] || "" }
+                      : null;
+                  }).filter(Boolean)
+                )
+            : Promise.resolve([])
+        ]);
+
+        if (ac.signal.aborted) return;
+
+        const rem = remRes.status === "fulfilled" && Array.isArray(remRes.value) ? remRes.value : [];
+        const mainFeedItems = mainFeedRes.status === "fulfilled" && Array.isArray(mainFeedRes.value?.items) ? parseRss(mainFeedRes.value.items, "main-feeds") : [];
+        const liveRss = rssRes.status === "fulfilled" ? rssRes.value.flatMap((r) => (r.status === "fulfilled" ? r.value : [])) : [];
+        const csv = csvRes.status === "fulfilled" && Array.isArray(csvRes.value) ? csvRes.value : [];
+        const freshCached = parseRss(readJson("cached_articles_v2", []), "shared-cache");
+
+        const merged = [...rem, ...liveRss, ...mainFeedItems, ...freshCached, ...csv];
+        if (merged.length) {
+          liveCache = merged;
+          persistLiveCache(merged);
+        }
+        isInitialLoading = false;
+        $("badge").textContent = `${events().length} 場・已收藏 ${S.saved.length} 場`;
+        render(force);
+        if (force) showToast(`✨ 已同步最新情報（共 ${events().length} 場）`, "blue");
+      } catch {
+        isInitialLoading = false;
+        $("badge").textContent = `${events().length} 場・已收藏 ${S.saved.length} 場`;
+        render(false);
+      } finally {
+        if (syncAc === ac) {
+          rssSyncing = false;
+          syncAc = null;
+        }
+      }
+    }
 
     function openEventModal(ev = null) {
-      document.getElementById('modalHeading').textContent = ev ? '📝 編輯 / 查看場次詳情' : '＋ 新增活動・演唱會倒數';
-      document.getElementById('editEventId').value = ev ? ev.id : '';
-      document.getElementById('fTitle').value = ev ? ev.title : '';
-      document.getElementById('fCategory').value = ev ? ev.category : 'live';
-      document.getElementById('fStatus').value = ev ? ev.status : 'onsale';
-      document.getElementById('fVenue').value = ev ? ev.venue : '';
-      document.getElementById('fUrl').value = ev ? ev.url : '';
-      document.getElementById('fNote').value = ev ? ev.note : '';
-
-      if (ev && ev.date) {
-        const d = new Date(ev.date);
-        if (!isNaN(d.getTime())) {
-          const localISO = new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
-          document.getElementById('fDate').value = localISO;
-        }
-      } else {
-        const def = new Date(Date.now() + 14 * 86400000);
-        document.getElementById('fDate').value = new Date(def.getTime() - def.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+      $("aForm").reset();
+      if (!ev) {
+        $("fEditId").value = "";
+        $("aModalTitle").textContent = "新增倒數場次";
+        $("aSubmitBtn").textContent = "發布倒數";
+        $("fStage").value = "開演 / 入場";
+        ui("aModal", 1);
+        return;
       }
 
-      document.getElementById('deleteEventBtn').style.display = ev ? 'inline-flex' : 'none';
-      eventModal.classList.add('open');
+      const nativeTz = evNativeTz(ev);
+      const dtVal = new Intl.DateTimeFormat("sv-SE", {
+        timeZone: nativeTz,
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit",
+        hour: "2-digit",
+        minute: "2-digit",
+        hour12: false
+      }).format(new Date(ev.targetIso)).replace(" ", "T");
+
+      $("fEditId").value = ev.id;
+      $("aModalTitle").textContent = "編輯倒數場次";
+      $("aSubmitBtn").textContent = "儲存並發布";
+      $("fTitle").value = ev.title || "";
+      $("fCat").value = normalizeCat(ev.category);
+      $("fStage").value = ev.stageLabel || "開演 / 入場";
+      $("fDt").value = dtVal;
+      $("fTz").value = nativeTz === "Asia/Tokyo" ? "+09:00|Asia/Tokyo|東京" : "+08:00|Asia/Taipei|台北";
+      $("fVenue").value = ev.venue || "";
+      $("fUrl").value = ev.sourceUrl || "";
+      ui("aModal", 1);
     }
 
-    eventForm.addEventListener('submit', e => {
+    function toggleSaveEvent(id) {
+      const idx = S.saved.findIndex((x) => x.id === id);
+      if (idx !== -1) {
+        const removed = S.saved.splice(idx, 1)[0];
+        save(true);
+        showToast(`已取消收藏「${removed?.title?.slice(0, 14) || "場次"}」`, "indigo");
+      } else {
+        const target = events().find((x) => x.id === id);
+        if (!target) return;
+        S.saved.unshift({ ...target, category: normalizeCat(target.category), savedAt: Date.now() });
+        save(true);
+        showToast(`★ 已收藏「${target.title.slice(0, 14)}」`, "blue");
+      }
+      $("badge").textContent = navigator.onLine
+        ? `${events().length} 場・已收藏 ${S.saved.length} 場`
+        : `離線模式・快取 ${events().length} 場（已收藏 ${S.saved.length} 場）`;
+      render(false);
+    }
+
+    function hideEvent(id) {
+      S.hidden = [...new Set([...S.hidden, id])];
+      S.custom = S.custom.filter((e) => e.id !== id);
+      S.saved = S.saved.filter((e) => e.id !== id);
+      save(true);
+      render(false);
+      showToast("已隱藏該倒數場次", "indigo");
+    }
+
+    function downloadIcs(id) {
+      const ev = events().find((x) => x.id === id);
+      if (!ev) return;
+      const s = new Date(ev.targetIso), u = (d) => d.toISOString().replace(/[-:]/g, "").split(".")[0] + "Z";
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([["BEGIN:VCALENDAR", "VERSION:2.0", "BEGIN:VEVENT", `UID:${ev.id}`, `DTSTAMP:${u(new Date())}`, `DTSTART:${u(s)}`, `DTEND:${u(new Date(+s + 72e5))}`, `SUMMARY:${ev.title}`, `LOCATION:${ev.venue || ev.city}`, "END:VEVENT", "END:VCALENDAR"].join("\r\n")], { type: "text/calendar" }));
+      a.download = `${ev.id}.ics`;
+      a.click();
+      showToast("📅 已匯出 iCalendar 行事曆檔", "cobalt");
+    }
+
+    window.syncCountdown = (force = false) => sync(force);
+    window.addEventListener("message", (e) => {
+      if (e.data?.type === "SET_TOP_OFFSET" && Number(e.data.height) > 0) {
+        document.documentElement.style.setProperty("--parent-h", `${Number(e.data.height)}px`);
+      }
+      if (e.data?.type === "SET_HZ_SCALE" && e.data.scale) {
+        document.documentElement.style.setProperty("--hz-scale", String(e.data.scale));
+      }
+      if (e.data?.type === "SET_ACTIVE") {
+        isEmbedActive = Boolean(e.data.active);
+        if (isEmbedActive) tick(true);
+      }
+      if (e.data?.type === "SYNC_COUNTDOWN") sync(Boolean(e.data.force));
+      if (e.data?.type === "RELOAD_STORAGE") {
+        S = loadStorageState();
+        render(false);
+      }
+    });
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden) {
+        tick(true);
+        if (navigator.onLine) sync(false);
+      }
+    });
+
+    window.setCat = (c) => { cat = normalizeCat(c); render(true); };
+    window.setMonth = (m) => { month = m; render(true); };
+    window.setTz = (z) => { tz = z; render(false); };
+
+    $("grid").onclick = (e) => {
+      const btn = e.target.closest("[data-act]");
+      if (!btn) return;
+      const { act, id } = btn.dataset;
+      if (act === "edit") {
+        const target = events().find((x) => x.id === id) || S.saved.find((x) => x.id === id);
+        if (target) openEventModal(target);
+      }
+      if (act === "save") toggleSaveEvent(id);
+      if (act === "hide") hideEvent(id);
+      if (act === "ics") downloadIcs(id);
+    };
+
+    function getFilteredPool(all) {
+      if (cat === "saved") {
+        return S.saved.map((x) => ({ ...x, category: normalizeCat(x.category) }));
+      }
+      return all.filter((e) => cat === "all" || e.category === cat);
+    }
+
+    function render(animate = false) {
+      const all = events();
+      const savedSet = new Set(S.saved.map((x) => x.id));
+      const catPool = getFilteredPool(all);
+
+      const monthCounts = new Map();
+      catPool.forEach((ev) => {
+        const mk = getEventMonthKey(ev);
+        monthCounts.set(mk, (monthCounts.get(mk) || 0) + 1);
+      });
+      if (month !== "all" && !monthCounts.has(month)) month = "all";
+
+      const curYear = String(new Date().getFullYear());
+      const sortedMonths = [...monthCounts.entries()].sort((a, b) => a[0].localeCompare(b[0]));
+
+      $("monthBar").innerHTML = [
+        `<button onclick="setMonth('all')" class="tactile inline-flex h-[26px] shrink-0 items-center rounded-full px-3 text-[11.5px] ${
+          month === "all"
+            ? "bg-gradient-to-r from-sky-400 to-blue-500 font-bold text-slate-950 shadow-[inset_0_1px_0_rgba(255,255,255,0.55),0_4px_12px_rgba(56,189,248,0.32)]"
+            : "border border-sky-300/15 bg-sky-500/10 font-semibold text-slate-300 hover:bg-sky-500/20 hover:text-white"
+        }">全部月份<span class="ml-1 opacity-75">${catPool.length}</span></button>`,
+        ...sortedMonths.map(([mk, cnt]) => {
+          const [y, m] = mk.split("-");
+          const label = y === curYear ? `${Number(m)}月` : `${y.slice(2)}/${Number(m)}月`;
+          const active = month === mk;
+          return `<button onclick="setMonth('${mk}')" class="tactile inline-flex h-[26px] shrink-0 items-center rounded-full px-3 text-[11.5px] ${
+            active
+              ? "bg-gradient-to-r from-sky-400 to-blue-500 font-bold text-slate-950 shadow-[inset_0_1px_0_rgba(255,255,255,0.55),0_4px_12px_rgba(56,189,248,0.32)]"
+              : "border border-sky-300/15 bg-sky-500/10 font-semibold text-slate-300 hover:bg-sky-500/20 hover:text-white"
+          }">${label}<span class="ml-1 opacity-75">${cnt}</span></button>`;
+        })
+      ].join("");
+
+      const list = month === "all" ? catPool : catPool.filter((ev) => getEventMonthKey(ev) === month);
+      const rssCount = all.filter((e) => String(e.id).startsWith("rss-")).length;
+
+      $("cats").innerHTML = Object.entries(CATS).map(([k, v]) => {
+        const n = k === "all" ? all.length : k === "saved" ? S.saved.length : all.filter((e) => e.category === k).length;
+        return `<button onclick="setCat('${k}')" class="tactile inline-flex h-[29px] shrink-0 items-center rounded-full px-3 text-xs ${
+          cat === k
+            ? "bg-gradient-to-r from-sky-400 via-blue-500 to-indigo-500 font-bold text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.50),0_4px_14px_rgba(59,130,246,0.34)]"
+            : "border border-sky-300/15 bg-sky-500/10 font-semibold text-slate-200 hover:bg-sky-500/20 hover:text-white"
+        }">${v.l}<span class="ml-1 opacity-80">${n}</span></button>`;
+      }).join("");
+
+      $("tzBar").innerHTML = TZS.map(([k, l]) => `<button onclick="setTz('${k}')" class="tactile h-[26px] rounded-full px-3 ${
+        tz === k
+          ? "bg-gradient-to-r from-sky-400 to-blue-500 font-bold text-slate-950 shadow-[inset_0_1px_0_rgba(255,255,255,0.55)]"
+          : "border border-sky-300/15 bg-sky-500/10 font-semibold text-slate-300 hover:bg-sky-500/20"
+      }">${l}</button>`).join("");
+
+      const monthText = month === "all" ? "" : `・${Number(month.split("-")[1])}月`;
+      $("sum").textContent = cat === "saved"
+        ? `已收藏${monthText}・${list.length} 場（離線可用）`
+        : `${CATS[cat].l}${monthText}・${list.length} 場（含 RSS ${rssCount} 場）`;
+
+      if (isInitialLoading && !list.length) {
+        renderSkeletons(4);
+        tick(true);
+        return;
+      }
+
+      if (!list.length) {
+        cardNodesCache = [];
+        $("grid").innerHTML = `<div class="mag-glass waterfall-card col-span-full rounded-[20px] p-8 text-center text-xs text-sky-200/75" style="--stagger:0">${
+          cat === "saved"
+            ? "尚無收藏的倒數場次，點擊卡片右下角「收藏」即可離線保存並同步至雲端"
+            : "目前暫無符合條件的場次"
+        }</div>`;
+        tick(true);
+        return;
+      }
+
+      $("grid").innerHTML = list.map((ev, idx) => {
+        const m = CATS[ev.category] || CATS.anime, url = ev.sourceUrl || `https://www.google.com/search?q=${encodeURIComponent(ev.title)}`;
+        const place = ev.venue ? `${ev.venue}（${ev.city}）` : `${ev.city}（詳見官方情報）`;
+        const map = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(ev.venue ? `${ev.venue} ${ev.city}` : `${ev.title} ${ev.city}`)}`;
+        const isSaved = savedSet.has(ev.id);
+        const staggerIdx = Math.min(idx, 8);
+        return `<article class="mag-card ${animate ? "waterfall-card" : ""} flex flex-col justify-between rounded-[20px] p-4 sm:p-5" style="--stagger:${staggerIdx}" data-ts="${new Date(ev.targetIso).getTime()}">
+          <div>
+            <div class="mb-2.5 flex items-center justify-between gap-2">
+              <span class="shrink-0 rounded-full px-2.5 py-0.5 text-[11px] ${m.c}">${m.l}</span>
+              <div class="flex min-w-0 items-center gap-1.5">
+                <span class="max-w-[96px] truncate rounded-full border border-sky-300/15 bg-sky-500/10 px-2.5 py-0.5 text-[11px] font-medium text-sky-100">${esc(ev.stageLabel)}</span>
+                <button data-act="edit" data-id="${esc(ev.id)}" class="btn tactile h-6 px-2.5 text-[11px]">編輯</button>
+                <button data-act="hide" data-id="${esc(ev.id)}" class="tactile flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-sky-300/15 bg-sky-500/10 text-[11px] text-slate-300">✕</button>
+              </div>
+            </div>
+            <h2 class="title-balance text-[15.5px] font-bold leading-snug tracking-tight text-slate-50">${esc(ev.title)}</h2>
+            <p class="mt-2.5 text-xs text-slate-300/85"><span class="mr-1.5 text-sky-300/70">時間</span>${fmt(ev.targetIso, ev)}</p>
+            <p class="mt-1 text-xs text-slate-300/85"><span class="mr-1.5 text-sky-300/70">地點</span>${esc(place)}</p>
+          </div>
+          <div class="mt-4">
+            <div class="cd">
+              <div class="tabular grid grid-cols-4 gap-1.5 text-center">
+                ${["天", "時", "分", "秒"].map((unit) => `<div class="rounded-xl border border-sky-300/12 bg-sky-950/45 py-2 shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]"><div class="cd-val font-mono text-base font-extrabold text-sky-300">--</div><div class="text-[10px] font-medium text-slate-400">${unit}</div></div>`).join("")}
+              </div>
+            </div>
+            <div class="mt-3.5 flex items-center justify-between gap-1.5 border-t border-sky-300/15 pt-3">
+              <div class="flex items-center gap-1.5">
+                <button data-act="save" data-id="${esc(ev.id)}" class="btn tactile ${isSaved ? "btn-saved" : ""}">${isSaved ? "★ 已收藏" : "☆ 收藏"}</button>
+                <a href="${esc(map)}" target="_blank" class="btn btn-sky tactile">地圖</a>
+                <button data-act="ics" data-id="${esc(ev.id)}" class="btn btn-cyan tactile">＋ 行事曆</button>
+              </div>
+              <a href="${esc(url)}" target="_blank" class="btn tactile">原文 ↗</a>
+            </div>
+          </div>
+        </article>`;
+      }).join("");
+
+      /* 快取每張卡片的數字文字節點，後續每秒零重排直接更新 textContent */
+      cardNodesCache = [...document.querySelectorAll("article[data-ts]")].map((el) => ({
+        ts: Number(el.dataset.ts),
+        box: el.querySelector(".cd"),
+        vals: [...el.querySelectorAll(".cd-val")],
+        ended: false
+      }));
+
+      tick(true);
+    }
+
+    let lastRenderedSecond = -1;
+    function tick(force = false) {
+      const now = Date.now();
+      const sec = Math.floor(now / 1000);
+      if (!force && sec === lastRenderedSecond) return;
+      lastRenderedSecond = sec;
+
+      const catPool = getFilteredPool(events());
+      const pool = month === "all" ? catPool : catPool.filter((e) => getEventMonthKey(e) === month);
+      const next = pool.find((e) => new Date(e.targetIso) > now);
+      if (tz === "event") {
+        $("liveClk").textContent = "";
+      } else {
+        const nowStr = new Intl.DateTimeFormat("zh-TW", { timeZone: tz, hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false }).format(now);
+        $("liveClk").textContent = `・${tz === "Asia/Tokyo" ? "日本" : "台灣"}現在 ${nowStr}`;
+      }
+
+      $("spot").classList.toggle("hidden", !next);
+      if (next) {
+        const d = new Date(next.targetIso) - now;
+        const mSuffix = month === "all" ? "" : `・${Number(month.split("-")[1])}月`;
+        $("spotTag").textContent = `距離下一場【${CATS[cat].l}${mSuffix}】還有`;
+        $("spotTitle").textContent = next.title;
+        $("spotMeta").innerHTML = `${esc(next.venue || next.city)} ・ ${fmt(next.targetIso, next)}`;
+        $("spotTime").textContent = `${Math.floor(d / 864e5)}天 ${String(Math.floor(d % 864e5 / 36e5)).padStart(2, "0")}時 ${String(Math.floor(d % 36e5 / 6e4)).padStart(2, "0")}分 ${String(Math.floor(d % 6e4 / 1e3)).padStart(2, "0")}秒`;
+      }
+
+      for (let i = 0; i < cardNodesCache.length; i++) {
+        const item = cardNodesCache[i];
+        const d = item.ts - now;
+        if (d <= 0) {
+          if (!item.ended) {
+            item.ended = true;
+            item.box.innerHTML = `<div class="rounded-xl border border-sky-400/25 bg-sky-400/15 py-2 text-center text-xs font-semibold text-sky-300">活動已開始或結束</div>`;
+          }
+          continue;
+        }
+        const v0 = String(Math.floor(d / 864e5)).padStart(2, "0");
+        const v1 = String(Math.floor(d % 864e5 / 36e5)).padStart(2, "0");
+        const v2 = String(Math.floor(d % 36e5 / 6e4)).padStart(2, "0");
+        const v3 = String(Math.floor(d % 6e4 / 1e3)).padStart(2, "0");
+        if (item.vals[0].textContent !== v0) item.vals[0].textContent = v0;
+        if (item.vals[1].textContent !== v1) item.vals[1].textContent = v1;
+        if (item.vals[2].textContent !== v2) item.vals[2].textContent = v2;
+        if (item.vals[3].textContent !== v3) item.vals[3].textContent = v3;
+      }
+    }
+
+    /* 120Hz / 手機最高更新率自適應排程器 */
+    (() => {
+      let detectedHz = 60;
+      let samples = [];
+      let prev = performance.now();
+      let lastBadge = 0;
+
+      const snapHz = (raw) => {
+        if (raw >= 112) return 120;
+        if (raw >= 84) return 90;
+        if (raw >= 70) return 75;
+        return 60;
+      };
+
+      const frameLoop = (now) => {
+        const dt = now - prev;
+        prev = now;
+
+        if (!document.hidden && isEmbedActive) {
+          tick(false);
+          if (!IS_EMBED && dt > 4 && dt < 50) {
+            samples.push(1000 / dt);
+            if (samples.length > 36) samples.shift();
+            if (now - lastBadge >= 650 && samples.length >= 8) {
+              lastBadge = now;
+              const sorted = [...samples].sort((a, b) => a - b);
+              const nextHz = snapHz(sorted[Math.floor(sorted.length * 0.75)]);
+              if (nextHz !== detectedHz) {
+                detectedHz = nextHz;
+                const scale = detectedHz >= 120 ? "0.86" : detectedHz >= 90 ? "0.92" : "1";
+                document.documentElement.style.setProperty("--hz-scale", scale);
+              }
+              if ($("hzBadge")) $("hzBadge").textContent = `${detectedHz} Hz`;
+            }
+          }
+        }
+        requestAnimationFrame(frameLoop);
+      };
+      requestAnimationFrame(frameLoop);
+    })();
+
+    let reloadClicks = 0, reloadTimer = null;
+    $("reloadBtn").onclick = async () => {
+      reloadClicks++;
+      clearTimeout(reloadTimer);
+      reloadTimer = setTimeout(() => { reloadClicks = 0; }, 1500);
+
+      $("reloadIco").style.transform = `rotate(${reloadClicks * 360}deg)`;
+
+      if (!navigator.onLine) {
+        render(true);
+        $("badge").textContent = `離線模式・快取 ${events().length} 場（已收藏 ${S.saved.length} 場）`;
+        showToast("目前為離線模式，已載入本機快取", "blue");
+        return;
+      }
+
+      try {
+        const regs = await navigator.serviceWorker?.getRegistrations?.();
+        regs?.forEach((r) => r.update().catch(() => {}));
+      } catch {}
+
+      if (reloadClicks >= 2) {
+        $("badge").textContent = "強制重整頁面中...";
+        const u = new URL(location.href);
+        u.searchParams.set("_r", Date.now());
+        location.replace(u.toString());
+        return;
+      }
+
+      await sync(true);
+      if (fbUser && !IS_EMBED) await syncFirebase(false);
+    };
+
+    $("addBtn").onclick = () => openEventModal(null);
+    $("gBtn").onclick = async () => {
+      if (!navigator.onLine && !fbUser) {
+        alert("目前為離線狀態，連線後即可登入 Google 帳號同步。");
+        return;
+      }
+      if (!fb) {
+        alert("雲端模組尚未就緒，請確認網路連線後重試。");
+        return;
+      }
+      if (!fbUser) {
+        if (loggingIn) return;
+        loggingIn = true;
+        $("gTxt").textContent = "登入中...";
+        try {
+          const provider = new fb.GoogleAuthProvider();
+          provider.setCustomParameters({ prompt: "select_account" });
+          await fb.signInWithPopup(fb.auth, provider);
+        } catch (e) {
+          const code = e?.code || "";
+          if (code === "auth/popup-blocked" || code === "auth/operation-not-supported-in-this-environment") {
+            const provider = new fb.GoogleAuthProvider();
+            provider.setCustomParameters({ prompt: "select_account" });
+            await fb.signInWithRedirect(fb.auth, provider);
+            return;
+          }
+          if (code !== "auth/cancelled-popup-request" && code !== "auth/popup-closed-by-user") {
+            alert(`登入失敗：${e?.message || "請重試"}`);
+          }
+        } finally {
+          loggingIn = false;
+          updG();
+        }
+        return;
+      }
+      $("gMsg").classList.add("hidden");
+      updG();
+      ui("gModal", 1);
+    };
+    $("gSyncNow").onclick = () => syncFirebase(true);
+    $("gOut").onclick = async () => {
+      if (fb && confirm(`確定登出 ${fbUser?.email || "Google 帳號"} 嗎？`)) {
+        await fb.signOut(fb.auth);
+        ui("gModal", 0);
+        showToast("已登出 Google 帳號", "indigo");
+      }
+    };
+    $("cpCode").onclick = () => {
+      navigator.clipboard?.writeText(btoa(encodeURIComponent(JSON.stringify({ custom: S.custom, hidden: S.hidden, saved: S.saved }))));
+      msg("✅ 已複製備份碼！");
+      showToast("📋 已複製移轉備份碼", "cobalt");
+    };
+    $("imCode").onclick = () => {
+      try {
+        const c = prompt("貼上備份碼：");
+        if (c) {
+          const d = JSON.parse(decodeURIComponent(atob(c.trim())));
+          S.custom = Array.isArray(d.custom) ? d.custom : S.custom;
+          S.hidden = Array.isArray(d.hidden) ? d.hidden : S.hidden;
+          if (Array.isArray(d.saved)) S.saved = mergeSavedLists(S.saved, d.saved);
+          save(true);
+          render(true);
+          msg("✅ 已還原並同步資料！");
+          showToast("✅ 已還原並同步備份資料", "cobalt");
+        }
+      } catch {
+        alert("格式錯誤");
+      }
+    };
+
+    $("feedBtn").onclick = () => {
+      editingFeedIdx = -1;
+      $("addFeedForm").reset();
+      $("csvIn").value = S.csv || "";
+      renderFeedSources();
+      ui("fModal", 1);
+    };
+
+    $("addFeedForm").onsubmit = (e) => {
       e.preventDefault();
-      const editId = document.getElementById('editEventId').value;
+      const category = normalizeCat($("newFeedCat").value);
+      const name = $("newFeedName").value.trim();
+      const url = $("newFeedUrl").value.trim();
+      if (!name || !url) return;
+
+      const list = getSharedSources();
+      if (list.some((s) => normUrlKey(s.url) === normUrlKey(url))) {
+        alert("此 RSS 網址已存在");
+        return;
+      }
+
+      editingFeedIdx = -1;
+      list.push({ id: `custom-${Date.now()}`, category, name, url });
+      persistSharedSources(list);
+      e.target.reset();
+      renderFeedSources();
+      showToast(`📡 已新增訂閱來源「${name}」`, "blue");
+      sync(true);
+    };
+
+    $("rssList").onclick = (e) => {
+      const editBtn = e.target.closest("[data-edit]");
+      if (editBtn) {
+        editingFeedIdx = Number(editBtn.dataset.edit);
+        renderFeedSources();
+        return;
+      }
+
+      const cancelBtn = e.target.closest("[data-cancel-edit]");
+      if (cancelBtn) {
+        editingFeedIdx = -1;
+        renderFeedSources();
+        return;
+      }
+
+      const saveBtn = e.target.closest("[data-save-edit]");
+      if (saveBtn) {
+        const idx = Number(saveBtn.dataset.saveEdit);
+        const rowEl = saveBtn.closest("li");
+        const list = getSharedSources();
+        const old = list[idx];
+        if (!old || !rowEl) return;
+
+        const category = normalizeCat(rowEl.querySelector(".edit-feed-cat")?.value || old.category);
+        const name = (rowEl.querySelector(".edit-feed-name")?.value || "").trim();
+        const url = (rowEl.querySelector(".edit-feed-url")?.value || "").trim();
+
+        if (!name) return alert("請輸入來源名稱");
+        if (!url) return alert("請輸入 RSS 網址");
+        try { new URL(url); } catch { return alert("請輸入正確的完整網址（含 http:// 或 https://）"); }
+
+        if (list.some((s, i) => i !== idx && normUrlKey(s.url) === normUrlKey(url))) {
+          return alert("此 RSS 網址已存在於其他來源");
+        }
+
+        list[idx] = { ...old, category, name, url };
+        editingFeedIdx = -1;
+        persistSharedSources(list);
+        renderFeedSources();
+        showToast(`✅ 已儲存訂閱來源「${name}」`, "cobalt");
+        sync(true);
+        return;
+      }
+
+      const delBtn = e.target.closest("[data-del]");
+      if (delBtn) {
+        const idx = Number(delBtn.dataset.del);
+        const list = getSharedSources();
+        const rm = list.splice(idx, 1)[0];
+        if (!rm) return;
+        editingFeedIdx = -1;
+        const deleted = new Set(getSrcMeta().deletedIds || []);
+        if (rm.id) deleted.add(rm.id);
+        persistSharedSources(list, [...deleted]);
+        renderFeedSources();
+        showToast(`已移除來源「${rm.name}」`, "indigo");
+        sync(true);
+      }
+    };
+
+    $("rstFeed").onclick = () => {
+      if (!confirm("確定恢復為預設 5 個訂閱來源？")) return;
+      editingFeedIdx = -1;
+      persistSharedSources([...DEFAULT_SOURCES], []);
+      renderFeedSources();
+      showToast("已恢復預設 5 個訂閱來源", "blue");
+      sync(true);
+    };
+
+    $("savCsv").onclick = () => {
+      S.csv = $("csvIn").value.trim();
+      save(true);
+      ui("fModal", 0);
+      showToast("✅ 已儲存 CSV 網址並同步", "cobalt");
+      sync(true);
+    };
+
+    $("aForm").onsubmit = (e) => {
+      e.preventDefault();
+      const editId = $("fEditId").value.trim();
+      const [off, localTimezone, defaultCity] = $("fTz").value.split("|");
+      const existing = editId ? (events().find((x) => x.id === editId) || S.saved.find((x) => x.id === editId)) : null;
+
       const payload = {
-        id: editId || 'ev-' + Date.now(),
-        title: document.getElementById('fTitle').value.trim(),
-        category: document.getElementById('fCategory').value,
-        status: document.getElementById('fStatus').value,
-        date: new Date(document.getElementById('fDate').value).toISOString(),
-        venue: document.getElementById('fVenue').value.trim(),
-        url: document.getElementById('fUrl').value.trim(),
-        note: document.getElementById('fNote').value.trim()
+        ...(existing || {}),
+        id: editId || ("c-" + Date.now()),
+        title: $("fTitle").value.trim(),
+        category: normalizeCat($("fCat").value),
+        stageLabel: $("fStage").value.trim() || "開演 / 入場",
+        targetIso: `${$("fDt").value}:00${off}`,
+        localTimezone,
+        venue: $("fVenue").value.trim(),
+        city: existing?.city && existing.localTimezone === localTimezone ? existing.city : defaultCity,
+        sourceUrl: $("fUrl").value.trim(),
+        isCustom: true
       };
 
       if (editId) {
-        const idx = events.findIndex(x => x.id === editId);
-        if (idx >= 0) events[idx] = { ...events[idx], ...payload };
-        showToast('已更新場次資訊');
+        S.hidden = S.hidden.filter((x) => x !== editId);
+        const cIdx = S.custom.findIndex((x) => x.id === editId);
+        if (cIdx !== -1) S.custom[cIdx] = payload;
+        else S.custom.push(payload);
+
+        const sIdx = S.saved.findIndex((x) => x.id === editId);
+        if (sIdx !== -1) S.saved[sIdx] = { ...S.saved[sIdx], ...payload };
       } else {
-        events.unshift(payload);
-        showToast('已新增倒數場次！');
+        S.custom.push(payload);
       }
 
-      saveJSON(KEYS.EVENTS, events);
-      eventModal.classList.remove('open');
-      renderEvents();
-    });
+      save(true);
+      e.target.reset();
+      $("fEditId").value = "";
+      ui("aModal", 0);
+      render(true);
+      showToast(
+        editId
+          ? `✅ 已更新並發布「${payload.title.slice(0, 14)}」`
+          : `🎉 已發布倒數場次「${payload.title.slice(0, 14)}」`,
+        "blue"
+      );
+    };
 
-    document.getElementById('deleteEventBtn').addEventListener('click', () => {
-      const editId = document.getElementById('editEventId').value;
-      if (!editId) return;
-      events = events.filter(x => x.id !== editId);
-      favs = favs.filter(x => x !== editId);
-      saveJSON(KEYS.EVENTS, events);
-      saveJSON(KEYS.FAVS, favs);
-      eventModal.classList.remove('open');
-      renderEvents();
-      showToast('已刪除此場次');
-    });
-
-    /* Filter & Action Events */
-    eventSearchInput.addEventListener('input', e => {
-      filter.query = e.target.value.trim();
-      clearEventSearchBtn.classList.toggle('visible', filter.query.length > 0);
-      renderEvents();
-    });
-
-    eventSearchInput.addEventListener('keydown', e => {
-      if (e.key === 'Enter') {
-        e.preventDefault();
-        discoverOnlineEvents(eventSearchInput.value.trim());
+    window.addEventListener("storage", (e) => {
+      if (e.key === "otaku_v4" && e.newValue) {
+        S = loadStorageState();
+        render(false);
       }
-    });
-
-    onlineEventSearchBtn.addEventListener('click', () => {
-      discoverOnlineEvents(eventSearchInput.value.trim());
-    });
-
-    clearEventSearchBtn.addEventListener('click', () => {
-      filter.query = '';
-      eventSearchInput.value = '';
-      clearEventSearchBtn.classList.remove('visible');
-      renderEvents();
-    });
-
-    monthTabs.addEventListener('click', e => {
-      const btn = e.target.closest('[data-month]');
-      if (!btn) return;
-      filter.month = btn.dataset.month;
-      renderEvents();
-    });
-
-    document.getElementById('catTabs').addEventListener('click', e => {
-      const btn = e.target.closest('[data-cat]');
-      if (!btn) return;
-      document.querySelectorAll('#catTabs .pill').forEach(p => p.classList.remove('active'));
-      btn.classList.add('active');
-      filter.category = btn.dataset.cat;
-      renderEvents();
-    });
-
-    document.getElementById('statusTabs').addEventListener('click', e => {
-      const btn = e.target.closest('[data-st]');
-      if (!btn) return;
-      document.querySelectorAll('#statusTabs .pill').forEach(p => p.classList.remove('active'));
-      btn.classList.add('active');
-      filter.status = btn.dataset.st;
-      renderEvents();
-    });
-
-    document.getElementById('favFilterBtn').addEventListener('click', e => {
-      filter.onlyFav = !filter.onlyFav;
-      e.currentTarget.classList.toggle('btn-primary', filter.onlyFav);
-      renderEvents();
-    });
-
-    eventsGrid.addEventListener('click', e => {
-      const btn = e.target.closest('[data-act]');
-      if (!btn) return;
-      const id = btn.dataset.id;
-      if (btn.dataset.act === 'fav') {
-        const idx = favs.indexOf(id);
-        if (idx >= 0) favs.splice(idx, 1);
-        else favs.push(id);
-        saveJSON(KEYS.FAVS, favs);
-        renderEvents();
+      if (e.key === SRC_KEY) {
+        if ($("fModal")?.classList.contains("open")) renderFeedSources();
+        sync(true);
       }
-      if (btn.dataset.act === 'edit') {
-        const ev = events.find(x => x.id === id);
-        if (ev) openEventModal(ev);
-      }
+      if (e.key === "cached_articles_v2") sync(true);
+    });
+    window.addEventListener("online", () => {
+      showToast("🌐 已恢復連線，正在同步情報", "blue");
+      sync(true);
+      if (!IS_EMBED) syncFirebase(false);
+    });
+    window.addEventListener("offline", () => {
+      render(false);
+      $("badge").textContent = `離線模式・快取 ${events().length} 場（已收藏 ${S.saved.length} 場）`;
+      showToast("已切換為離線快取模式", "indigo");
     });
 
-    document.getElementById('addEventBtn').addEventListener('click', () => openEventModal(null));
-    document.getElementById('closeModalBtn').addEventListener('click', () => eventModal.classList.remove('open'));
-    document.getElementById('cancelFormBtn').addEventListener('click', () => eventModal.classList.remove('open'));
-    eventModal.addEventListener('click', e => { if (e.target === eventModal) eventModal.classList.remove('open'); });
-    document.getElementById('autoDiscoverBtn').addEventListener('click', () => discoverOnlineEvents(''));
-
-    // Initial render & 1-second live countdown tick
-    renderEvents();
-    setInterval(tickAllTimers, 1000);
+    updG();
+    sync(false);
+    initFirebase();
   </script>
 </body>
-</html>
+  </html>
