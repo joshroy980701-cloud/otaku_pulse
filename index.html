@@ -61,14 +61,12 @@
     a { color: inherit; text-decoration: none; }
     button, input, select, textarea { font-family: inherit; }
 
-    /* Typography & Anti-Orphan Line Break Rules */
     h1, h2, h3, .card-title, .brand-title {
       word-break: keep-all;
       overflow-wrap: break-word;
       text-wrap: balance;
     }
 
-    /* Tactile Spring Press Feedback (GPU-only transform) */
     .circle-btn, .pill-btn, .cat-pill, .month-pill, .source-pill, .card, .toggle-switch {
       transition:
         transform 0.22s var(--spring),
@@ -89,7 +87,6 @@
       transform: scale(0.985);
     }
 
-    /* === Sticky Frosted Glass Header (Matches Screenshot 1) === */
     .nav-wrap {
       position: sticky;
       top: 0;
@@ -228,7 +225,6 @@
     }
     .filter-badge-dot.visible { display: block; }
 
-    /* Category Horizontal Pill Row */
     .cat-strip {
       display: flex;
       align-items: center;
@@ -265,14 +261,12 @@
       color: #fff;
     }
 
-    /* === Main Container === */
     .container {
       max-width: 1120px;
       margin: 0 auto;
       padding: 12px 14px calc(48px + env(safe-area-inset-bottom));
     }
 
-    /* Collapsible Top-Right Filter Drawer */
     .filter-drawer {
       display: none;
       flex-direction: column;
@@ -326,7 +320,6 @@
       color: #041124;
     }
 
-    /* === MONTH Box (Matches Screenshot 1) === */
     .month-box {
       display: flex;
       align-items: center;
@@ -372,7 +365,6 @@
       font-weight: 800;
     }
 
-    /* === Search Capsule (Matches Screenshot 1) === */
     .search-capsule {
       display: flex;
       align-items: center;
@@ -425,7 +417,6 @@
     }
     .google-mini-btn.visible { display: inline-flex; align-items: center; gap: 4px; }
 
-    /* Online Search Active Banner */
     .online-banner {
       display: none;
       align-items: center;
@@ -441,7 +432,6 @@
     }
     .online-banner.active { display: flex; }
 
-    /* Right-aligned Summary Line (Matches Screenshot 1) */
     .stats-line {
       display: flex;
       justify-content: flex-end;
@@ -453,7 +443,6 @@
       color: #7c93b8;
     }
 
-    /* === News Cards & Waterfall Cascade === */
     @keyframes cascadeFadeUp {
       from {
         opacity: 0;
@@ -616,7 +605,6 @@
       font-weight: 800;
     }
 
-    /* === GPU-Accelerated Shimmer Skeleton === */
     @keyframes shimmerSweep {
       100% { transform: translateX(100%); }
     }
@@ -658,7 +646,6 @@
       color: var(--muted);
     }
 
-    /* === Settings & Subscription Modal (Matches Screenshot 2) === */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -747,7 +734,6 @@
     }
     .pref-control:focus { border-color: #38bdf8; }
 
-    /* iOS-like Toggle Switch (Matches Screenshot 2) */
     .toggle-switch {
       position: relative;
       width: 48px;
@@ -864,7 +850,6 @@
       white-space: pre-wrap;
     }
 
-    /* === Glassmorphic Top Pill Toast === */
     .top-toast {
       position: fixed;
       top: max(12px, env(safe-area-inset-top));
@@ -914,7 +899,7 @@
     <span id="topToastText">已完成更新</span>
   </div>
 
-  <!-- Sticky Frosted Glass Header (Matches Screenshot 1 + Top-Right Filter Button) -->
+  <!-- Sticky Frosted Glass Header -->
   <div class="nav-wrap">
     <div class="nav-inner">
       <header class="top-bar">
@@ -966,7 +951,7 @@
   </div>
 
   <main class="container">
-    <!-- Collapsible Advanced Filter Drawer (Triggered by Top-Right Filter Button) -->
+    <!-- Collapsible Advanced Filter Drawer -->
     <section id="filterDrawer" class="filter-drawer">
       <div class="drawer-header">
         <span>🎛️ 來源與細部篩選</span>
@@ -1013,7 +998,7 @@
     <section class="grid" id="newsGrid"></section>
   </main>
 
-  <!-- Settings & Subscription Management Modal (Matches Screenshot 2) -->
+  <!-- Settings & Subscription Management Modal -->
   <div class="modal-backdrop" id="settingsModal">
     <div class="modal">
       <div class="modal-header">
@@ -1029,7 +1014,7 @@
         <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
           <div>
             <div class="settings-box-title" id="fbAccountTitle">Google 帳號雲端同步</div>
-            <div style="font-size:0.75rem; color:#8fa6c9;" id="fbAccountSub">檢查 Firebase 連線中...</div>
+            <div style="font-size:0.75rem; color:#8fa6c9;" id="fbAccountSub">正在連線 otaku-pulse...</div>
           </div>
           <button id="modalGoogleAuthBtn" class="pill-btn sky">登入 Google</button>
         </div>
@@ -1099,7 +1084,7 @@
     </div>
   </div>
 
-  <!-- Reader Modal (閱讀全文) -->
+  <!-- Reader Modal -->
   <div class="modal-backdrop" id="readerModal">
     <div class="modal">
       <div class="modal-header">
@@ -1133,16 +1118,14 @@
       setDoc
     } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-firestore.js";
 
-    // ============================================================
-    // 【請在此直接填入你的 Firebase 專案設定】
-    // ============================================================
     const FIREBASE_CONFIG = {
-      apiKey: "YOUR_API_KEY",
-      authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
-      projectId: "YOUR_PROJECT_ID",
-      storageBucket: "YOUR_PROJECT_ID.firebasestorage.app",
-      messagingSenderId: "YOUR_MESSAGING_SENDER_ID",
-      appId: "YOUR_APP_ID"
+      apiKey: "AIzaSyADmsiPXV8K2pTch5_mO5VUFzYTu_210NM",
+      authDomain: "otaku-pulse.firebaseapp.com",
+      projectId: "otaku-pulse",
+      storageBucket: "otaku-pulse.firebasestorage.app",
+      messagingSenderId: "444762943616",
+      appId: "1:444762943616:web:0e8e795c7f8e2edf553665",
+      measurementId: "G-TWE8V2DN2Y"
     };
 
     const BASE_KEYS = {
@@ -1299,14 +1282,13 @@
       `).join('');
     }
 
-    /* === Firebase Initialization & Cloud Sync === */
     async function initFirebase() {
       const cfg = getActiveFirebaseConfig();
       const subEl = document.getElementById('fbAccountSub');
       const authModalBtn = document.getElementById('modalGoogleAuthBtn');
 
       if (!cfg) {
-        subEl.textContent = '尚未填入內嵌 FIREBASE_CONFIG（目前使用本機模式）';
+        subEl.textContent = '尚未填入內嵌 FIREBASE_CONFIG';
         authModalBtn.textContent = '未設定金鑰';
         return;
       }
@@ -1354,7 +1336,7 @@
         labelEl.textContent = '登入';
         avatarEl.textContent = '👤';
         titleEl.textContent = 'Google 帳號雲端同步';
-        subEl.textContent = fbAuth ? '登入後自動跨裝置同步偏好、訂閱與收藏' : '請先在 index.html 填入 FIREBASE_CONFIG';
+        subEl.textContent = '已連接 otaku-pulse · 登入後跨裝置同步資料';
         modalBtn.textContent = '登入 Google';
         modalBtn.className = 'pill-btn sky';
       }
@@ -1407,7 +1389,6 @@
       } catch (e) { console.warn('Cloud save failed:', e); }
     }
 
-    /* === Helpers & RSS Fetch === */
     function escapeHTML(str) {
       return (str || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     }
@@ -1621,7 +1602,6 @@
         ? articles.filter(a => bookmarks.includes(a.id))
         : (activeOnlineQuery ? onlineResults : articles);
 
-      // Compute Month Counts (Matches Screenshot 1: 全部月份 180 / 12月 180)
       const monthCounts = new Map();
       basePool.forEach(item => {
         if (!activeOnlineQuery && state.category !== 'all' && state.category !== 'bookmarks' && item.category !== state.category) return;
@@ -1638,14 +1618,12 @@
         ...sortedMonths.map(ym => `<button class="month-pill ${state.month === ym ? 'active' : ''}" data-month="${ym}">${formatMonthShort(ym)} ${monthCounts.get(ym)}</button>`)
       ].join('');
 
-      // Render Source Filter Pills inside Top-Right Drawer
       const enabledFeeds = feeds.filter(f => f.enabled);
       sourceFilterBar.innerHTML = [
         `<button class="source-pill ${state.sourceId === 'all' ? 'active' : ''}" data-src="all">全部來源 (${enabledFeeds.length})</button>`,
         ...enabledFeeds.map(f => `<button class="source-pill ${state.sourceId === f.id ? 'active' : ''}" data-src="${f.id}">${escapeHTML(f.name)}</button>`)
       ].join('');
 
-      // Filter Articles
       const filtered = basePool.filter(item => {
         if (!activeOnlineQuery && state.category !== 'all' && state.category !== 'bookmarks' && item.category !== state.category) return false;
         if (!activeOnlineQuery && state.month !== 'all' && getMonthKey(item.pubDate) !== state.month) return false;
@@ -1719,7 +1697,6 @@
       `).join('');
     }
 
-    /* === Event Listeners === */
     topFilterBtn.addEventListener('click', () => {
       state.drawerOpen = !state.drawerOpen;
       filterDrawer.classList.toggle('open', state.drawerOpen);
@@ -1796,7 +1773,6 @@
 
     document.getElementById('syncBtn').addEventListener('click', () => syncAllFeeds(true));
 
-    // Card Actions (Bookmark & Reader Modal)
     newsGrid.addEventListener('click', async e => {
       const btn = e.target.closest('[data-action]');
       if (!btn) return;
@@ -1834,7 +1810,6 @@
       showToast('📋 已複製內文');
     });
 
-    // Settings & Subscription Modal
     const settingsModal = document.getElementById('settingsModal');
     function openSettingsModal() {
       renderFeedList();
@@ -1853,7 +1828,7 @@
 
     document.getElementById('modalGoogleAuthBtn').addEventListener('click', async () => {
       if (!fbAuth) {
-        showToast('請先在 index.html 內嵌 FIREBASE_CONFIG');
+        showToast('Firebase 初始化中，請稍後再試');
         return;
       }
       if (currentGoogleUser) {
@@ -1874,7 +1849,6 @@
       }
     });
 
-    // App Preferences Auto-Save & Sync
     async function savePrefsAndSync() {
       prefs.appTitle = document.getElementById('prefAppTitle').value.trim() || '新聞';
       prefs.toolName = document.getElementById('prefToolName').value.trim() || 'ACG倒數';
@@ -1898,7 +1872,6 @@
       showToast(prefs.offlineBookmark ? '已開啟收藏自動離線下載' : '已關閉收藏自動離線下載');
     });
 
-    // Add / Edit / Delete RSS Subscriptions
     document.getElementById('addFeedBtn').addEventListener('click', async () => {
       const editId = document.getElementById('editingFeedId').value;
       const category = document.getElementById('newFeedCat').value;
@@ -1962,7 +1935,6 @@
       syncAllFeeds(true);
     });
 
-    // Boot
     applyPrefsToUI();
     syncCategoryPillActive();
     renderShimmerSkeleton(5);
