@@ -2,14 +2,15 @@
   "name": "ACG × J-POP 速報",
   "short_name": "新聞速報",
   "start_url": "./",
+  "scope": "./",
   "display": "standalone",
   "background_color": "#090d16",
   "theme_color": "#090d16",
   "icons": [
     {
-      "src": "icon.jpg?v=4",
-      "sizes": "1024x1024",
-      "type": "image/jpeg",
+      "src": "./icon-512.png?v=5",
+      "sizes": "512x512",
+      "type": "image/png",
       "purpose": "any maskable"
     }
   ]
