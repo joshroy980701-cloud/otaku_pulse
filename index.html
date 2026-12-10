@@ -8,18 +8,30 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="新聞速報" />
-  <link rel="manifest" href="./manifest.json?v=9" />
-  <link rel="icon" href="./icon-512.png?v=9" type="image/png" />
-  <link rel="apple-touch-icon" href="./icon-512.png?v=9" />
+  <link rel="manifest" href="./manifest.json?v=10" />
+  <link rel="icon" href="./icon-512.png?v=10" type="image/png" />
+  <link rel="apple-touch-icon" href="./icon-512.png?v=10" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
 
   <style>
     :root {
       --bg: #050a14;
-      --surface: #0b162c;
-      --surface-hover: #10203d;
-      --elevated: #0e1c36;
-      --border: rgba(56, 189, 248, 0.22);
-      --border-hover: rgba(56, 189, 248, 0.55);
+      --glass-surface: linear-gradient(155deg, rgba(16, 33, 66, 0.86) 0%, rgba(9, 19, 40, 0.92) 100%);
+      --glass-surface-hover: linear-gradient(155deg, rgba(22, 45, 88, 0.92) 0%, rgba(12, 25, 52, 0.96) 100%);
+      --glass-bar: rgba(7, 15, 32, 0.82);
+      --border-outer: rgba(56, 189, 248, 0.28);
+      --border-outer-hover: rgba(125, 211, 252, 0.58);
+      --shadow-dual:
+        inset 0 1px 0 0 rgba(186, 230, 253, 0.24),
+        0 10px 26px -6px rgba(2, 12, 34, 0.6),
+        0 0 0 1px var(--border-outer);
+      --shadow-dual-hover:
+        inset 0 1px 0 0 rgba(224, 242, 254, 0.36),
+        0 14px 32px -6px rgba(14, 165, 233, 0.24),
+        0 0 0 1px var(--border-outer-hover);
       --text: #f1f5f9;
       --muted: #94a3b8;
       --blue: #2563eb;
@@ -28,35 +40,68 @@
       --green: #10b981;
       --amber: #f59e0b;
       --danger: #ef4444;
-      --radius: 14px;
+      --radius: 16px;
+      --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
     html, body { width: 100%; overflow-x: hidden; }
 
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", sans-serif;
-      background: linear-gradient(180deg, #071226 0%, var(--bg) 320px);
+      font-family: "Plus Jakarta Sans", "Noto Sans TC", -apple-system, BlinkMacSystemFont, "PingFang TC", "Microsoft JhengHei", sans-serif;
+      -webkit-font-smoothing: antialiased;
+      background:
+        radial-gradient(ellipse at 16% 0%, rgba(37, 99, 235, 0.24) 0%, transparent 50%),
+        radial-gradient(ellipse at 86% 4%, rgba(14, 165, 233, 0.18) 0%, transparent 46%),
+        var(--bg);
       color: var(--text);
-      line-height: 1.55;
+      line-height: 1.58;
       min-height: 100dvh;
     }
 
     a { color: inherit; text-decoration: none; }
     button, input, select, textarea { font-family: inherit; }
 
-    .btn, .tab, .month-chip, .source-chip, .icon-btn, .card {
-      transition: background-color 0.14s ease, border-color 0.14s ease;
+    /* Typography & Anti-Orphan Line Break Rules */
+    h1, h2, h3, .card-title, .brand-title h1 {
+      word-break: keep-all;
+      overflow-wrap: break-word;
+      text-wrap: balance;
     }
 
-    /* === Compact Top Bar === */
+    /* Tactile Spring Press Feedback (GPU-only transform) */
+    .btn, .tab, .month-chip, .source-chip, .icon-btn, .card {
+      transition:
+        transform 0.22s var(--spring),
+        box-shadow 0.2s ease,
+        background-color 0.18s ease,
+        border-color 0.18s ease;
+    }
+
+    .btn:active:not(:disabled),
+    .tab:active,
+    .month-chip:active,
+    .source-chip:active,
+    .icon-btn:active {
+      transform: scale(0.96);
+    }
+
+    .card:active {
+      transform: scale(0.985);
+    }
+
+    /* === Saturated Frosted Glass Sticky Top Bar with Dual Specular Border === */
     .nav-wrap {
       position: sticky;
       top: 0;
       z-index: 40;
-      padding: max(7px, env(safe-area-inset-top)) 10px 6px;
-      background: #060e1f;
-      border-bottom: 1px solid rgba(56, 189, 248, 0.16);
+      padding: max(8px, env(safe-area-inset-top)) 12px 7px;
+      background: var(--glass-bar);
+      backdrop-filter: blur(14px) saturate(155%);
+      -webkit-backdrop-filter: blur(14px) saturate(155%);
+      box-shadow:
+        inset 0 -1px 0 0 rgba(125, 211, 252, 0.22),
+        0 8px 24px rgba(2, 8, 23, 0.55);
     }
 
     header.top-bar {
@@ -71,24 +116,26 @@
 
     .brand { display: flex; align-items: center; gap: 8px; }
     .brand-logo {
-      width: 30px; height: 30px; border-radius: 8px;
-      background: #0d1d38; border: 1px solid rgba(56, 189, 248, 0.4);
+      width: 31px; height: 31px; border-radius: 9px;
+      background: #0d1d38;
+      box-shadow: inset 0 1px 0 rgba(186, 230, 253, 0.35), 0 0 0 1px rgba(56, 189, 248, 0.4);
       overflow: hidden; display: grid; place-items: center;
       font-weight: 800; font-size: 12px; color: var(--sky-light); flex-shrink: 0;
     }
     .brand-logo img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .brand-title h1 { font-size: 0.95rem; font-weight: 800; color: #fff; }
+    .brand-title h1 { font-size: 0.96rem; font-weight: 800; letter-spacing: 0.02em; color: #fff; }
 
     .header-actions { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
 
     .btn {
-      border: 1px solid rgba(148, 163, 184, 0.24);
-      background: #0e1c36;
+      border: none;
+      background: rgba(15, 31, 61, 0.85);
+      box-shadow: inset 0 1px 0 rgba(186, 230, 253, 0.16), 0 0 0 1px rgba(148, 163, 184, 0.24);
       color: var(--text);
-      padding: 4px 8px;
-      border-radius: 8px;
+      padding: 4px 9px;
+      border-radius: 9px;
       font-size: 0.75rem;
-      font-weight: 600;
+      font-weight: 700;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
@@ -96,34 +143,61 @@
       white-space: nowrap;
       line-height: 1.35;
     }
-    .btn:hover { background: #15294d; border-color: var(--border-hover); }
+    .btn:hover {
+      background: rgba(23, 46, 89, 0.95);
+      box-shadow: inset 0 1px 0 rgba(224, 242, 254, 0.28), 0 0 0 1px rgba(56, 189, 248, 0.5);
+    }
     .btn:disabled { opacity: 0.55; cursor: not-allowed; }
-    .btn-primary { background: linear-gradient(135deg, #2563eb, #0284c7); border-color: rgba(125, 211, 252, 0.45); color: #fff; }
-    .btn-auth { background: rgba(14, 165, 233, 0.16); border-color: rgba(56, 189, 248, 0.42); color: #bae6fd; }
-    .btn-auth.logged-in { background: rgba(16, 185, 129, 0.2); border-color: rgba(52, 211, 153, 0.55); color: #d1fae5; }
-    .btn-filter.active { background: #1d4ed8; border-color: #38bdf8; color: #fff; }
-    .btn-google { background: linear-gradient(135deg, #0284c7, #2563eb); border-color: rgba(125, 211, 252, 0.45); color: #fff; padding: 5px 10px; }
+    .btn-primary {
+      background: linear-gradient(135deg, #2563eb, #0284c7);
+      box-shadow: inset 0 1px 0 rgba(224, 242, 254, 0.42), 0 4px 14px rgba(2, 132, 199, 0.35), 0 0 0 1px rgba(125, 211, 252, 0.45);
+      color: #fff;
+    }
+    .btn-auth {
+      background: rgba(14, 165, 233, 0.18);
+      box-shadow: inset 0 1px 0 rgba(186, 230, 253, 0.25), 0 0 0 1px rgba(56, 189, 248, 0.42);
+      color: #bae6fd;
+    }
+    .btn-auth.logged-in {
+      background: rgba(16, 185, 129, 0.2);
+      box-shadow: inset 0 1px 0 rgba(167, 243, 208, 0.3), 0 0 0 1px rgba(52, 211, 153, 0.55);
+      color: #d1fae5;
+    }
+    .btn-filter.active {
+      background: #1d4ed8;
+      box-shadow: inset 0 1px 0 rgba(224, 242, 254, 0.35), 0 0 0 1px #38bdf8;
+      color: #fff;
+    }
+    .btn-google {
+      background: linear-gradient(135deg, #0284c7, #2563eb);
+      box-shadow: inset 0 1px 0 rgba(224, 242, 254, 0.4), 0 0 0 1px rgba(125, 211, 252, 0.45);
+      color: #fff;
+      padding: 5px 10px;
+    }
 
     /* === Main Layout === */
     .container {
       max-width: 1180px;
       margin: 0 auto;
-      padding: 10px 10px calc(42px + env(safe-area-inset-bottom));
+      padding: 12px 12px calc(46px + env(safe-area-inset-bottom));
     }
 
-    .toolbar { display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
+    .toolbar { display: flex; flex-direction: column; gap: 9px; margin-bottom: 12px; }
 
-    .search-row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+    .search-row { display: flex; gap: 7px; align-items: center; flex-wrap: wrap; }
     .search-box {
       flex: 1; min-width: min(100%, 230px);
       display: flex; align-items: center;
-      background: var(--surface); border: 1px solid var(--border);
-      border-radius: 10px; padding: 3px 5px 3px 10px; gap: 6px;
+      background: var(--glass-surface);
+      box-shadow: var(--shadow-dual);
+      border-radius: 12px; padding: 3px 5px 3px 11px; gap: 6px;
     }
-    .search-box:focus-within { border-color: #38bdf8; }
+    .search-box:focus-within {
+      box-shadow: var(--shadow-dual-hover);
+    }
     .search-box input {
       flex: 1; min-width: 0; width: 100%; background: transparent;
-      border: none; outline: none; color: var(--text); font-size: 0.85rem; padding: 4px 0;
+      border: none; outline: none; color: var(--text); font-size: 0.85rem; padding: 5px 0;
     }
     .clear-search-btn { background: transparent; border: none; color: var(--muted); cursor: pointer; padding: 2px 5px; font-size: 0.8rem; display: none; }
     .clear-search-btn.visible { display: inline-block; }
@@ -131,52 +205,84 @@
     .status-pill {
       font-size: 0.74rem; color: var(--muted);
       display: inline-flex; align-items: center; gap: 6px;
-      background: var(--surface); border: 1px solid var(--border);
-      padding: 6px 10px; border-radius: 10px; white-space: nowrap;
+      background: var(--glass-surface);
+      box-shadow: var(--shadow-dual);
+      padding: 7px 11px; border-radius: 12px; white-space: nowrap;
     }
     .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); flex-shrink: 0; }
     .dot.syncing { background: var(--amber); }
     .dot.error { background: var(--danger); }
 
-    /* Collapsible Filter Drawer */
+    /* === Collapsible Filter Drawer & Month Strip with Magazine Glass Layering === */
     .filter-drawer {
-      display: none; flex-direction: column; gap: 8px;
-      padding: 10px; border-radius: 12px;
-      background: var(--surface); border: 1px solid rgba(56, 189, 248, 0.35);
+      display: none; flex-direction: column; gap: 9px;
+      padding: 11px; border-radius: 15px;
+      background: rgba(11, 24, 48, 0.82);
+      backdrop-filter: blur(14px) saturate(150%);
+      -webkit-backdrop-filter: blur(14px) saturate(150%);
+      box-shadow: var(--shadow-dual);
     }
     .filter-drawer.open { display: flex; }
 
     .drawer-top-actions {
       display: flex; align-items: center; justify-content: space-between;
-      flex-wrap: wrap; gap: 6px; padding-bottom: 6px;
-      border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+      flex-wrap: wrap; gap: 6px; padding-bottom: 7px;
+      border-bottom: 1px solid rgba(125, 211, 252, 0.16);
     }
 
     .filter-strip {
       display: flex; align-items: center; gap: 6px;
       overflow-x: auto; flex-wrap: nowrap; scrollbar-width: none;
+      padding: 2px 1px;
     }
     .filter-strip::-webkit-scrollbar { display: none; }
 
-    .strip-label { font-size: 0.72rem; font-weight: 700; color: var(--sky-light); padding-right: 4px; white-space: nowrap; flex-shrink: 0; }
+    /* Highlighted Month Filter Strip */
+    .month-strip-box {
+      background: rgba(8, 18, 38, 0.72);
+      box-shadow: inset 0 1px 0 rgba(186, 230, 253, 0.2), 0 4px 14px rgba(2, 12, 34, 0.45), 0 0 0 1px rgba(56, 189, 248, 0.24);
+      border-radius: 12px;
+      padding: 6px 8px;
+    }
+
+    .strip-label { font-size: 0.72rem; font-weight: 800; color: var(--sky-light); padding-right: 4px; white-space: nowrap; flex-shrink: 0; letter-spacing: 0.03em; }
 
     .tab, .month-chip, .source-chip {
       white-space: nowrap; flex-shrink: 0;
-      padding: 4px 10px; border-radius: 999px;
-      border: 1px solid rgba(148, 163, 184, 0.2);
-      background: #0e1c36; color: var(--muted);
+      padding: 4px 11px; border-radius: 999px;
+      border: none;
+      background: rgba(15, 31, 61, 0.78);
+      box-shadow: inset 0 1px 0 rgba(186, 230, 253, 0.14), 0 0 0 1px rgba(148, 163, 184, 0.2);
+      color: var(--muted);
       font-size: 0.76rem; font-weight: 600; cursor: pointer;
     }
-    .tab:hover, .month-chip:hover, .source-chip:hover { color: var(--text); border-color: var(--border-hover); }
-    .tab.active { background: linear-gradient(135deg, #2563eb, #0284c7); color: #fff; border-color: rgba(125, 211, 252, 0.5); }
-    .month-chip.active { background: rgba(14, 165, 233, 0.24); color: #e0f2fe; border-color: rgba(56, 189, 248, 0.55); }
+    .tab:hover, .month-chip:hover, .source-chip:hover {
+      color: var(--text);
+      box-shadow: inset 0 1px 0 rgba(224, 242, 254, 0.28), 0 0 0 1px rgba(56, 189, 248, 0.45);
+    }
+    .tab.active {
+      background: linear-gradient(135deg, #2563eb, #0284c7);
+      box-shadow: inset 0 1px 0 rgba(224, 242, 254, 0.45), 0 4px 12px rgba(2, 132, 199, 0.35), 0 0 0 1px rgba(125, 211, 252, 0.55);
+      color: #fff;
+    }
+    .month-chip.active {
+      background: rgba(14, 165, 233, 0.28);
+      box-shadow: inset 0 1px 0 rgba(224, 242, 254, 0.42), 0 2px 10px rgba(14, 165, 233, 0.25), 0 0 0 1px rgba(56, 189, 248, 0.6);
+      color: #e0f2fe;
+    }
     .source-chip { font-size: 0.73rem; }
-    .source-chip.active { background: rgba(37, 99, 235, 0.28); color: #dbeafe; border-color: rgba(96, 165, 250, 0.55); }
+    .source-chip.active {
+      background: rgba(37, 99, 235, 0.3);
+      box-shadow: inset 0 1px 0 rgba(186, 230, 253, 0.35), 0 0 0 1px rgba(96, 165, 250, 0.6);
+      color: #dbeafe;
+    }
 
     .online-banner {
-      display: none; background: var(--elevated);
-      border: 1px solid rgba(56, 189, 248, 0.45); border-radius: 10px;
-      padding: 8px 10px; align-items: center; justify-content: space-between;
+      display: none;
+      background: var(--glass-surface);
+      box-shadow: var(--shadow-dual-hover);
+      border-radius: 12px;
+      padding: 8px 11px; align-items: center; justify-content: space-between;
       flex-wrap: wrap; gap: 8px; font-size: 0.8rem;
     }
     .online-banner.active { display: flex; }
@@ -187,97 +293,167 @@
       font-size: 0.76rem; color: var(--muted);
     }
 
-    /* === Lightweight Grid & Cards === */
+    /* === Magazine Grid, Dual-Border Glass Cards & Waterfall Cascade === */
+    @keyframes cascadeFadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(12px) scale(0.985);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
     .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(min(100%, 310px), 1fr));
-      gap: 12px;
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 315px), 1fr));
+      gap: 14px;
     }
 
     .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
+      background: var(--glass-surface);
+      box-shadow: var(--shadow-dual);
       border-radius: var(--radius);
       overflow: hidden;
       display: flex;
       flex-direction: column;
-      contain: content;
+      contain: layout paint;
+      animation: cascadeFadeUp 0.34s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+      animation-delay: calc(min(var(--i, 0), 8) * 38ms);
     }
-    .card:hover { background: var(--surface-hover); border-color: var(--border-hover); }
-    .card.is-online-hit { border-color: rgba(56, 189, 248, 0.55); }
+
+    /* Lightweight blur only on desktop pointer devices; mobile uses pure dual-border glass for zero GPU lag */
+    @media (min-width: 769px) and (prefers-reduced-motion: no-preference) {
+      .card {
+        backdrop-filter: blur(6px) saturate(135%);
+        -webkit-backdrop-filter: blur(6px) saturate(135%);
+      }
+    }
+
+    .card:hover {
+      background: var(--glass-surface-hover);
+      box-shadow: var(--shadow-dual-hover);
+    }
+
+    .card.is-online-hit {
+      box-shadow:
+        inset 0 1px 0 0 rgba(167, 243, 208, 0.32),
+        0 10px 26px -6px rgba(16, 185, 129, 0.2),
+        0 0 0 1px rgba(52, 211, 153, 0.52);
+    }
 
     .card-thumb {
-      width: 100%; height: 150px; object-fit: cover;
-      background: #081122; border-bottom: 1px solid rgba(148, 163, 184, 0.12); display: block;
+      width: 100%; height: 152px; object-fit: cover;
+      background: #081122; border-bottom: 1px solid rgba(125, 211, 252, 0.14); display: block;
     }
 
-    .card-body { padding: 13px; display: flex; flex-direction: column; flex: 1; gap: 8px; }
+    .card-body { padding: 14px; display: flex; flex-direction: column; flex: 1; gap: 8px; }
     .card-meta { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 0.72rem; color: var(--muted); }
     .badge-group { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
 
     .badge {
       padding: 2px 8px; border-radius: 999px; font-weight: 700; font-size: 0.69rem;
-      background: rgba(37, 99, 235, 0.24); color: #bfdbfe; border: 1px solid rgba(96, 165, 250, 0.35);
+      background: rgba(37, 99, 235, 0.26); color: #bfdbfe;
+      box-shadow: inset 0 1px 0 rgba(191, 219, 254, 0.22), 0 0 0 1px rgba(96, 165, 250, 0.38);
     }
-    .badge.cosplay { background: rgba(14, 165, 233, 0.22); color: #bae6fd; border-color: rgba(56, 189, 248, 0.4); }
-    .badge.music { background: rgba(99, 102, 241, 0.24); color: #c7d2fe; border-color: rgba(129, 140, 248, 0.4); }
-    .badge.voice { background: rgba(6, 182, 212, 0.22); color: #a5f3fc; border-color: rgba(34, 211, 238, 0.4); }
-    .badge.online { background: rgba(16, 185, 129, 0.2); color: #a7f3d0; border-color: rgba(52, 211, 153, 0.45); }
+    .badge.cosplay { background: rgba(14, 165, 233, 0.24); color: #bae6fd; box-shadow: inset 0 1px 0 rgba(186, 230, 253, 0.25), 0 0 0 1px rgba(56, 189, 248, 0.42); }
+    .badge.music { background: rgba(99, 102, 241, 0.26); color: #c7d2fe; box-shadow: inset 0 1px 0 rgba(199, 210, 254, 0.25), 0 0 0 1px rgba(129, 140, 248, 0.42); }
+    .badge.voice { background: rgba(6, 182, 212, 0.24); color: #a5f3fc; box-shadow: inset 0 1px 0 rgba(165, 243, 252, 0.25), 0 0 0 1px rgba(34, 211, 238, 0.42); }
+    .badge.online { background: rgba(16, 185, 129, 0.22); color: #a7f3d0; box-shadow: inset 0 1px 0 rgba(167, 243, 208, 0.28), 0 0 0 1px rgba(52, 211, 153, 0.48); }
 
-    .card-title { font-size: 0.96rem; font-weight: 700; line-height: 1.44; color: #f8fafc; word-break: keep-all; overflow-wrap: break-word; }
+    .card-title { font-size: 0.97rem; font-weight: 700; line-height: 1.46; color: #f8fafc; }
     .card-title a:hover { color: var(--sky-light); }
 
     .card-desc {
-      font-size: 0.82rem; color: #cbd5e1; opacity: 0.88;
+      font-size: 0.82rem; color: #cbd5e1; opacity: 0.9;
       display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; flex: 1;
     }
 
     .card-footer {
       display: flex; align-items: center; justify-content: space-between;
-      gap: 8px; padding-top: 8px; border-top: 1px solid rgba(148, 163, 184, 0.14); margin-top: auto;
+      gap: 8px; padding-top: 9px; border-top: 1px solid rgba(125, 211, 252, 0.14); margin-top: auto;
     }
-    .card-actions { display: flex; gap: 5px; }
+    .card-actions { display: flex; gap: 6px; }
 
     .icon-btn {
-      background: #0e1c36; border: 1px solid rgba(148, 163, 184, 0.2);
+      background: rgba(15, 31, 61, 0.82);
+      border: none;
+      box-shadow: inset 0 1px 0 rgba(186, 230, 253, 0.16), 0 0 0 1px rgba(148, 163, 184, 0.22);
       color: var(--muted); padding: 4px 9px; border-radius: 999px;
       font-size: 0.74rem; font-weight: 600; cursor: pointer;
     }
-    .icon-btn:hover { color: var(--text); border-color: var(--border-hover); }
-    .icon-btn.bookmarked { color: #fde68a; border-color: rgba(251, 191, 36, 0.5); background: rgba(251, 191, 36, 0.14); }
+    .icon-btn:hover { color: var(--text); box-shadow: inset 0 1px 0 rgba(224, 242, 254, 0.28), 0 0 0 1px rgba(56, 189, 248, 0.45); }
+    .icon-btn.bookmarked { color: #fde68a; background: rgba(251, 191, 36, 0.16); box-shadow: inset 0 1px 0 rgba(253, 230, 138, 0.3), 0 0 0 1px rgba(251, 191, 36, 0.5); }
 
     .read-link { font-size: 0.77rem; font-weight: 700; color: var(--sky-light); }
 
+    /* === GPU-Accelerated Shimmer Skeleton === */
+    @keyframes shimmerSweep {
+      100% { transform: translateX(100%); }
+    }
+
+    .skeleton-card {
+      background: var(--glass-surface);
+      box-shadow: var(--shadow-dual);
+      border-radius: var(--radius);
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      overflow: hidden;
+    }
+
+    .skel-line {
+      position: relative;
+      overflow: hidden;
+      background: rgba(30, 58, 110, 0.45);
+      border-radius: 8px;
+    }
+
+    .skel-line::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      transform: translateX(-100%);
+      background: linear-gradient(90deg, transparent, rgba(125, 211, 252, 0.22), transparent);
+      animation: shimmerSweep 1.35s infinite ease-in-out;
+    }
+
     .empty-state {
       grid-column: 1 / -1; text-align: center; padding: 32px 16px;
-      background: var(--surface); border: 1px dashed rgba(56, 189, 248, 0.35);
+      background: var(--glass-surface); box-shadow: var(--shadow-dual);
       border-radius: var(--radius); color: var(--muted);
     }
 
     /* === Modals === */
     .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(3, 7, 18, 0.8);
+      position: fixed; inset: 0; background: rgba(3, 7, 18, 0.76);
       z-index: 60; display: none; align-items: center; justify-content: center; padding: 12px;
     }
     .modal-backdrop.open { display: flex; }
 
     .modal {
-      background: #0b162c; border: 1px solid rgba(56, 189, 248, 0.38);
-      border-radius: 16px; width: 100%; max-width: 580px;
+      background: rgba(10, 21, 44, 0.92);
+      backdrop-filter: blur(16px) saturate(150%);
+      -webkit-backdrop-filter: blur(16px) saturate(150%);
+      box-shadow: var(--shadow-dual-hover);
+      border-radius: 18px; width: 100%; max-width: 580px;
       max-height: 86dvh; overflow-y: auto;
       padding: 16px 16px calc(18px + env(safe-area-inset-bottom));
     }
 
     .modal-header {
       display: flex; justify-content: space-between; align-items: center;
-      margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+      margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1px solid rgba(125, 211, 252, 0.16);
     }
     .modal-header h2 { font-size: 0.98rem; }
     .modal-subtabs { display: flex; gap: 6px; margin-bottom: 10px; flex-wrap: wrap; }
 
     .diag-box {
-      background: #070f1f; border: 1px solid rgba(56, 189, 248, 0.25);
-      border-radius: 11px; padding: 10px 12px; font-size: 0.8rem;
+      background: rgba(6, 13, 28, 0.85);
+      box-shadow: inset 0 1px 0 rgba(186, 230, 253, 0.14), 0 0 0 1px rgba(56, 189, 248, 0.25);
+      border-radius: 12px; padding: 10px 12px; font-size: 0.8rem;
       display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px;
     }
     .diag-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
@@ -287,7 +463,8 @@
 
     .feed-item {
       display: flex; justify-content: space-between; align-items: center; gap: 8px;
-      padding: 8px 10px; background: #0e1c36; border: 1px solid rgba(148, 163, 184, 0.18);
+      padding: 8px 10px; background: rgba(15, 31, 61, 0.78);
+      box-shadow: inset 0 1px 0 rgba(186, 230, 253, 0.14), 0 0 0 1px rgba(148, 163, 184, 0.2);
       border-radius: 10px; margin-bottom: 7px; font-size: 0.81rem;
     }
     .feed-item-info { overflow: hidden; }
@@ -298,25 +475,42 @@
     .form-row { display: flex; gap: 8px; flex-wrap: wrap; }
 
     .form-grid input, .form-grid select, .form-grid textarea, .form-row input, .form-row select {
-      background: #060d1a; border: 1px solid rgba(148, 163, 184, 0.26);
+      background: #060d1a; border: 1px solid rgba(56, 189, 248, 0.26);
       color: var(--text); padding: 8px 10px; border-radius: 9px; font-size: 0.83rem; outline: none;
     }
     .form-grid input:focus, .form-grid select:focus, .form-grid textarea:focus { border-color: #38bdf8; }
 
     .summary-box {
-      background: #060d1a; border: 1px solid rgba(148, 163, 184, 0.18);
+      background: #060d1a; border: 1px solid rgba(56, 189, 248, 0.2);
       border-radius: 10px; padding: 12px; font-size: 0.86rem; line-height: 1.65; white-space: pre-wrap;
     }
 
+    /* === Glassmorphic Top Pill Toast === */
     .top-toast {
-      position: fixed; top: max(10px, env(safe-area-inset-top)); left: 50%; z-index: 9999;
-      display: inline-flex; align-items: center; gap: 7px; max-width: min(92vw, 400px);
-      padding: 7px 14px; border-radius: 999px; font-size: 0.8rem; font-weight: 700;
-      color: #fff; background: #0f2347; border: 1px solid rgba(56, 189, 248, 0.55);
-      opacity: 0; pointer-events: none; transform: translate(-50%, -18px);
-      transition: opacity 0.18s ease, transform 0.18s ease;
+      position: fixed; top: max(12px, env(safe-area-inset-top)); left: 50%; z-index: 9999;
+      display: inline-flex; align-items: center; gap: 8px; max-width: min(92vw, 410px);
+      padding: 8px 16px; border-radius: 999px; font-size: 0.81rem; font-weight: 700;
+      color: #f0f9ff;
+      background: rgba(12, 29, 61, 0.88);
+      backdrop-filter: blur(14px) saturate(160%);
+      -webkit-backdrop-filter: blur(14px) saturate(160%);
+      box-shadow:
+        inset 0 1px 0 rgba(224, 242, 254, 0.42),
+        0 10px 26px rgba(2, 12, 34, 0.65),
+        0 0 0 1px rgba(56, 189, 248, 0.58);
+      opacity: 0; pointer-events: none;
+      transform: translate(-50%, -20px) scale(0.95);
+      transition: opacity 0.2s ease, transform 0.26s var(--spring);
     }
-    .top-toast.show { opacity: 1; transform: translate(-50%, 0); }
+    .top-toast.show { opacity: 1; transform: translate(-50%, 0) scale(1); }
+    .top-toast-dot { width: 7px; height: 7px; border-radius: 50%; background: #38bdf8; flex-shrink: 0; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .card, .skel-line::after, .btn, .tab, .month-chip, .source-chip, .icon-btn {
+        animation: none !important;
+        transition: none !important;
+      }
+    }
 
     @media (max-width: 640px) {
       .grid { grid-template-columns: 1fr; }
@@ -329,15 +523,16 @@
 <body>
 
   <div id="topToast" class="top-toast" role="status" aria-live="polite">
+    <span class="top-toast-dot"></span>
     <span id="topToastText">已完成更新</span>
   </div>
 
-  <!-- Compact Header: Only Sync, Google Account, Filter Toggle & Page Switch -->
+  <!-- Compact Saturated Frosted Glass Header -->
   <div class="nav-wrap">
     <header class="top-bar">
       <div class="brand">
         <div class="brand-logo">
-          <img src="./icon-512.png?v=9" alt="新聞速報" onerror="this.style.display='none'; this.parentElement.textContent='速報';" />
+          <img src="./icon-512.png?v=10" alt="新聞速報" onerror="this.style.display='none'; this.parentElement.textContent='速報';" />
         </div>
         <div class="brand-title">
           <h1>新聞速報</h1>
@@ -389,7 +584,7 @@
           <button class="tab" data-cat="music">J-POP・演唱會</button>
         </div>
 
-        <div class="filter-strip" id="monthFilterBar"></div>
+        <div class="filter-strip month-strip-box" id="monthFilterBar"></div>
         <div class="filter-strip" id="sourceFilterBar"></div>
       </div>
 
@@ -420,7 +615,6 @@
         <button class="btn" id="closeAuthBtn">✕ 關閉</button>
       </div>
 
-      <!-- Live Firebase Diagnostic Panel -->
       <div class="diag-box">
         <div class="diag-row">
           <span>1. Firebase 設定檔 (Config)</span>
@@ -445,7 +639,6 @@
         </div>
       </div>
 
-      <!-- Optional Firebase Config Paste Box (Shared with Countdown page) -->
       <div id="firebaseConfigEditor" style="display:none; margin-bottom:12px;">
         <p style="font-size:0.78rem; color:var(--sky-light); margin-bottom:6px;">
           貼上 Firebase 專案的 <code>firebaseConfig</code>（JSON 或 JS 物件內容皆可），儲存後主頁與倒數頁會自動共用：
@@ -456,7 +649,6 @@
         </div>
       </div>
 
-      <!-- Google Sign-In Controls -->
       <div id="googleLoggedOutArea">
         <p style="font-size:0.81rem; color:var(--muted); margin-bottom:10px;">
           使用同一支 Google 帳號登入後，<strong>新聞速報</strong>與<strong>ACG 倒數</strong>會自動共用帳號並即時同步雲端資料：
@@ -467,7 +659,7 @@
       </div>
 
       <div id="googleLoggedInArea" style="display:none;">
-        <div class="feed-item" style="border-color:rgba(52,211,153,0.45); background:rgba(16,185,129,0.1);">
+        <div class="feed-item" style="background:rgba(16,185,129,0.12); box-shadow:inset 0 1px 0 rgba(167,243,208,0.28), 0 0 0 1px rgba(52,211,153,0.45);">
           <div class="feed-item-info">
             <strong id="googleUserName">Google 使用者</strong>
             <span id="googleUserEmail">user@gmail.com</span>
@@ -529,7 +721,7 @@
           <button id="addFeedBtn" class="btn btn-primary">＋ 儲存來源</button>
         </div>
 
-        <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-top:12px; padding-top:10px; border-top:1px solid rgba(148,163,184,0.16);">
+        <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-top:12px; padding-top:10px; border-top:1px solid rgba(125,211,252,0.16);">
           <button id="resetFeedsBtn" class="btn" style="color:#fda4af;">還原預設來源</button>
           <div style="display:flex; gap:6px;">
             <button id="exportDataBtn" class="btn">匯出備份</button>
@@ -574,7 +766,6 @@
       setDoc
     } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-firestore.js";
 
-    // 若你有固定的 Firebase 設定，可直接填入此物件（主頁與倒數頁共用）
     const DEFAULT_FIREBASE_CONFIG = {
       apiKey: "",
       authDomain: "",
@@ -635,9 +826,7 @@
       try {
         const raw = localStorage.getItem(key);
         return raw ? JSON.parse(raw) : fallback;
-      } catch (e) {
-        return fallback;
-      }
+      } catch (e) { return fallback; }
     }
 
     function saveJSON(key, val) {
@@ -700,6 +889,25 @@
       toastEl._timer = setTimeout(() => toastEl.classList.remove('show'), 2500);
     }
 
+    function renderShimmerSkeleton(count = 6) {
+      newsGrid.innerHTML = Array.from({ length: count }).map(() => `
+        <div class="skeleton-card" aria-hidden="true">
+          <div style="display:flex; justify-content:space-between; gap:8px;">
+            <div class="skel-line" style="width:92px; height:20px; border-radius:999px;"></div>
+            <div class="skel-line" style="width:76px; height:16px;"></div>
+          </div>
+          <div class="skel-line" style="width:94%; height:22px;"></div>
+          <div class="skel-line" style="width:72%; height:22px;"></div>
+          <div class="skel-line" style="width:100%; height:14px;"></div>
+          <div class="skel-line" style="width:85%; height:14px;"></div>
+          <div style="display:flex; justify-content:space-between; margin-top:6px; padding-top:8px; border-top:1px solid rgba(125,211,252,0.12);">
+            <div class="skel-line" style="width:120px; height:24px; border-radius:999px;"></div>
+            <div class="skel-line" style="width:64px; height:20px;"></div>
+          </div>
+        </div>
+      `).join('');
+    }
+
     /* === Firebase Initialization & Connection Diagnostic === */
     async function initAndCheckFirebase() {
       const diagConfig = document.getElementById('diagConfig');
@@ -710,22 +918,17 @@
 
       const cfg = getActiveFirebaseConfig();
       if (!cfg) {
-        diagConfig.textContent = '❌ 尚未設定';
-        diagConfig.className = 'diag-err';
-        diagInit.textContent = '⏸ 等待設定';
-        diagInit.className = 'diag-warn';
-        diagAuth.textContent = '⏸ 未連線';
-        diagAuth.className = 'diag-warn';
-        diagDb.textContent = '⏸ 未連線';
-        diagDb.className = 'diag-warn';
-        diagDetail.textContent = '尚未偵測到 Firebase 設定檔。請點擊下方「⚙️ 設定 firebaseConfig」貼上你的 Firebase 專案金鑰，即可啟用 Google 帳號登入與雲端同步。';
+        diagConfig.textContent = '❌ 尚未設定'; diagConfig.className = 'diag-err';
+        diagInit.textContent = '⏸ 等待設定'; diagInit.className = 'diag-warn';
+        diagAuth.textContent = '⏸ 未連線'; diagAuth.className = 'diag-warn';
+        diagDb.textContent = '⏸ 未連線'; diagDb.className = 'diag-warn';
+        diagDetail.textContent = '尚未偵測到 Firebase 設定檔。請點擊下方「⚙️ 設定 firebaseConfig」貼上金鑰，即可啟用 Google 帳號登入與雲端同步。';
         fbConnSummary.textContent = '⚠️ Firebase 尚未設定（點擊右上「👤 Google 登入」設定）';
         document.getElementById('firebaseConfigEditor').style.display = 'block';
         return false;
       }
 
-      diagConfig.textContent = `✅ 已載入 (${cfg.projectId})`;
-      diagConfig.className = 'diag-ok';
+      diagConfig.textContent = `✅ 已載入 (${cfg.projectId})`; diagConfig.className = 'diag-ok';
       document.getElementById('firebaseConfigInput').value = JSON.stringify(cfg, null, 2);
 
       try {
@@ -733,55 +936,43 @@
         fbAuth = getAuth(fbApp);
         fbDb = getFirestore(fbApp);
 
-        diagInit.textContent = '✅ 初始化成功';
-        diagInit.className = 'diag-ok';
+        diagInit.textContent = '✅ 初始化成功'; diagInit.className = 'diag-ok';
 
-        // Handle redirect result if returning from mobile Google sign-in
         try {
           const redir = await getRedirectResult(fbAuth);
           if (redir && redir.user) showToast(`✨ 已登入 Google：${redir.user.displayName || redir.user.email}`);
         } catch (e) {}
 
-        // Listen for shared Google auth state across index.html & otaku-countdown/index.html
         onAuthStateChanged(fbAuth, async (user) => {
           currentGoogleUser = user || null;
           updateAuthUI();
           await reloadAndSyncUserData();
         });
 
-        // Test Firestore connectivity
         try {
           const pingRef = doc(fbDb, 'connection_checks', currentGoogleUser ? currentGoogleUser.uid : 'public_ping');
           await getDoc(pingRef);
-          diagDb.textContent = '✅ Firestore 連線正常';
-          diagDb.className = 'diag-ok';
+          diagDb.textContent = '✅ Firestore 連線正常'; diagDb.className = 'diag-ok';
           diagDetail.textContent = `已成功連接 Firebase 專案「${cfg.projectId}」，主頁與倒數頁共用同一支 Google 帳號。`;
           fbConnSummary.textContent = currentGoogleUser
             ? `🟢 Firebase 已連線 · Google 帳號：${currentGoogleUser.email}`
             : '🟢 Firebase 已連線 · 點擊右上「👤 Google 登入」同步資料';
         } catch (dbErr) {
           if (dbErr.code === 'permission-denied') {
-            diagDb.textContent = '⚠️ 需登入或調整規則';
-            diagDb.className = 'diag-warn';
-            diagDetail.textContent = 'Firebase SDK 已成功連線，但 Firestore 規則限制未登入讀取（登入 Google 帳號後即可讀寫 users/{uid}）。';
+            diagDb.textContent = '⚠️ 需登入或調整規則'; diagDb.className = 'diag-warn';
+            diagDetail.textContent = 'Firebase SDK 已成功連線，登入 Google 帳號後即可讀寫 users/{uid} 雲端資料。';
             fbConnSummary.textContent = '🟢 Firebase 已連線（請登入 Google 帳號存取雲端）';
           } else {
-            diagDb.textContent = `❌ ${dbErr.code || '連線失敗'}`;
-            diagDb.className = 'diag-err';
+            diagDb.textContent = `❌ ${dbErr.code || '連線失敗'}`; diagDb.className = 'diag-err';
             diagDetail.textContent = `Firestore 錯誤：${dbErr.message}`;
             fbConnSummary.textContent = `🔴 Firebase 資料庫錯誤：${dbErr.code || '連線異常'}`;
           }
         }
         return true;
       } catch (err) {
-        diagInit.textContent = '❌ 初始化失敗';
-        diagInit.className = 'diag-err';
-        diagAuth.textContent = '❌ 失敗';
-        diagAuth.className = 'diag-err';
-        diagDb.textContent = '❌ 失敗';
-        diagDb.className = 'diag-err';
+        diagInit.textContent = '❌ 初始化失敗'; diagInit.className = 'diag-err';
         diagDetail.textContent = `Firebase 初始化失敗：${err.message}`;
-        fbConnSummary.textContent = '🔴 Firebase 初始化失敗，請檢查 firebaseConfig';
+        fbConnSummary.textContent = '🔴 Firebase 初始化失敗';
         return false;
       }
     }
@@ -804,10 +995,7 @@
       } else {
         authBtn.textContent = '👤 Google 登入';
         authBtn.classList.remove('logged-in');
-        if (fbAuth) {
-          diagAuth.textContent = '🟡 Auth 就緒（尚未登入）';
-          diagAuth.className = 'diag-warn';
-        }
+        if (fbAuth) { diagAuth.textContent = '🟡 Auth 就緒（尚未登入）'; diagAuth.className = 'diag-warn'; }
         outArea.style.display = 'block';
         inArea.style.display = 'none';
       }
@@ -839,9 +1027,7 @@
             }
           }
           await pushCloudUserData();
-        } catch (e) {
-          console.warn('Firestore sync error:', e);
-        }
+        } catch (e) { console.warn('Firestore sync error:', e); }
       }
       renderAll();
     }
@@ -849,8 +1035,7 @@
     async function pushCloudUserData() {
       if (!currentGoogleUser || !fbDb) return;
       try {
-        const userDocRef = doc(fbDb, 'users', currentGoogleUser.uid);
-        await setDoc(userDocRef, {
+        await setDoc(doc(fbDb, 'users', currentGoogleUser.uid), {
           email: currentGoogleUser.email || '',
           displayName: currentGoogleUser.displayName || '',
           bookmarks,
@@ -858,9 +1043,7 @@
           customArticles: articles.filter(a => a.isCustom),
           updatedAt: new Date().toISOString()
         }, { merge: true });
-      } catch (e) {
-        console.warn('Firestore save failed:', e);
-      }
+      } catch (e) { console.warn('Firestore save failed:', e); }
     }
 
     /* === Search, Filter & RSS Logic === */
@@ -991,6 +1174,7 @@
       state.isSyncing = true;
       document.getElementById('syncBtn').disabled = true;
       setSyncStatus('syncing', `同步中 (${activeFeeds.length})...`);
+      if (manual) renderShimmerSkeleton(6);
 
       const results = await Promise.allSettled(activeFeeds.map(f => fetchSingleFeed(f, false)));
       let fetched = [], okCount = 0;
@@ -1038,6 +1222,7 @@
       onlineSearchBtn.disabled = true;
       onlineSearchBtn.textContent = '⏳ 搜尋中';
       setSyncStatus('syncing', `Google 新聞搜尋「${kw}」...`);
+      renderShimmerSkeleton(6);
 
       const qEncoded = encodeURIComponent(kw);
       document.getElementById('directGoogleNewsLink').href = `https://www.google.com/search?q=${qEncoded}&tbm=nws`;
@@ -1101,7 +1286,6 @@
         ? articles.filter(a => bookmarks.includes(a.id))
         : (activeOnlineQuery ? onlineResults : articles);
 
-      // Month bar
       const monthSet = new Set(['2026-12', '2027-01', '2027-02']);
       basePool.forEach(item => { const mk = getMonthKey(item.pubDate); if (mk) monthSet.add(mk); });
       const sortedMonths = Array.from(monthSet).sort((a, b) => b.localeCompare(a)).slice(0, 8);
@@ -1111,7 +1295,6 @@
         ...sortedMonths.map(ym => `<button class="month-chip ${state.month === ym ? 'active' : ''}" data-month="${ym}">${formatMonthLabel(ym)}</button>`)
       ].join('');
 
-      // Source bar
       const enabledFeeds = feeds.filter(f => f.enabled);
       sourceFilterBar.innerHTML = [
         `<span class="strip-label">來源</span>`,
@@ -1146,14 +1329,14 @@
         return;
       }
 
-      newsGrid.innerHTML = filtered.map(item => {
+      newsGrid.innerHTML = filtered.map((item, index) => {
         const isSaved = bookmarks.includes(item.id);
         const catMeta = getCategoryMeta(item.category);
         const thumbHTML = item.image
           ? `<img class="card-thumb" src="${escapeHTML(item.image)}" alt="" loading="lazy" decoding="async" onerror="this.style.display='none'" />`
           : '';
         return `
-          <article class="card ${item.isOnline ? 'is-online-hit' : ''}">
+          <article class="card ${item.isOnline ? 'is-online-hit' : ''}" style="--i:${index}">
             ${thumbHTML}
             <div class="card-body">
               <div class="card-meta">
@@ -1213,7 +1396,6 @@
       showToast('已重設全部篩選條件');
     });
 
-    // Auth Modal & Google Sign-In
     const authModal = document.getElementById('authModal');
     authBtn.addEventListener('click', () => { authModal.classList.add('open'); initAndCheckFirebase(); });
     document.getElementById('firebaseQuickPill').addEventListener('click', () => { authModal.classList.add('open'); initAndCheckFirebase(); });
@@ -1233,7 +1415,6 @@
     document.getElementById('saveFirebaseConfigBtn').addEventListener('click', () => {
       const raw = document.getElementById('firebaseConfigInput').value.trim();
       try {
-        // Parse JSON or loose JS object literal
         const normalized = raw
           .replace(/^[^{]*({[\s\S]*})[^}]*$/, '$1')
           .replace(/([{,]\s*)([a-zA-Z0-9_]+)\s*:/g, '$1"$2":')
@@ -1241,7 +1422,7 @@
         const parsed = JSON.parse(normalized);
         if (!parsed.apiKey || !parsed.projectId) throw new Error('缺少 apiKey 或 projectId');
         saveJSON(FB_CONFIG_STORAGE_KEY, parsed);
-        showToast('✅ 已儲存 Firebase 設定，請重新整理套用');
+        showToast('✅ 已儲存 Firebase 設定，正在重新連線...');
         setTimeout(() => location.reload(), 600);
       } catch (e) {
         showToast('設定格式錯誤，請確認包含 apiKey 與 projectId');
@@ -1275,11 +1456,11 @@
     });
 
     document.getElementById('forceCloudSyncBtn').addEventListener('click', async () => {
+      renderShimmerSkeleton(6);
       await reloadAndSyncUserData();
       showToast('☁️ 已與 Firebase 雲端完成雙向同步');
     });
 
-    // Filter events
     document.getElementById('categoryTabs').addEventListener('click', e => {
       const btn = e.target.closest('.tab');
       if (!btn) return;
@@ -1353,8 +1534,8 @@
 
       if (btn.dataset.action === 'bookmark') {
         const idx = bookmarks.indexOf(id);
-        if (idx >= 0) { bookmarks.splice(idx, 1); showToast('已移除收藏'); }
-        else { bookmarks.push(id); showToast('★ 已加入收藏'); }
+        if (idx >= 0) { bookmarks.splice(idx, 1); showToast('已從收藏移除'); }
+        else { bookmarks.push(id); showToast('★ 已加入我的收藏'); }
         saveJSON(getScopedKey(BASE_KEYS.BOOKMARKS), bookmarks);
         await pushCloudUserData();
         renderAll();
@@ -1366,7 +1547,6 @@
       }
     });
 
-    // Settings Modal
     const settingsModal = document.getElementById('settingsModal');
     document.getElementById('settingsBtn').addEventListener('click', () => {
       document.getElementById('pubDate').value = new Date().toISOString().slice(0, 7);
@@ -1388,7 +1568,7 @@
 
     document.getElementById('publishPostBtn').addEventListener('click', async () => {
       const title = document.getElementById('pubTitle').value.trim();
-      if (!title) { showToast('請輸入標題'); return; }
+      if (!title) { showToast('請輸入要發布的情報標題'); return; }
       const category = document.getElementById('pubCat').value;
       const ym = document.getElementById('pubDate').value || new Date().toISOString().slice(0, 7);
       const sourceName = document.getElementById('pubSource').value.trim() || '站長速報';
@@ -1403,7 +1583,7 @@
       document.getElementById('pubDesc').value = '';
       settingsModal.classList.remove('open');
       renderAll();
-      showToast('✨ 已儲存並發布情報');
+      showToast('✨ 已儲存並發布至速報列表');
     });
 
     document.getElementById('feedListContainer').addEventListener('click', async e => {
@@ -1415,12 +1595,14 @@
         saveJSON(getScopedKey(BASE_KEYS.FEEDS), feeds);
         await pushCloudUserData();
         renderFeedManager(); renderAll();
+        showToast('已儲存來源狀態設定');
       }
       if (delId) {
         feeds = feeds.filter(x => x.id !== delId);
         saveJSON(getScopedKey(BASE_KEYS.FEEDS), feeds);
         await pushCloudUserData();
         renderFeedManager(); renderAll();
+        showToast('已刪除該訂閱來源');
       }
     });
 
@@ -1428,7 +1610,7 @@
       const nameInput = document.getElementById('newFeedName').value.trim();
       const rawUrlOrKw = document.getElementById('newFeedUrl').value.trim();
       const category = document.getElementById('newFeedCat').value;
-      if (!rawUrlOrKw) return;
+      if (!rawUrlOrKw) { showToast('請輸入 RSS 網址或關鍵字'); return; }
       const isUrl = /^https?:\/\//i.test(rawUrlOrKw);
       const finalUrl = isUrl ? rawUrlOrKw : `https://news.google.com/rss/search?q=${encodeURIComponent(rawUrlOrKw)}&hl=zh-TW&gl=TW&ceid=TW:zh-Hant`;
       feeds.push({ id: 'custom-' + Date.now(), name: nameInput || (isUrl ? '自訂 RSS' : `Google：${rawUrlOrKw}`), category, url: finalUrl, enabled: true });
@@ -1437,6 +1619,7 @@
       document.getElementById('newFeedName').value = '';
       document.getElementById('newFeedUrl').value = '';
       renderFeedManager();
+      showToast('✨ 已儲存新來源並開始同步');
       syncAllFeeds(false);
     });
 
@@ -1445,6 +1628,7 @@
       saveJSON(getScopedKey(BASE_KEYS.FEEDS), feeds);
       await pushCloudUserData();
       renderFeedManager();
+      showToast('已還原預設情報來源');
       syncAllFeeds(true);
     });
 
@@ -1454,6 +1638,7 @@
       a.href = URL.createObjectURL(blob);
       a.download = `news-sokuhou-backup-${new Date().toISOString().slice(0, 10)}.json`;
       a.click();
+      showToast('已匯出本機備份檔');
     });
 
     document.getElementById('importDataBtn').addEventListener('click', () => document.getElementById('importFileInput').click());
@@ -1470,7 +1655,7 @@
           saveJSON(getScopedKey(BASE_KEYS.BOOKMARKS), bookmarks);
           await pushCloudUserData();
           renderFeedManager(); renderAll();
-          showToast('✨ 已匯入備份');
+          showToast('✨ 已匯入並儲存備份');
         } catch (err) { showToast('檔案格式錯誤'); }
       };
       reader.readAsText(file);
@@ -1484,10 +1669,13 @@
       showToast('📋 已複製內容');
     });
 
-    // Boot
-    renderAll();
-    initAndCheckFirebase();
-    syncAllFeeds(false);
+    // Boot with brief Shimmer Skeleton then render
+    renderShimmerSkeleton(6);
+    requestAnimationFrame(() => {
+      renderAll();
+      initAndCheckFirebase();
+      syncAllFeeds(false);
+    });
     setInterval(() => { if (!document.hidden) syncAllFeeds(false); }, 15 * 60 * 1000);
   </script>
 </body>
