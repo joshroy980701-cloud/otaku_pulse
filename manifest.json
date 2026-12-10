@@ -1,14 +1,23 @@
 {
-  "name": "ACG × J-POP 速報",
+  "id": "./",
+  "name": "新聞速報",
   "short_name": "新聞速報",
+  "description": "日本動漫、台灣 Cosplay 場次與 J-POP 演唱會即時情報整合平台",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#090d16",
-  "theme_color": "#090d16",
+  "orientation": "portrait",
+  "background_color": "#07090e",
+  "theme_color": "#0b0e16",
   "icons": [
     {
-      "src": "./icon-512.png?v=5",
+      "src": "./icon-512.png?v=6",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.png?v=6",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any maskable"
