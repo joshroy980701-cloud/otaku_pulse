@@ -81,7 +81,6 @@
       transform: scale(0.985);
     }
 
-    /* === Sticky Frosted Glass Header === */
     .nav-wrap {
       position: sticky;
       top: 0;
@@ -176,7 +175,6 @@
       color: #fff;
     }
 
-    /* === Main Container === */
     .container {
       max-width: 1120px; width: 100%; margin: 0 auto;
       padding: 12px 14px calc(48px + env(safe-area-inset-bottom));
@@ -233,7 +231,6 @@
       font-variant-numeric: tabular-nums; color: #7c93b8;
     }
 
-    /* === Countdown Cards & Waterfall Cascade === */
     @keyframes cascadeFadeUp {
       from { opacity: 0; transform: translateY(12px) scale(0.985); }
       to { opacity: 1; transform: translateY(0) scale(1); }
@@ -321,7 +318,6 @@
       color: #fff; font-weight: 800;
     }
 
-    /* === Modal === */
     .modal-backdrop {
       position: fixed; inset: 0; background: rgba(3, 7, 18, 0.78);
       z-index: 60; display: none; align-items: center; justify-content: center; padding: 12px;
@@ -501,16 +497,14 @@
       setDoc
     } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-firestore.js";
 
-    // ============================================================
-    // 【請在此直接填入與主頁 index.html 相同的 Firebase 專案設定】
-    // ============================================================
     const FIREBASE_CONFIG = {
-      apiKey: "YOUR_API_KEY",
-      authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
-      projectId: "YOUR_PROJECT_ID",
-      storageBucket: "YOUR_PROJECT_ID.firebasestorage.app",
-      messagingSenderId: "YOUR_MESSAGING_SENDER_ID",
-      appId: "YOUR_APP_ID"
+      apiKey: "AIzaSyADmsiPXV8K2pTch5_mO5VUFzYTu_210NM",
+      authDomain: "otaku-pulse.firebaseapp.com",
+      projectId: "otaku-pulse",
+      storageBucket: "otaku-pulse.firebasestorage.app",
+      messagingSenderId: "444762943616",
+      appId: "1:444762943616:web:0e8e795c7f8e2edf553665",
+      measurementId: "G-TWE8V2DN2Y"
     };
 
     const BASE_STORAGE_KEY = 'acg_countdown_events_v5';
@@ -761,7 +755,7 @@
     });
 
     document.getElementById('authPillBtn').addEventListener('click', async () => {
-      if (!fbAuth) { showToast('請先在檔案中填入 FIREBASE_CONFIG'); return; }
+      if (!fbAuth) { showToast('Firebase 初始化中，請稍後再試'); return; }
       if (currentGoogleUser) { await signOut(fbAuth); showToast('已登出 Google 帳號'); return; }
       const provider = new GoogleAuthProvider();
       try { await signInWithPopup(fbAuth, provider); showToast('✨ Google 帳號登入成功'); }
