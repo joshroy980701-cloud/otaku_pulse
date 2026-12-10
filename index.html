@@ -9,8 +9,15 @@
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" href="icon-512.png" type="image/png" />
   <link rel="apple-touch-icon" href="icon-512.png" />
+
+  <!-- 預連線字體與高速 RSS 閘道，縮短 TLS 握手延遲 -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="preconnect" href="https://api.allorigins.win" crossorigin />
+  <link rel="preconnect" href="https://api.rss2json.com" crossorigin />
+  <link rel="dns-prefetch" href="https://api.cors.lol" />
+  <link rel="dns-prefetch" href="https://www.gstatic.com" />
+
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
@@ -40,7 +47,7 @@
       letter-spacing: 0.01em;
     }
 
-    /* 獨立 GPU 固定背景光暈層（取代高耗能 background-attachment: fixed） */
+    /* 獨立 GPU 固定背景光暈層 */
     .ambient-bg {
       position: fixed;
       inset: 0;
@@ -63,7 +70,6 @@
     .no-sb::-webkit-scrollbar { display: none; }
     .no-sb { scrollbar-width: none; }
 
-    /* 標題排印與防斷行優化 */
     .title-balance {
       text-wrap: balance;
       word-break: normal;
@@ -71,7 +77,6 @@
       line-break: strict;
     }
 
-    /* 固定頂欄／彈窗／Toast 專用飽和毛玻璃 */
     .mag-glass {
       position: relative;
       background: linear-gradient(
@@ -90,7 +95,7 @@
       transform: translate3d(0, 0, 0);
     }
 
-    /* 120Hz 高速滾動卡片：純 GPU 合成層＋雙層高光邊框（免除每張卡片逐幀模糊重算） */
+    /* 120Hz 高速滾動卡片：純 GPU 合成層＋雙層高光邊框 */
     .mag-card {
       position: relative;
       background: linear-gradient(
@@ -108,7 +113,7 @@
       backface-visibility: hidden;
       -webkit-backface-visibility: hidden;
       content-visibility: auto;
-      contain-intrinsic-size: auto 206px;
+      contain-intrinsic-size: auto 210px;
       transition: transform calc(0.28s * var(--hz-scale)) cubic-bezier(0.2, 0.9, 0.3, 1.0);
     }
 
@@ -119,7 +124,6 @@
       }
     }
 
-    /* 懸浮導覽列 */
     header.glass-header {
       background: linear-gradient(
         180deg,
@@ -137,7 +141,6 @@
       transform: translate3d(0, 0, 0);
     }
 
-    /* 月份篩選列 */
     .month-dock {
       background: linear-gradient(
         155deg,
@@ -153,7 +156,6 @@
       transform: translate3d(0, 0, 0);
     }
 
-    /* 120Hz 彈簧按壓觸覺回饋 scale(0.96)（僅操作 GPU transform） */
     .tactile {
       transition: transform calc(0.26s * var(--hz-scale)) cubic-bezier(0.2, 0.9, 0.3, 1.0);
       transform: translate3d(0, 0, 0);
@@ -169,7 +171,6 @@
       transition-duration: 0.06s;
     }
 
-    /* 純 GPU 合成層瀑布流進場（移除 filter: blur() 避免掉幀） */
     @keyframes waterfallIn {
       0% {
         opacity: 0;
@@ -183,10 +184,9 @@
     .waterfall-card {
       opacity: 0;
       animation: waterfallIn calc(0.38s * var(--hz-scale)) cubic-bezier(0.16, 1, 0.3, 1) forwards;
-      animation-delay: calc(var(--stagger, 0) * 34ms * var(--hz-scale));
+      animation-delay: calc(var(--stagger, 0) * 32ms * var(--hz-scale));
     }
 
-    /* 流動光澤骨架屏 Shimmer（GPU translate3d 位移） */
     @keyframes shimmerSweep {
       0% { transform: translate3d(-100%, 0, 0); }
       100% { transform: translate3d(100%, 0, 0); }
@@ -208,11 +208,10 @@
         rgba(56, 189, 248, 0.22) 55%,
         transparent 85%
       );
-      animation: shimmerSweep 1.25s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+      animation: shimmerSweep 1.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
       will-change: transform;
     }
 
-    /* 懸浮 Toast 通知膠囊 */
     #toastCapsule {
       position: fixed;
       top: 14px;
@@ -232,7 +231,6 @@
       transform: translate3d(-50%, 0, 0) scale3d(1, 1, 1);
     }
 
-    /* 頁面切換圖層（零重排絲滑過渡） */
     .view-layer {
       transition:
         opacity calc(0.22s * var(--hz-scale)) cubic-bezier(0.16, 1, 0.3, 1),
@@ -246,7 +244,6 @@
       transform: translate3d(0, 8px, 0) !important;
     }
 
-    /* 藍色系漸層膠囊按鈕系統 */
     .btn {
       display: inline-flex;
       align-items: center;
@@ -291,7 +288,6 @@
       font-weight: 700;
     }
 
-    /* 輸入框與毛玻璃彈窗 */
     .inp {
       width: 100%;
       border: 1px solid rgba(56, 189, 248, 0.22);
@@ -606,6 +602,7 @@
     const SAVED_KEY = "saved_articles_v1";
     const FULLTEXT_KEY = "offline_fulltext_v1";
     const PREFS_KEY = "otaku_app_prefs_v1";
+    const PROXY_AFFINITY_KEY = "rss_proxy_affinity_v1";
 
     const DEFAULT_PREFS = {
       appTitle: "新聞",
@@ -722,7 +719,7 @@
         for (let i = 0; i < localStorage.length; i++) {
           const k = localStorage.key(i);
           if (!k || candidateKeys.includes(k)) continue;
-          if (/otaku_v4|cached_articles|custom_rss|rss_source|app_prefs|live_cache|tool_meta|fulltext/i.test(k)) continue;
+          if (/otaku_v4|cached_articles|custom_rss|rss_source|app_prefs|live_cache|tool_meta|fulltext|proxy_affinity/i.test(k)) continue;
           if (/save|bookmark|fav|star|keep|later/i.test(k)) candidateKeys.push(k);
         }
       } catch {}
@@ -737,6 +734,7 @@
     if (savedArticles.length) writeJson(SAVED_KEY, savedArticles);
 
     let fulltextCache = readJson(FULLTEXT_KEY, {});
+    let proxyAffinity = readJson(PROXY_AFFINITY_KEY, {});
     let activeTab = prefs.defaultTab || "all";
     let activeMonth = "all";
     let searchQuery = "";
@@ -744,6 +742,7 @@
     let editingFeedIdx = -1;
     let currentReaderArt = null;
     let fbUser = null, fb = null, loggingIn = false;
+    let activeSyncToken = 0;
 
     function syncEmbedOffset() {
       const h = $("mainHeader")?.offsetHeight || 96;
@@ -822,66 +821,173 @@
       }
     }
 
-    function fetchTimeout(url, ms = 8500) {
+    function fetchTimeout(url, ms = 6500, outerSig = null) {
       const ac = new AbortController();
       const t = setTimeout(() => ac.abort(), ms);
+      if (outerSig) {
+        if (outerSig.aborted) ac.abort();
+        else outerSig.addEventListener("abort", () => ac.abort(), { once: true });
+      }
       return fetch(url, { signal: ac.signal, cache: "no-store" }).finally(() => clearTimeout(t));
     }
 
+    /* 強化版 XML / Atom / RDF 解析器（含壞掉實體修復與縮圖提取） */
+    const htmlDecoder = document.createElement("textarea");
+    function decodeEntities(str) {
+      if (!str) return "";
+      htmlDecoder.innerHTML = str;
+      return htmlDecoder.value;
+    }
+
+    function sanitizeXml(raw) {
+      return String(raw || "")
+        .replace(/^\uFEFF/, "")
+        .replace(/[\x00-\x08\x0B\x0C\x0E-\x1F]/g, "")
+        .replace(/&(?!(?:amp|lt|gt|quot|apos|#\d+|#x[0-9a-fA-F]+);)/g, "&amp;");
+    }
+
+    function extractImageUrl(node, rawHtml) {
+      const media = node.querySelector("enclosure[url], thumbnail[url], content[url]");
+      if (media) {
+        const u = media.getAttribute("url") || "";
+        if (/^https?:\/\//i.test(u)) return u;
+      }
+      const m = String(rawHtml || "").match(/<img[^>]+src=["']([^"']+)["']/i);
+      return m && /^https?:\/\//i.test(m[1]) ? m[1] : "";
+    }
+
+    function parseFeedXml(rawText, src) {
+      const cleaned = sanitizeXml(rawText);
+      const doc = new DOMParser().parseFromString(cleaned, "text/xml");
+      let nodes = [...doc.querySelectorAll("item, entry")].slice(0, 30);
+
+      // 若 XML 格式嚴重損毀，退回 text/html 容錯解析
+      if (!nodes.length) {
+        const htmlDoc = new DOMParser().parseFromString(cleaned, "text/html");
+        nodes = [...htmlDoc.querySelectorAll("item, entry")].slice(0, 30);
+      }
+      if (!nodes.length) throw new Error("empty_feed");
+
+      return nodes.map((n) => {
+        const title = decodeEntities((n.querySelector("title")?.textContent || "").replace(/<[^>]+>/g, "")).trim();
+        const linkEl = n.querySelector("link[rel='alternate']") || n.querySelector("link");
+        const link = (linkEl?.getAttribute("href") || linkEl?.textContent || n.querySelector("guid")?.textContent || "").trim();
+        const rawDesc = n.querySelector("encoded, content, description, summary")?.textContent || "";
+        const pub = n.querySelector("pubDate, published, updated, date")?.textContent || new Date().toISOString();
+        const ts = Date.parse(pub) || Date.now();
+        const thumb = extractImageUrl(n, rawDesc);
+
+        return {
+          id: link || `${src.id}-${title.slice(0, 28)}`,
+          title,
+          link: /^https?:\/\//i.test(link) ? link : "",
+          description: rawDesc,
+          summary: decodeEntities(rawDesc.replace(/<[^>]+>/g, " ")).replace(/\s+/g, " ").trim().slice(0, 145),
+          thumb,
+          category: normalizeCat(src.category),
+          sourceName: src.name,
+          pubDate: new Date(ts).toISOString(),
+          ts
+        };
+      }).filter((it) => it.title);
+    }
+
+    /* 多通道競速抓取 + 網域親和度快取 */
     async function fetchFeed(src) {
       const enc = encodeURIComponent(src.url);
-      const parseXml = (xml) => {
-        const doc = new DOMParser().parseFromString(xml, "text/xml");
-        const nodes = [...doc.querySelectorAll("item, entry")].slice(0, 25);
-        if (!nodes.length) throw 0;
-        return nodes.map((n) => {
-          const title = (n.querySelector("title")?.textContent || "").trim();
-          const link = (n.querySelector("link")?.textContent || n.querySelector("link")?.getAttribute("href") || "").trim();
-          const rawDesc = n.querySelector("description, summary, content")?.textContent || "";
-          const pub = n.querySelector("pubDate, published, updated")?.textContent || new Date().toISOString();
-          const ts = Date.parse(pub) || Date.now();
-          return {
-            id: link || `${src.id}-${title.slice(0, 24)}`,
-            title,
-            link,
-            description: rawDesc,
-            summary: rawDesc.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim().slice(0, 140),
-            category: normalizeCat(src.category),
-            sourceName: src.name,
-            pubDate: new Date(ts).toISOString(),
-            ts
-          };
-        }).filter((it) => it.title);
+      let host = "default";
+      try { host = new URL(src.url).hostname; } catch {}
+
+      const gateways = {
+        direct: (sig) => fetchTimeout(src.url, 4500, sig).then((r) => {
+          if (!r.ok) throw 0;
+          return r.text();
+        }).then((t) => parseFeedXml(t, src)),
+
+        allorigins_raw: (sig) => fetchTimeout(`https://api.allorigins.win/raw?url=${enc}`, 6500, sig).then((r) => {
+          if (!r.ok) throw 0;
+          return r.text();
+        }).then((t) => parseFeedXml(t, src)),
+
+        rss2json: (sig) => fetchTimeout(`https://api.rss2json.com/v1/api.json?rss_url=${enc}`, 6500, sig).then((r) => {
+          if (!r.ok) throw 0;
+          return r.json();
+        }).then((d) => {
+          if (d?.status !== "ok" || !d.items?.length) throw 0;
+          return d.items.slice(0, 30).map((it) => {
+            const ts = Date.parse(it.pubDate) || Date.now();
+            const rawDesc = it.content || it.description || "";
+            return {
+              id: it.link || `${src.id}-${it.title?.slice(0, 28)}`,
+              title: decodeEntities(it.title || "").trim(),
+              link: (it.link || "").trim(),
+              description: rawDesc,
+              summary: decodeEntities(String(rawDesc).replace(/<[^>]+>/g, " ")).replace(/\s+/g, " ").trim().slice(0, 145),
+              thumb: it.thumbnail || it.enclosure?.link || extractImageUrl(document.createElement("div"), rawDesc),
+              category: normalizeCat(src.category),
+              sourceName: src.name,
+              pubDate: new Date(ts).toISOString(),
+              ts
+            };
+          }).filter((it) => it.title);
+        }),
+
+        cors_lol: (sig) => fetchTimeout(`https://api.cors.lol/?url=${enc}`, 6500, sig).then((r) => {
+          if (!r.ok) throw 0;
+          return r.text();
+        }).then((t) => parseFeedXml(t, src)),
+
+        allorigins_get: (sig) => fetchTimeout(`https://api.allorigins.win/get?url=${enc}`, 7500, sig).then((r) => {
+          if (!r.ok) throw 0;
+          return r.json();
+        }).then((d) => {
+          if (!d?.contents) throw 0;
+          return parseFeedXml(d.contents, src);
+        }),
+
+        thingproxy: (sig) => fetchTimeout(`https://thingproxy.freeboard.io/fetch/${src.url}`, 7000, sig).then((r) => {
+          if (!r.ok) throw 0;
+          return r.text();
+        }).then((t) => parseFeedXml(t, src))
+      };
+
+      const runWave = async (keys) => {
+        const waveAc = new AbortController();
+        try {
+          return await Promise.any(
+            keys.map((k) =>
+              gateways[k](waveAc.signal).then((items) => {
+                if (!items?.length) throw 0;
+                waveAc.abort();
+                if (proxyAffinity[host] !== k) {
+                  proxyAffinity[host] = k;
+                  writeJson(PROXY_AFFINITY_KEY, proxyAffinity);
+                }
+                return items;
+              })
+            )
+          );
+        } finally {
+          waveAc.abort();
+        }
       };
 
       try {
-        return await Promise.any([
-          fetchTimeout(`https://api.allorigins.win/get?url=${enc}`, 8500).then((r) => r.json()).then((d) => { if (!d?.contents) throw 0; return parseXml(d.contents); }),
-          fetchTimeout(`https://api.codetabs.com/v1/proxy?quest=${enc}`, 8500).then((r) => { if (!r.ok) throw 0; return r.text(); }).then(parseXml),
-          fetchTimeout(`https://corsproxy.io/?url=${enc}`, 8500).then((r) => { if (!r.ok) throw 0; return r.text(); }).then(parseXml),
-          fetchTimeout(`https://api.rss2json.com/v1/api.json?rss_url=${enc}`, 8000).then((r) => r.json()).then((d) => {
-            if (d.status !== "ok" || !d.items?.length) throw 0;
-            return d.items.slice(0, 25).map((it) => {
-              const ts = Date.parse(it.pubDate) || Date.now();
-              return {
-                id: it.link || `${src.id}-${it.title?.slice(0, 24)}`,
-                title: (it.title || "").trim(),
-                link: (it.link || "").trim(),
-                description: it.content || it.description || "",
-                summary: String(it.description || "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim().slice(0, 140),
-                category: normalizeCat(src.category),
-                sourceName: src.name,
-                pubDate: new Date(ts).toISOString(),
-                ts
-              };
-            }).filter((it) => it.title);
-          })
-        ]);
+        const preferred = proxyAffinity[host];
+        const primaryWave = preferred && gateways[preferred]
+          ? [...new Set([preferred, "allorigins_raw", "rss2json"])]
+          : ["direct", "allorigins_raw", "rss2json"];
+        return await runWave(primaryWave);
       } catch {
-        return [];
+        try {
+          return await runWave(["cors_lol", "allorigins_get", "thingproxy"]);
+        } catch {
+          return [];
+        }
       }
     }
 
+    /* 漸進式串流同步：每抓完一個訂閱源即刻刷新畫面，不等待最慢的來源 */
     async function syncArticles(manual = false) {
       $("netDot").className = navigator.onLine
         ? "h-2 w-2 shrink-0 rounded-full bg-sky-400 shadow-[0_0_8px_rgba(56,189,248,0.85)]"
@@ -895,44 +1001,81 @@
         return;
       }
 
+      const token = ++activeSyncToken;
       if (manual) renderSkeletons(6);
-      $("statusLine").textContent = "正在同步 RSS 情報...";
 
-      try {
-        const sources = getSources();
-        const [staticRes, ...feedRes] = await Promise.allSettled([
-          fetchTimeout(`./data/feeds.json?t=${Date.now()}`, 5000).then((r) => (r.ok ? r.json() : { items: [] })),
-          ...sources.map((s) => fetchFeed(s))
-        ]);
+      const sources = getSources();
+      let completed = 0;
+      const totalTasks = sources.length + 1;
+      $("statusLine").textContent = `正在極速同步 (${completed}/${totalTasks})...`;
 
-        const map = new Map();
-        const staticItems = staticRes.status === "fulfilled" && Array.isArray(staticRes.value?.items) ? staticRes.value.items : [];
-        const liveItems = feedRes.flatMap((r) => (r.status === "fulfilled" ? r.value : []));
+      const articleMap = new Map();
+      articles.forEach((it) => {
+        const key = it.link || it.id || it.title;
+        if (key) articleMap.set(key, it);
+      });
 
-        [...liveItems, ...staticItems, ...articles].forEach((it) => {
-          if (!it?.title) return;
-          const key = it.link || it.id || it.title;
-          if (!map.has(key)) {
-            map.set(key, {
-              ...it,
-              id: it.id || key,
-              category: normalizeCat(it.category || "anime"),
-              ts: it.ts || Date.parse(it.pubDate) || Date.now()
-            });
-          }
-        });
-
-        articles = [...map.values()].sort((a, b) => (b.ts || 0) - (a.ts || 0)).slice(0, 180);
+      let renderQueued = false;
+      const flushBatch = (animateNow = false) => {
+        if (token !== activeSyncToken) return;
+        renderQueued = false;
+        articles = [...articleMap.values()].sort((a, b) => (b.ts || 0) - (a.ts || 0)).slice(0, 220);
         writeJson(ARTICLES_KEY, articles);
         isLoading = false;
         renderTabs();
-        renderArticles(manual);
-        $("statusLine").textContent = `共 ${articles.length} 則情報・已收藏 ${savedArticles.length} 則`;
-        if (manual) showToast(`✨ 已更新 ${articles.length} 則最新情報`, "blue");
-      } catch {
-        isLoading = false;
-        renderArticles(false);
-        $("statusLine").textContent = `共 ${articles.length} 則情報`;
+        renderArticles(animateNow);
+        if (completed < totalTasks) {
+          $("statusLine").textContent = `同步中 (${completed}/${totalTasks})・已載入 ${articles.length} 則`;
+        } else {
+          $("statusLine").textContent = `共 ${articles.length} 則情報・已收藏 ${savedArticles.length} 則`;
+        }
+      };
+
+      const mergeIncoming = (items, isFirstWave = false) => {
+        if (token !== activeSyncToken) return;
+        let added = 0;
+        (items || []).forEach((it) => {
+          if (!it?.title) return;
+          const key = it.link || it.id || it.title;
+          const prev = articleMap.get(key);
+          if (!prev) added++;
+          articleMap.set(key, {
+            ...(prev || {}),
+            ...it,
+            id: it.id || prev?.id || key,
+            thumb: it.thumb || prev?.thumb || "",
+            category: normalizeCat(it.category || prev?.category || "anime"),
+            ts: it.ts || prev?.ts || Date.parse(it.pubDate) || Date.now()
+          });
+        });
+        if ((added > 0 || isFirstWave) && !renderQueued) {
+          renderQueued = true;
+          requestAnimationFrame(() => flushBatch(isFirstWave));
+        } else if (completed >= totalTasks) {
+          flushBatch(false);
+        }
+      };
+
+      const tasks = [
+        fetchTimeout(`./data/feeds.json?t=${Date.now()}`, 4500)
+          .then((r) => (r.ok ? r.json() : { items: [] }))
+          .then((d) => Array.isArray(d?.items) ? d.items : [])
+          .catch(() => []),
+        ...sources.map((s) => fetchFeed(s).catch(() => []))
+      ];
+
+      await Promise.all(
+        tasks.map((p) =>
+          p.then((items) => {
+            completed++;
+            mergeIncoming(items, completed === 1 && manual);
+          })
+        )
+      );
+
+      if (token === activeSyncToken) {
+        flushBatch(false);
+        if (manual) showToast(`⚡ 已極速更新 ${articles.length} 則最新情報`, "blue");
       }
     }
 
@@ -940,14 +1083,17 @@
       if (!art?.link || !navigator.onLine) return null;
       try {
         const enc = encodeURIComponent(art.link);
-        const res = await fetchTimeout(`https://api.allorigins.win/get?url=${enc}`, 9000).then((r) => r.json());
-        if (!res?.contents) return null;
-        const doc = new DOMParser().parseFromString(res.contents, "text/html");
-        doc.querySelectorAll("script, style, nav, header, footer, aside, iframe").forEach((el) => el.remove());
-        const paras = [...doc.querySelectorAll("article p, main p, .article-body p, p")]
+        const res = await Promise.any([
+          fetchTimeout(`https://api.allorigins.win/raw?url=${enc}`, 7500).then((r) => { if (!r.ok) throw 0; return r.text(); }),
+          fetchTimeout(`https://api.cors.lol/?url=${enc}`, 7500).then((r) => { if (!r.ok) throw 0; return r.text(); }),
+          fetchTimeout(`https://api.allorigins.win/get?url=${enc}`, 8500).then((r) => r.json()).then((d) => { if (!d?.contents) throw 0; return d.contents; })
+        ]);
+        const doc = new DOMParser().parseFromString(res, "text/html");
+        doc.querySelectorAll("script, style, nav, header, footer, aside, iframe, .ad, .ads").forEach((el) => el.remove());
+        const paras = [...doc.querySelectorAll("article p, main p, .article-body p, .entry-content p, .gnn-news-cont p, p")]
           .map((p) => p.textContent.trim())
-          .filter((t) => t.length > 18);
-        const text = paras.slice(0, 28).join("\n\n");
+          .filter((t) => t.length > 16);
+        const text = [...new Set(paras)].slice(0, 32).join("\n\n");
         if (text.length > 60) {
           fulltextCache[art.id] = text;
           if (art.link) fulltextCache[art.link] = text;
@@ -1015,7 +1161,7 @@
       $("rdExtLink").href = art.link || "#";
       updateReaderSaveBtn(art);
 
-      const fallbackText = String(art.description || art.summary || "").replace(/<[^>]+>/g, "\n").replace(/\n{3,}/g, "\n\n").trim();
+      const fallbackText = decodeEntities(String(art.description || art.summary || "").replace(/<[^>]+>/g, "\n")).replace(/\n{3,}/g, "\n\n").trim();
       const cached = extractCachedText(fulltextCache[art.id] || (art.link ? fulltextCache[art.link] : null));
       $("rdOfflineTag").textContent = cached ? "● 已快取離線全文" : "摘要預覽";
       $("rdBody").innerHTML = (cached || fallbackText || "點擊下方按鈕前往原始網站閱讀完整內容。")
@@ -1181,8 +1327,13 @@
               </div>
               <span class="tabular shrink-0 text-[11px] text-slate-400">${dateStr}</span>
             </div>
-            <h2 data-read="${esc(art.id)}" class="title-balance cursor-pointer text-[15.5px] font-bold leading-snug tracking-tight text-slate-50 transition-colors hover:text-sky-300">${esc(art.title)}</h2>
-            ${art.summary ? `<p class="mt-2 line-clamp-2 text-xs leading-relaxed text-slate-300/80">${esc(art.summary)}</p>` : ""}
+            <div class="flex items-start gap-3">
+              <div class="min-w-0 flex-1">
+                <h2 data-read="${esc(art.id)}" class="title-balance cursor-pointer text-[15.5px] font-bold leading-snug tracking-tight text-slate-50 transition-colors hover:text-sky-300">${esc(art.title)}</h2>
+                ${art.summary ? `<p class="mt-2 line-clamp-2 text-xs leading-relaxed text-slate-300/80">${esc(art.summary)}</p>` : ""}
+              </div>
+              ${art.thumb ? `<img src="${esc(art.thumb)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()" alt="" class="h-16 w-20 shrink-0 rounded-xl border border-sky-300/15 object-cover bg-slate-900/60" />` : ""}
+            </div>
           </div>
           <div class="mt-4 flex items-center justify-between gap-1.5 border-t border-sky-300/15 pt-3">
             <div class="flex items-center gap-1.5">
@@ -1564,7 +1715,10 @@
     };
 
     $("gBtn").onclick = async () => {
-      if (!fb) return alert("雲端模組尚未就緒");
+      if (!fb) {
+        await initFirebase();
+        if (!fb) return alert("雲端模組尚未就緒");
+      }
       if (!fbUser) {
         if (loggingIn) return;
         loggingIn = true;
@@ -1598,10 +1752,15 @@
     window.addEventListener("online", () => { showToast("🌐 已恢復連線", "blue"); syncArticles(true); if (fbUser) syncFirebase(false); });
     window.addEventListener("offline", () => { showToast("已切換為離線快取模式", "indigo"); syncArticles(false); });
 
+    /* 首屏立即渲染快取＋啟動漸進式 RSS 同步；Firebase 延遲至首幀繪製後背景載入 */
     applyPrefsToUI();
     switchTab(activeTab);
     syncArticles(false);
-    initFirebase();
+    if ("requestIdleCallback" in window) {
+      requestIdleCallback(() => initFirebase(), { timeout: 1200 });
+    } else {
+      setTimeout(initFirebase, 450);
+    }
   </script>
 </body>
 </html>
