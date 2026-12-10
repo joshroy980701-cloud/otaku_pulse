@@ -44,7 +44,13 @@
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-    html, body { width: 100%; overflow-x: hidden; }
+
+    html, body {
+      width: 100%;
+      max-width: 100%;
+      overflow-x: hidden;
+      overflow-x: clip;
+    }
 
     body {
       font-family: "Plus Jakarta Sans", "Noto Sans TC", -apple-system, BlinkMacSystemFont, "PingFang TC", "Microsoft JhengHei", sans-serif;
@@ -62,8 +68,8 @@
     button, input, select, textarea { font-family: inherit; }
 
     h1, h2, h3, .card-title, .brand-title {
-      word-break: keep-all;
-      overflow-wrap: break-word;
+      word-break: normal;
+      overflow-wrap: anywhere;
       text-wrap: balance;
     }
 
@@ -91,6 +97,7 @@
       position: sticky;
       top: 0;
       z-index: 40;
+      width: 100%;
       padding: max(10px, env(safe-area-inset-top)) 14px 10px;
       background: var(--glass-bar);
       backdrop-filter: blur(14px) saturate(155%);
@@ -181,8 +188,11 @@
     }
 
     .container {
-      max-width: 1120px; margin: 0 auto;
+      width: 100%;
+      max-width: 1120px;
+      margin: 0 auto;
       padding: 12px 14px calc(48px + env(safe-area-inset-bottom));
+      overflow-x: clip;
     }
 
     .filter-drawer {
@@ -286,11 +296,24 @@
 
     .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+      grid-template-columns: minmax(0, 1fr);
       gap: 14px;
+      width: 100%;
+      max-width: 100%;
+      margin: 0 auto;
+    }
+
+    @media (min-width: 680px) {
+      .grid {
+        grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+      }
     }
 
     .card {
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+      margin: 0 auto;
       background: var(--glass-surface);
       box-shadow: var(--shadow-dual);
       border-radius: var(--radius);
@@ -308,6 +331,13 @@
     }
 
     .card:hover { background: var(--glass-surface-hover); box-shadow: var(--shadow-dual-hover); }
+
+    .card-top,
+    .card-footer,
+    .card-left-actions {
+      min-width: 0;
+      max-width: 100%;
+    }
 
     .card-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
     .card-source-wrap { display: flex; align-items: center; gap: 8px; min-width: 0; }
@@ -338,11 +368,11 @@
     }
 
     .card-footer {
-      display: flex; align-items: center; justify-content: space-between;
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap;
       gap: 8px; padding-top: 11px; border-top: 1px solid rgba(125, 211, 252, 0.12); margin-top: auto;
     }
 
-    .card-left-actions { display: flex; align-items: center; gap: 8px; }
+    .card-left-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 
     .pill-btn {
       padding: 6px 14px; border-radius: 999px; border: none;
@@ -372,6 +402,7 @@
     }
 
     .skeleton-card {
+      width: 100%; max-width: 100%; min-width: 0;
       background: var(--glass-surface);
       box-shadow: var(--shadow-dual);
       border-radius: var(--radius);
@@ -510,7 +541,6 @@
       }
     }
     @media (max-width: 640px) {
-      .grid { grid-template-columns: 1fr; }
       .pref-control { width: 155px; }
     }
   </style>
