@@ -2,1765 +2,1437 @@
 <html lang="zh-Hant">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>ACG × J-POP 速報</title>
-  <meta name="theme-color" content="#060a14" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ACG × J-POP 速報｜動漫・聲優・演唱會即時情報站</title>
+  <meta name="theme-color" content="#090d16" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <link rel="manifest" href="manifest.json" />
-  <link rel="icon" href="icon-512.png" type="image/png" />
-  <link rel="apple-touch-icon" href="icon-512.png" />
-
-  <!-- 預連線字體與高速 RSS 閘道，縮短 TLS 握手延遲 -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="preconnect" href="https://api.allorigins.win" crossorigin />
-  <link rel="preconnect" href="https://api.rss2json.com" crossorigin />
-  <link rel="dns-prefetch" href="https://api.cors.lol" />
-  <link rel="dns-prefetch" href="https://www.gstatic.com" />
-
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
-  <script src="https://cdn.tailwindcss.com"></script>
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="新聞速報" />
+  <link rel="manifest" href="./manifest.json?v=5" />
+  <link rel="icon" href="./icon-512.png?v=5" type="image/png" />
+  <link rel="apple-touch-icon" href="./icon-512.png?v=5" />
   <style>
-    @font-face { font-family: 'MyFont'; src: url('./custom.ttf'); font-display: swap; }
-
     :root {
-      --font-sans: 'Plus Jakarta Sans', 'Noto Sans TC', 'MyFont', system-ui, -apple-system, sans-serif;
-      --blue-border: rgba(56, 189, 248, 0.26);
-      --blue-glow: rgba(37, 99, 235, 0.24);
-      --specular-top: rgba(255, 255, 255, 0.25);
-      --specular-inner: rgba(186, 230, 253, 0.08);
-      --reader-size: 0.96rem;
-      --hz-scale: 1;
+      --bg: #0b0e14;
+      --bg-soft: #121722;
+      --card: #161c2a;
+      --card-hover: #1c2436;
+      --border: #263047;
+      --text: #eef2ff;
+      --muted: #94a3b8;
+      --accent: #6366f1;
+      --accent-2: #ec4899;
+      --cyan: #06b6d4;
+      --green: #10b981;
+      --amber: #f59e0b;
+      --danger: #ef4444;
+      --radius: 14px;
     }
 
-    html, body {
-      height: 100%;
-      overscroll-behavior-y: contain;
-      -webkit-overflow-scrolling: touch;
-      background-color: #060a14;
-    }
-
+    * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      font-family: var(--font-sans);
-      -webkit-font-smoothing: antialiased;
-      -moz-osx-font-smoothing: grayscale;
-      letter-spacing: 0.01em;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      background: radial-gradient(circle at 15% 0%, #171d33 0%, var(--bg) 48%);
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100vh;
     }
 
-    /* 獨立 GPU 固定背景光暈層 */
-    .ambient-bg {
-      position: fixed;
-      inset: 0;
-      z-index: -1;
-      pointer-events: none;
-      transform: translate3d(0, 0, 0);
-      background-color: #060a14;
-      background-image:
-        radial-gradient(circle at 12% 6%, rgba(56, 189, 248, 0.18) 0%, transparent 44%),
-        radial-gradient(circle at 88% 18%, rgba(59, 130, 246, 0.16) 0%, transparent 46%),
-        radial-gradient(circle at 50% 94%, rgba(99, 102, 241, 0.14) 0%, transparent 52%);
+    a { color: inherit; text-decoration: none; }
+    button, input, select, textarea { font-family: inherit; }
+
+    /* Top Header */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(11, 14, 20, 0.88);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
     }
 
-    .tabular {
-      font-family: 'Plus Jakarta Sans', 'Noto Sans TC', monospace;
-      font-variant-numeric: tabular-nums;
-      letter-spacing: -0.02em;
+    .header-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 14px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
     }
 
-    .no-sb::-webkit-scrollbar { display: none; }
-    .no-sb { scrollbar-width: none; }
-
-    .title-balance {
-      text-wrap: balance;
-      word-break: normal;
-      overflow-wrap: break-word;
-      line-break: strict;
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
     }
 
-    .mag-glass {
-      position: relative;
-      background: linear-gradient(
-        155deg,
-        rgba(20, 33, 58, 0.76) 0%,
-        rgba(11, 18, 34, 0.68) 100%
-      );
-      backdrop-filter: blur(20px) saturate(210%);
-      -webkit-backdrop-filter: blur(20px) saturate(210%);
-      border: 1px solid var(--blue-border);
-      box-shadow:
-        inset 0 1px 0 0 var(--specular-top),
-        inset 0 0 0 1px var(--specular-inner),
-        0 14px 34px -8px var(--blue-glow),
-        0 6px 18px rgba(0, 0, 0, 0.48);
-      transform: translate3d(0, 0, 0);
+    .brand-logo {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 16px;
+      color: #fff;
+      box-shadow: 0 4px 16px rgba(99, 102, 241, 0.35);
     }
 
-    /* 120Hz 高速滾動卡片：純 GPU 合成層＋雙層高光邊框 */
-    .mag-card {
-      position: relative;
-      background: linear-gradient(
-        160deg,
-        rgba(22, 36, 62, 0.88) 0%,
-        rgba(11, 19, 36, 0.84) 100%
-      );
-      border: 1px solid rgba(56, 189, 248, 0.24);
-      box-shadow:
-        inset 0 1px 0 0 rgba(255, 255, 255, 0.24),
-        inset 0 0 0 1px rgba(186, 230, 253, 0.07),
-        0 12px 28px -8px rgba(37, 99, 235, 0.22),
-        0 4px 14px rgba(0, 0, 0, 0.42);
-      transform: translate3d(0, 0, 0);
-      backface-visibility: hidden;
-      -webkit-backface-visibility: hidden;
-      content-visibility: auto;
-      contain-intrinsic-size: auto 210px;
-      transition: transform calc(0.28s * var(--hz-scale)) cubic-bezier(0.2, 0.9, 0.3, 1.0);
+    .brand-title h1 {
+      font-size: 1.08rem;
+      font-weight: 800;
+      letter-spacing: 0.3px;
     }
 
-    @media (hover: hover) {
-      .mag-card:hover {
-        border-color: rgba(125, 211, 252, 0.42);
-        transform: translate3d(0, -2px, 0);
-      }
+    .brand-title p {
+      font-size: 0.75rem;
+      color: var(--muted);
     }
 
-    header.glass-header {
-      background: linear-gradient(
-        180deg,
-        rgba(19, 32, 56, 0.78) 0%,
-        rgba(11, 18, 34, 0.66) 100%
-      ) !important;
-      backdrop-filter: blur(20px) saturate(215%) !important;
-      -webkit-backdrop-filter: blur(20px) saturate(215%) !important;
-      border-bottom: 1px solid rgba(56, 189, 248, 0.26) !important;
-      box-shadow:
-        inset 0 1px 0 0 rgba(255, 255, 255, 0.18),
-        inset 0 -1px 0 0 rgba(186, 230, 253, 0.09),
-        0 10px 28px -6px rgba(37, 99, 235, 0.22),
-        0 4px 16px rgba(0, 0, 0, 0.46) !important;
-      transform: translate3d(0, 0, 0);
-    }
-
-    .month-dock {
-      background: linear-gradient(
-        155deg,
-        rgba(22, 36, 62, 0.86) 0%,
-        rgba(12, 20, 38, 0.80) 100%
-      );
-      border: 1px solid rgba(56, 189, 248, 0.24);
-      box-shadow:
-        inset 0 1px 0 0 rgba(255, 255, 255, 0.22),
-        inset 0 0 0 1px rgba(186, 230, 253, 0.07),
-        0 10px 24px -6px rgba(37, 99, 235, 0.20),
-        0 4px 12px rgba(0, 0, 0, 0.36);
-      transform: translate3d(0, 0, 0);
-    }
-
-    .tactile {
-      transition: transform calc(0.26s * var(--hz-scale)) cubic-bezier(0.2, 0.9, 0.3, 1.0);
-      transform: translate3d(0, 0, 0);
-      backface-visibility: hidden;
-      -webkit-backface-visibility: hidden;
-      user-select: none;
-      -webkit-tap-highlight-color: transparent;
-      touch-action: manipulation;
-    }
-    .tactile:active,
-    .mag-card:active {
-      transform: scale3d(0.96, 0.96, 1) !important;
-      transition-duration: 0.06s;
-    }
-
-    @keyframes waterfallIn {
-      0% {
-        opacity: 0;
-        transform: translate3d(0, 14px, 0) scale3d(0.98, 0.98, 1);
-      }
-      100% {
-        opacity: 1;
-        transform: translate3d(0, 0, 0) scale3d(1, 1, 1);
-      }
-    }
-    .waterfall-card {
-      opacity: 0;
-      animation: waterfallIn calc(0.38s * var(--hz-scale)) cubic-bezier(0.16, 1, 0.3, 1) forwards;
-      animation-delay: calc(var(--stagger, 0) * 32ms * var(--hz-scale));
-    }
-
-    @keyframes shimmerSweep {
-      0% { transform: translate3d(-100%, 0, 0); }
-      100% { transform: translate3d(100%, 0, 0); }
-    }
-    .shimmer-bar {
-      position: relative;
-      overflow: hidden;
-      background: rgba(148, 163, 184, 0.11);
-      border-radius: 9999px;
-    }
-    .shimmer-bar::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(
-        105deg,
-        transparent 15%,
-        rgba(255, 255, 255, 0.16) 45%,
-        rgba(56, 189, 248, 0.22) 55%,
-        transparent 85%
-      );
-      animation: shimmerSweep 1.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
-      will-change: transform;
-    }
-
-    #toastCapsule {
-      position: fixed;
-      top: 14px;
-      left: 50%;
-      z-index: 90;
-      pointer-events: none;
-      opacity: 0;
-      transform: translate3d(-50%, -20px, 0) scale3d(0.94, 0.94, 1);
-      transition:
-        opacity calc(0.22s * var(--hz-scale)) ease,
-        transform calc(0.32s * var(--hz-scale)) cubic-bezier(0.16, 1, 0.3, 1);
-      max-width: calc(100vw - 28px);
-      will-change: transform, opacity;
-    }
-    #toastCapsule.show {
-      opacity: 1;
-      transform: translate3d(-50%, 0, 0) scale3d(1, 1, 1);
-    }
-
-    .view-layer {
-      transition:
-        opacity calc(0.22s * var(--hz-scale)) cubic-bezier(0.16, 1, 0.3, 1),
-        transform calc(0.26s * var(--hz-scale)) cubic-bezier(0.16, 1, 0.3, 1);
-      transform: translate3d(0, 0, 0);
-    }
-    .view-hidden {
-      opacity: 0 !important;
-      pointer-events: none !important;
-      visibility: hidden !important;
-      transform: translate3d(0, 8px, 0) !important;
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
     }
 
     .btn {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      padding: 8px 13px;
+      border-radius: 10px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
       display: inline-flex;
       align-items: center;
-      justify-content: center;
-      gap: 5px;
-      height: 30px;
-      padding: 0 12px;
-      border-radius: 9999px;
-      border: 1px solid rgba(148, 197, 255, 0.16);
-      background: rgba(24, 38, 66, 0.85);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.15);
-      font-size: 12px;
-      font-weight: 600;
-      line-height: 1;
+      gap: 6px;
+      transition: all 0.18s ease;
+    }
+
+    .btn:hover { background: var(--card-hover); border-color: #3b4a6b; }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), #4f46e5);
+      border-color: transparent;
+      color: #fff;
+    }
+    .btn-primary:hover { filter: brightness(1.08); }
+    .btn-online {
+      background: linear-gradient(135deg, #0891b2, #2563eb);
+      border-color: transparent;
+      color: #fff;
       white-space: nowrap;
-      color: #e2e8f0;
-      cursor: pointer;
     }
-    .btn:hover {
-      background: rgba(33, 52, 88, 0.95);
-      color: #ffffff;
+    .btn-online:hover { filter: brightness(1.1); }
+    .btn-countdown {
+      background: linear-gradient(135deg, #ec4899, #8b5cf6);
+      border-color: transparent;
+      color: #fff;
     }
-    .btn-blue {
-      background: linear-gradient(135deg, #38bdf8 0%, #3b82f6 55%, #6366f1 100%);
-      border-color: rgba(186, 230, 253, 0.55);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.50), 0 4px 14px rgba(59, 130, 246, 0.30);
-      color: #ffffff;
-      font-weight: 700;
-    }
-    .btn-sky {
-      background: linear-gradient(135deg, #7dd3fc 0%, #38bdf8 100%);
-      border-color: rgba(224, 242, 254, 0.55);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55);
-      color: #060a14;
-      font-weight: 700;
-    }
-    .btn-indigo {
-      background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);
-      border-color: rgba(199, 210, 254, 0.45);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
-      color: #ffffff;
-      font-weight: 700;
+    .btn-countdown:hover { filter: brightness(1.08); }
+
+    /* Container */
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 18px;
     }
 
-    .inp {
-      width: 100%;
-      border: 1px solid rgba(56, 189, 248, 0.22);
-      background: rgba(8, 14, 28, 0.88);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
-      border-radius: 13px;
-      padding: 10px 13px;
-      font-size: 13px;
-      color: #f1f5f9;
-      outline: none;
-    }
-    .inp::placeholder { color: #64748b; }
-    .inp:focus {
-      border-color: rgba(56, 189, 248, 0.62);
-      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.16);
+    /* Status & Search Bar */
+    .toolbar {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 18px;
     }
 
-    .modal {
-      position: fixed;
-      inset: 0;
-      z-index: 60;
+    .search-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .search-box {
+      flex: 1;
+      min-width: 240px;
       display: flex;
       align-items: center;
-      justify-content: center;
-      background: rgba(4, 8, 18, 0.78);
-      padding: 1rem;
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      opacity: 0;
-      visibility: hidden;
-      pointer-events: none;
-      transition: opacity calc(0.22s * var(--hz-scale)) ease, visibility calc(0.22s * var(--hz-scale)) ease;
-    }
-    .modal.open {
-      opacity: 1;
-      visibility: visible;
-      pointer-events: auto;
-    }
-    .box {
-      width: 100%;
-      max-width: 28rem;
-      max-height: 88dvh;
-      overflow-y: auto;
-      -webkit-overflow-scrolling: touch;
-      border-radius: 24px;
-      background: linear-gradient(160deg, rgba(19, 32, 56, 0.94) 0%, rgba(10, 17, 32, 0.92) 100%);
-      border: 1px solid rgba(56, 189, 248, 0.28);
-      box-shadow:
-        inset 0 1px 0 0 rgba(255, 255, 255, 0.24),
-        inset 0 0 0 1px rgba(186, 230, 253, 0.08),
-        0 20px 44px -8px rgba(37, 99, 235, 0.30),
-        0 8px 24px rgba(0, 0, 0, 0.58);
-      padding: 1.25rem;
-      transform: translate3d(0, 14px, 0) scale3d(0.97, 0.97, 1);
-      transition: transform calc(0.28s * var(--hz-scale)) cubic-bezier(0.16, 1, 0.3, 1);
-    }
-    .modal.open .box {
-      transform: translate3d(0, 0, 0) scale3d(1, 1, 1);
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 4px 6px 4px 12px;
+      gap: 8px;
+      transition: border-color 0.18s ease;
     }
 
-    .reader-body {
-      font-size: var(--reader-size);
-      line-height: 1.82;
+    .search-box:focus-within {
+      border-color: var(--cyan);
+      box-shadow: 0 0 0 3px rgba(6, 182, 212, 0.15);
+    }
+
+    .search-box input {
+      width: 100%;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: var(--text);
+      font-size: 0.92rem;
+      padding: 6px 0;
+    }
+
+    .clear-search-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      cursor: pointer;
+      padding: 4px 6px;
+      font-size: 0.85rem;
+      display: none;
+    }
+    .clear-search-btn.visible { display: inline-block; }
+    .clear-search-btn:hover { color: var(--text); }
+
+    .sync-status {
+      font-size: 0.8rem;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
+      padding: 8px 12px;
+      border-radius: 12px;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--green);
+      display: inline-block;
+    }
+    .dot.syncing { background: var(--amber); animation: pulse 1s infinite; }
+    .dot.error { background: var(--danger); }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.85); }
+    }
+
+    /* Online Search Banner */
+    .online-banner {
+      display: none;
+      background: linear-gradient(135deg, rgba(8, 145, 178, 0.16), rgba(99, 102, 241, 0.16));
+      border: 1px solid rgba(6, 182, 212, 0.45);
+      border-radius: 12px;
+      padding: 10px 14px;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 0.85rem;
+    }
+    .online-banner.active { display: flex; }
+    .online-banner-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Category Tabs */
+    .tabs {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      scrollbar-width: none;
+    }
+    .tabs::-webkit-scrollbar { display: none; }
+
+    .tab {
+      white-space: nowrap;
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg-soft);
+      color: var(--muted);
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .tab:hover { color: var(--text); border-color: #3d4d70; }
+    .tab.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    /* Source Filter Chips */
+    .source-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .source-chip {
+      font-size: 0.76rem;
+      padding: 4px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .source-chip.active {
+      border-color: var(--cyan);
+      color: #cffafe;
+      background: rgba(6, 182, 212, 0.14);
+    }
+
+    /* Stats Row */
+    .stats-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    /* News Grid */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-2px);
+      border-color: #3d4e73;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.35);
+    }
+
+    .card.is-online-hit {
+      border-color: rgba(6, 182, 212, 0.55);
+    }
+
+    .card-thumb {
+      width: 100%;
+      height: 165px;
+      object-fit: cover;
+      background: linear-gradient(135deg, #1e2638, #141926);
+      display: block;
+    }
+
+    .card-body {
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      gap: 10px;
+    }
+
+    .card-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    .badge-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 0.72rem;
+      background: rgba(99, 102, 241, 0.18);
+      color: #a5b4fc;
+      border: 1px solid rgba(99, 102, 241, 0.3);
+    }
+    .badge.music {
+      background: rgba(236, 72, 153, 0.16);
+      color: #f9a8d4;
+      border-color: rgba(236, 72, 153, 0.3);
+    }
+    .badge.voice {
+      background: rgba(6, 182, 212, 0.16);
+      color: #67e8f9;
+      border-color: rgba(6, 182, 212, 0.3);
+    }
+    .badge.online {
+      background: rgba(16, 185, 129, 0.2);
+      color: #6ee7b7;
+      border-color: rgba(16, 185, 129, 0.45);
+    }
+
+    .card-title {
+      font-size: 1rem;
+      font-weight: 700;
+      line-height: 1.45;
+      color: var(--text);
+    }
+
+    .card-title a:hover {
+      color: #a5b4fc;
+      text-decoration: underline;
+    }
+
+    .card-desc {
+      font-size: 0.85rem;
+      color: var(--muted);
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      flex: 1;
+    }
+
+    .card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+      margin-top: auto;
+    }
+
+    .card-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .icon-btn {
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 5px 9px;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .icon-btn:hover { color: var(--text); border-color: #465880; }
+    .icon-btn.bookmarked {
+      color: #fbbf24;
+      border-color: rgba(251, 191, 36, 0.45);
+      background: rgba(251, 191, 36, 0.12);
+    }
+
+    .read-link {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #a5b4fc;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .read-link:hover { color: #c7d2fe; }
+
+    /* Empty / Error Box */
+    .empty-state {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 46px 20px;
+      background: var(--card);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius);
+      color: var(--muted);
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 8, 15, 0.78);
+      backdrop-filter: blur(6px);
+      z-index: 60;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      width: 100%;
+      max-width: 640px;
+      max-height: 86vh;
+      overflow-y: auto;
+      padding: 20px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .modal-header h2 { font-size: 1.08rem; }
+
+    .feed-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 10px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin-bottom: 8px;
+      font-size: 0.84rem;
+    }
+
+    .feed-item-info { overflow: hidden; }
+    .feed-item-info strong { display: block; color: var(--text); }
+    .feed-item-info span {
+      display: block;
+      color: var(--muted);
+      font-size: 0.75rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .form-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+
+    .form-row input, .form-row select {
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 8px 10px;
+      border-radius: 9px;
+      font-size: 0.85rem;
+    }
+
+    .summary-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      font-size: 0.9rem;
+      line-height: 1.7;
+      white-space: pre-wrap;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #1e293b;
+      color: #f8fafc;
+      border: 1px solid #334155;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      z-index: 80;
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: all 0.22s ease;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    @media (max-width: 640px) {
+      .grid { grid-template-columns: 1fr; }
+      .header-inner { padding: 12px 14px; }
+      .btn-online { width: 100%; justify-content: center; }
     }
   </style>
 </head>
-<body class="min-h-[100dvh] text-slate-100 antialiased">
-  <div class="ambient-bg" aria-hidden="true"></div>
+<body>
 
-  <!-- 懸浮 Toast 通知膠囊 -->
-  <div id="toastCapsule" role="status" aria-live="polite">
-    <div class="mag-glass flex items-center gap-2 rounded-full px-4 py-2 text-xs font-semibold text-slate-100">
-      <span id="toastDot" class="h-2 w-2 shrink-0 rounded-full bg-sky-400 shadow-[0_0_8px_rgba(56,189,248,0.9)]"></span>
-      <span id="toastText" class="truncate">已儲存設定</span>
-    </div>
-  </div>
-
-  <!-- 懸浮毛玻璃頂部導覽列 -->
-  <header id="mainHeader" class="glass-header sticky top-0 z-40">
-    <div class="mx-auto max-w-4xl px-3.5 pt-2.5 pb-2.5">
-      <div class="flex items-center justify-between gap-2">
-        <div class="flex min-w-0 items-center gap-2">
-          <span id="netDot" class="h-2 w-2 shrink-0 rounded-full bg-sky-400 shadow-[0_0_8px_rgba(56,189,248,0.85)]"></span>
-          <h1 id="headerTitle" class="title-balance truncate text-base font-extrabold tracking-tight text-slate-50">新聞</h1>
-          <span id="fpsBadge" class="tabular rounded-full border border-sky-300/25 bg-sky-500/15 px-2 py-0.5 text-[10.5px] font-bold text-sky-200">-- Hz</span>
-        </div>
-
-        <div class="flex shrink-0 items-center gap-1.5">
-          <button id="gBtn" class="btn tactile">
-            <img id="gAva" class="hidden h-4 w-4 rounded-full object-cover" referrerpolicy="no-referrer" alt="" />
-            <span id="gTxt">Google 登入</span>
-          </button>
-          <button id="reloadBtn" class="tactile flex h-8 w-8 items-center justify-center rounded-full border border-sky-300/15 bg-sky-500/10 text-slate-200 shadow-[inset_0_1px_0_rgba(255,255,255,0.16)]" title="重新同步">
-            <svg id="reloadIco" class="h-3.5 w-3.5 transition-transform duration-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
-          </button>
-          <button id="settingsBtn" class="tactile flex h-8 w-8 items-center justify-center rounded-full border border-sky-300/15 bg-sky-500/10 text-slate-200 shadow-[inset_0_1px_0_rgba(255,255,255,0.16)]" title="設定">
-            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-          </button>
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-logo">ACG</div>
+        <div class="brand-title">
+          <h1>ACG × J-POP 速報</h1>
+          <p>動漫・聲優・演唱會即時情報聚合站</p>
         </div>
       </div>
 
-      <!-- 主導覽分頁列 -->
-      <nav id="mainTabs" class="no-sb mt-2.5 flex gap-1.5 overflow-x-auto pr-2"></nav>
+      <div class="header-actions">
+        <a href="./otaku-countdown/" class="btn btn-countdown">⏳ 活動・演唱會倒數</a>
+        <button id="bookmarkViewBtn" class="btn">★ 我的收藏 (<span id="bookmarkCount">0</span>)</button>
+        <button id="syncBtn" class="btn btn-primary">↻ 立即同步</button>
+        <button id="settingsBtn" class="btn">⚙️ 來源管理</button>
+      </div>
     </div>
   </header>
 
-  <!-- 新聞與情報列表視圖 -->
-  <main id="newsView" class="view-layer mx-auto max-w-4xl px-3.5 pt-3.5 pb-28">
-    <!-- 月份篩選列 -->
-    <div class="month-dock mb-3.5 flex items-center gap-2 rounded-2xl px-3 py-2">
-      <span class="shrink-0 text-[11px] font-bold tracking-wider text-sky-300/90 uppercase">MONTH</span>
-      <div id="monthBar" class="no-sb flex flex-1 items-center gap-1.5 overflow-x-auto"></div>
-    </div>
-
-    <!-- 搜尋列與統計資訊 -->
-    <div class="mb-3.5 flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
-      <div class="relative flex-1">
-        <input id="searchInput" type="search" placeholder="搜尋動漫、J-POP、聲優或演唱會情報..." class="inp h-9 rounded-full pl-9 pr-4 text-xs" />
-        <svg class="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-sky-300/70" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+  <main class="container">
+    <section class="toolbar">
+      <div class="search-row">
+        <div class="search-box">
+          <span>🔍</span>
+          <input id="searchInput" type="search" placeholder="輸入關鍵字即時篩選，或按 Enter / 點擊右側按鈕連網搜尋..." />
+          <button id="clearSearchBtn" class="clear-search-btn" title="清除搜尋">✕</button>
+          <button id="onlineSearchBtn" class="btn btn-online" title="直接連網搜尋 Google News 繁中＋日文最新情報">🌐 線上搜尋</button>
+        </div>
+        <div class="sync-status">
+          <span id="statusDot" class="dot"></span>
+          <span id="statusText">準備就緒</span>
+        </div>
       </div>
-      <div id="statusLine" class="shrink-0 text-right text-[11.5px] font-medium text-sky-200/75">同步情報中...</div>
+
+      <!-- Online Search Result Banner -->
+      <div id="onlineBanner" class="online-banner">
+        <div>
+          <span>🌐 目前顯示「<strong id="onlineQueryLabel"></strong>」的線上即時搜尋結果（共 <strong id="onlineHitCount">0</strong> 筆）</span>
+        </div>
+        <div class="online-banner-actions">
+          <button id="subscribeOnlineQueryBtn" class="btn" style="padding:5px 10px; font-size:0.78rem; border-color:var(--cyan); color:#cffafe;">＋ 存為長期 RSS 訂閱</button>
+          <button id="exitOnlineSearchBtn" class="btn" style="padding:5px 10px; font-size:0.78rem;">返回全部快報</button>
+        </div>
+      </div>
+
+      <div class="tabs" id="categoryTabs">
+        <button class="tab active" data-cat="all">全部情報</button>
+        <button class="tab" data-cat="anime">全部動漫</button>
+        <button class="tab" data-cat="voice">聲優・Vtuber</button>
+        <button class="tab" data-cat="music">音樂・演唱會</button>
+      </div>
+
+      <div class="source-bar" id="sourceFilterBar"></div>
+    </section>
+
+    <div class="stats-bar">
+      <span id="resultCountText">載入情報中...</span>
+      <span>💡 提示：輸入關鍵字後按 <strong>Enter</strong> 或點 <strong>「🌐 線上搜尋」</strong> 可即時全網檢索最新情報</span>
     </div>
 
-    <div id="articleGrid" class="grid gap-3.5 md:grid-cols-2"></div>
+    <section class="grid" id="newsGrid"></section>
   </main>
 
-  <!-- 整合工具分頁（常駐 GPU 圖層，零重排切換） -->
-  <section id="toolView" class="view-layer view-hidden fixed inset-0 z-30 bg-[#060a14]">
-    <iframe id="toolFrame" title="ACG & J-POP 倒數站" class="h-full w-full border-0"></iframe>
-  </section>
-
-  <!-- 閱讀器彈窗 -->
-  <div id="readerModal" class="modal">
-    <div class="box max-w-2xl">
-      <div class="mb-3 flex items-center justify-between gap-2 border-b border-sky-300/15 pb-3">
-        <div class="flex items-center gap-1.5">
-          <span id="rdCat" class="rounded-full px-2.5 py-0.5 text-[11px] font-bold"></span>
-          <span id="rdSource" class="truncate text-xs font-medium text-sky-200/80"></span>
-        </div>
-        <div class="flex items-center gap-1.5">
-          <button id="rdFontBtn" class="btn tactile text-[11px]">字級 A±</button>
-          <button id="rdSaveBtn" class="btn tactile text-[11px]">☆ 收藏</button>
-          <button onclick="ui('readerModal',0)" class="tactile flex h-7 w-7 items-center justify-center rounded-full border border-white/10 bg-white/10 text-slate-200">✕</button>
-        </div>
+  <!-- Feed Management Modal -->
+  <div class="modal-backdrop" id="settingsModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>⚙️ RSS 情報來源與線上關鍵字訂閱</h2>
+        <button class="btn" id="closeSettingsBtn">✕ 關閉</button>
       </div>
-      <h2 id="rdTitle" class="title-balance text-lg font-extrabold leading-snug text-slate-50"></h2>
-      <p id="rdMeta" class="mt-1.5 text-xs text-sky-200/70"></p>
-      <div id="rdBody" class="reader-body mt-4 space-y-3 text-slate-200"></div>
-      <div class="mt-5 flex items-center justify-between border-t border-sky-300/15 pt-3.5">
-        <span id="rdOfflineTag" class="text-[11px] text-sky-300/80"></span>
-        <a id="rdExtLink" href="#" target="_blank" rel="noopener" class="btn btn-blue tactile">前往原始網頁 ↗</a>
+      <p style="font-size:0.82rem; color:var(--muted); margin-bottom:10px;">
+        系統已內建高穩定度繁中與日文動漫、聲優、J-POP 情報源，並自動保存於本機瀏覽器。你也可以新增自訂 RSS 網址或直接輸入關鍵字建立線上訂閱：
+      </p>
+      <div id="feedListContainer"></div>
+
+      <div class="form-row">
+        <input id="newFeedName" type="text" placeholder="顯示名稱（例：YOASOBI 情報）" style="flex:1; min-width:140px;" />
+        <select id="newFeedCat">
+          <option value="anime">全部動漫</option>
+          <option value="voice">聲優・Vtuber</option>
+          <option value="music">音樂・演唱會</option>
+        </select>
+        <input id="newFeedUrl" type="text" placeholder="貼上 RSS 網址，或直接輸入搜尋關鍵字" style="flex:2; min-width:210px;" />
+        <button id="addFeedBtn" class="btn btn-primary">＋ 新增來源</button>
+      </div>
+
+      <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-top:16px; padding-top:12px; border-top:1px solid var(--border);">
+        <button id="resetFeedsBtn" class="btn" style="color:#fca5a5;">還原預設來源</button>
+        <div style="display:flex; gap:8px;">
+          <button id="exportDataBtn" class="btn">匯出備份</button>
+          <button id="importDataBtn" class="btn">匯入備份</button>
+          <input id="importFileInput" type="file" accept=".json" style="display:none;" />
+        </div>
       </div>
     </div>
   </div>
 
-  <!-- 設定彈窗 -->
-  <div id="settingsModal" class="modal">
-    <div class="box text-xs">
-      <div class="mb-3.5 flex items-center justify-between">
-        <h3 class="title-balance text-sm font-extrabold text-slate-50">設定與訂閱管理</h3>
-        <div class="flex items-center gap-1.5">
-          <button type="button" id="syncNowBtn" class="btn btn-sky tactile">↻ 雲端同步</button>
-          <button type="button" onclick="ui('settingsModal',0)" class="tactile flex h-7 w-7 items-center justify-center rounded-full border border-white/10 bg-white/10 text-slate-200">✕</button>
-        </div>
+  <!-- Quick Summary / Reader Modal -->
+  <div class="modal-backdrop" id="summaryModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="summaryModalTitle">情報速讀與重點整理</h2>
+        <button class="btn" id="closeSummaryBtn">✕ 關閉</button>
       </div>
-
-      <div class="rounded-2xl border border-sky-400/20 bg-sky-950/35 p-3.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.12)]">
-        <h4 class="mb-3 text-[12px] font-bold text-sky-200">App 偏好設定（自動跨裝置同步）</h4>
-        <div class="space-y-2.5">
-          <div class="grid grid-cols-[118px_1fr] items-center gap-2">
-            <label for="prefTitle" class="font-medium text-slate-200">App 顯示標題</label>
-            <input id="prefTitle" type="text" class="inp py-2 text-xs" placeholder="新聞" />
-          </div>
-          <div class="grid grid-cols-[118px_1fr] items-center gap-2">
-            <label for="prefToolName" class="font-medium text-slate-200">整合工具分頁名稱</label>
-            <input id="prefToolName" type="text" class="inp py-2 text-xs" placeholder="ACG倒數" />
-          </div>
-          <div class="grid grid-cols-[118px_1fr] items-center gap-2">
-            <label for="prefDefaultTab" class="font-medium text-slate-200">預設開啟分頁</label>
-            <select id="prefDefaultTab" class="inp py-2 text-xs">
-              <option value="all">全部情報</option>
-              <option value="anime">日本動漫</option>
-              <option value="jpop">J-POP</option>
-              <option value="tool">ACG倒數</option>
-              <option value="saved">已收藏</option>
-            </select>
-          </div>
-          <div class="grid grid-cols-[118px_1fr] items-center gap-2">
-            <label for="prefFontSize" class="font-medium text-slate-200">閱讀器預設字級</label>
-            <select id="prefFontSize" class="inp py-2 text-xs">
-              <option value="0.88rem">精巧（0.88rem）</option>
-              <option value="0.96rem">標準（0.96rem）</option>
-              <option value="1.06rem">舒適（1.06rem）</option>
-              <option value="1.16rem">特大（1.16rem）</option>
-            </select>
-          </div>
-          <div class="flex items-center justify-between pt-1">
-            <span class="font-medium text-slate-200">收藏時自動下載離線全文</span>
-            <button type="button" id="prefAutoOffline" role="switch" aria-checked="true" class="tactile relative h-7 w-12 rounded-full bg-gradient-to-r from-sky-400 to-blue-600 p-0.5">
-              <span id="prefAutoOfflineKnob" class="block h-6 w-6 translate-x-5 rounded-full bg-white shadow transition-transform"></span>
-            </button>
-          </div>
-        </div>
-      </div>
-
-      <div class="mt-4">
-        <div class="mb-2.5 flex items-center justify-between">
-          <h4 class="text-[12.5px] font-bold text-slate-100">RSS 訂閱來源</h4>
-          <button type="button" id="rstFeed" class="btn tactile">恢復預設</button>
-        </div>
-
-        <form id="addFeedForm" class="space-y-2">
-          <select id="newFeedCat" class="inp">
-            <option value="anime">日本動漫</option>
-            <option value="jpop">J-POP</option>
-          </select>
-          <input id="newFeedName" type="text" required placeholder="來源名稱（例：巴哈姆特 GNN）" class="inp" />
-          <input id="newFeedUrl" type="url" required placeholder="貼上 RSS 網址 (https://...)" class="inp" />
-          <button type="submit" class="btn-blue tactile mt-1 flex h-10 w-full items-center justify-center rounded-full text-[13px]">
-            ＋ 新增訂閱來源
-          </button>
-        </form>
-
-        <ul id="rssList" class="mt-3 max-h-[210px] space-y-2 overflow-y-auto pr-0.5"></ul>
-      </div>
-
-      <div class="mt-4 grid grid-cols-2 gap-2 border-t border-sky-300/15 pt-3.5">
-        <button type="button" id="convertPngBtn" class="btn tactile h-9 justify-center text-[11.5px]">🖼️ 轉檔 512×512 PNG</button>
-        <button type="button" id="genPngBtn" class="btn btn-sky tactile h-9 justify-center text-[11.5px]">✨ 產生預設 PNG</button>
-        <input id="pngFileIn" type="file" accept="image/*" class="hidden" />
+      <div id="summaryModalBody" class="summary-box"></div>
+      <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:14px;">
+        <button id="copySummaryBtn" class="btn">📋 複製內容</button>
+        <a id="summaryOriginalLink" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-primary">前往原始報導 ↗</a>
       </div>
     </div>
   </div>
 
-  <script type="module">
-    navigator.serviceWorker?.register("./sw.js").then((reg) => reg.update().catch(() => {})).catch(() => {});
-    navigator.storage?.persist?.().catch(() => {});
+  <div id="toast" class="toast"></div>
 
-    const $ = (id) => document.getElementById(id);
-    const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-    const ui = (id, s) => $(id).classList.toggle("open", !!s);
-    window.ui = ui;
-
-    /* 120Hz / 手機最高更新率自適應引擎 */
-    let detectedHz = 60;
-    (() => {
-      let samples = [];
-      let prev = performance.now();
-      let lastBadgeUpdate = 0;
-
-      const snapHz = (raw) => {
-        if (raw >= 112) return 120;
-        if (raw >= 84) return 90;
-        if (raw >= 70) return 75;
-        return 60;
-      };
-
-      const step = (now) => {
-        const dt = now - prev;
-        prev = now;
-        if (dt > 4 && dt < 50 && !document.hidden) {
-          samples.push(1000 / dt);
-          if (samples.length > 36) samples.shift();
-          if (now - lastBadgeUpdate >= 650 && samples.length >= 8) {
-            lastBadgeUpdate = now;
-            const sorted = [...samples].sort((a, b) => a - b);
-            const p75 = sorted[Math.floor(sorted.length * 0.75)];
-            const nextHz = snapHz(p75);
-            if (nextHz !== detectedHz) {
-              detectedHz = nextHz;
-              const scale = detectedHz >= 120 ? "0.86" : detectedHz >= 90 ? "0.92" : "1";
-              document.documentElement.style.setProperty("--hz-scale", scale);
-              try {
-                $("toolFrame")?.contentWindow?.postMessage({ type: "SET_HZ_SCALE", hz: detectedHz, scale }, "*");
-              } catch {}
-            }
-            $("fpsBadge").textContent = `${detectedHz} Hz`;
-          }
-        }
-        requestAnimationFrame(step);
-      };
-      requestAnimationFrame(step);
-    })();
-
-    /* 懸浮 Toast 通知膠囊 */
-    let toastTimer = null;
-    function showToast(text, tone = "blue") {
-      const cap = $("toastCapsule");
-      const dot = $("toastDot");
-      const lbl = $("toastText");
-      if (!cap || !lbl) return;
-
-      const dots = {
-        blue: "bg-sky-400 shadow-[0_0_8px_rgba(56,189,248,0.9)]",
-        cobalt: "bg-blue-400 shadow-[0_0_8px_rgba(96,165,250,0.9)]",
-        indigo: "bg-indigo-400 shadow-[0_0_8px_rgba(129,140,248,0.9)]"
-      };
-      dot.className = `h-2 w-2 shrink-0 rounded-full ${dots[tone] || dots.blue}`;
-      lbl.textContent = text;
-
-      cap.classList.remove("show");
-      void cap.offsetWidth;
-      cap.classList.add("show");
-
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => cap.classList.remove("show"), 2500);
-    }
-
-    const SRC_KEY = "custom_rss_sources_v1";
-    const SRC_META_KEY = "rss_source_meta_v1";
-    const ARTICLES_KEY = "cached_articles_v2";
-    const SAVED_KEY = "saved_articles_v1";
-    const FULLTEXT_KEY = "offline_fulltext_v1";
-    const PREFS_KEY = "otaku_app_prefs_v1";
-    const PROXY_AFFINITY_KEY = "rss_proxy_affinity_v1";
-
-    const DEFAULT_PREFS = {
-      appTitle: "新聞",
-      toolTabName: "ACG倒數",
-      defaultTab: "all",
-      readerFontSize: "0.96rem",
-      autoOffline: true
+  <script>
+    const STORAGE_KEYS = {
+      FEEDS: 'acg_jpop_feeds_v3',
+      ARTICLES: 'acg_jpop_articles_cache_v3',
+      BOOKMARKS: 'acg_jpop_bookmarks_v3',
+      LAST_SYNC: 'acg_jpop_last_sync_v3'
     };
 
-    const DEFAULT_SOURCES = [
-      { id: "gnn-acg", category: "anime", name: "巴哈姆特 GNN", url: "https://gnn.gamer.com.tw/rss.xml" },
-      { id: "ann-news", category: "anime", name: "Anime News Network", url: "https://www.animenewsnetwork.com/all/rss.xml" },
-      { id: "tw-cosplay", category: "anime", name: "台灣 Cosplay 場次", url: "https://news.google.com/rss/search?q=台灣+Cosplay+場次+OR+CWT+OR+開拓動漫祭&hl=zh-TW&gl=TW&ceid=TW:zh-Hant" },
-      { id: "natalie-music", category: "jpop", name: "音楽ナタリー", url: "https://natalie.mu/music/feed/news" },
-      { id: "jpop-tw", category: "jpop", name: "J-POP 演唱會情報", url: "https://news.google.com/rss/search?q=日本歌手+演唱會+OR+新曲+OR+J-POP&hl=zh-TW&gl=TW&ceid=TW:zh-Hant" }
+    const DEFAULT_FEEDS = [
+      {
+        id: 'gn-anime-tw',
+        name: 'Google 動漫新番速報',
+        category: 'anime',
+        url: 'https://news.google.com/rss/search?q=%E5%8B%95%E6%BC%AB+OR+%E6%96%B0%E7%95%AA+OR+%E5%8A%87%E5%A0%B4%E7%89%88&hl=zh-TW&gl=TW&ceid=TW:zh-Hant',
+        enabled: true
+      },
+      {
+        id: 'gn-jpop-tw',
+        name: 'J-POP・日本演唱會情報',
+        category: 'music',
+        url: 'https://news.google.com/rss/search?q=J-POP+OR+%E6%97%A5%E6%9C%AC%E6%BC%94%E5%94%B1%E6%9C%83+OR+%E5%8B%95%E6%BC%AB%E6%AD%8C&hl=zh-TW&gl=TW&ceid=TW:zh-Hant',
+        enabled: true
+      },
+      {
+        id: 'gn-voice-tw',
+        name: '聲優・Vtuber 動態',
+        category: 'voice',
+        url: 'https://news.google.com/rss/search?q=%E8%81%B2%E5%84%AA+OR+Vtuber+OR+Hololive&hl=zh-TW&gl=TW&ceid=TW:zh-Hant',
+        enabled: true
+      },
+      {
+        id: 'natalie-comic',
+        name: 'コミックナタリー (Comic Natalie)',
+        category: 'anime',
+        url: 'https://natalie.mu/comic/feed/news',
+        enabled: true
+      },
+      {
+        id: 'natalie-music',
+        name: '音楽ナタリー (Music Natalie)',
+        category: 'music',
+        url: 'https://natalie.mu/music/feed/news',
+        enabled: true
+      },
+      {
+        id: 'gn-seiyuu-jp',
+        name: '声優・アニメ音楽 (JP)',
+        category: 'voice',
+        url: 'https://news.google.com/rss/search?q=%E5%A3%B0%E5%84%AA+%E3%82%A2%E3%83%8B%E3%83%A1+%E3%83%A9%E3%82%A4%E3%83%96&hl=ja&gl=JP&ceid=JP:ja',
+        enabled: true
+      }
     ];
 
-    const readJson = (k, fb) => { try { const v = localStorage.getItem(k); return v !== null ? JSON.parse(v) : fb; } catch { return fb; } };
-    const writeJson = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
-    const normalizeCat = (c) => (c === "cosplay" ? "anime" : c);
-    const normUrlKey = (u) => String(u || "").trim().replace(/^http:\/\//i, "https://").replace(/\/+$/, "").toLowerCase();
-
-    function dedupeSources(list) {
-      const seen = new Set();
-      const out = [];
-      for (const s of list || []) {
-        if (!s?.url) continue;
-        const k = normUrlKey(s.url);
-        if (seen.has(k)) continue;
-        seen.add(k);
-        out.push({ ...s, category: normalizeCat(s.category) });
+    const SEED_ARTICLES = [
+      {
+        id: 'seed-1',
+        title: '歡迎使用 ACG × J-POP 速報！輸入關鍵字按 Enter 或點「🌐 線上搜尋」可即時連網檢索',
+        link: 'https://natalie.mu/comic',
+        pubDate: new Date().toISOString(),
+        sourceId: 'gn-anime-tw',
+        sourceName: '系統即時導覽',
+        category: 'anime',
+        description: '本網站支援本地快取秒開與全網即時搜尋。在上方搜尋框輸入任何作品、聲優或歌手名稱，點擊「🌐 線上搜尋」即可直接抓取最新新聞並一鍵加入訂閱！',
+        image: ''
       }
-      return out;
-    }
+    ];
 
-    const getSources = () => {
-      const arr = readJson(SRC_KEY, null);
-      return Array.isArray(arr) ? dedupeSources(arr) : [...DEFAULT_SOURCES];
+    let feeds = loadJSON(STORAGE_KEYS.FEEDS, DEFAULT_FEEDS);
+    let articles = loadJSON(STORAGE_KEYS.ARTICLES, SEED_ARTICLES);
+    let bookmarks = loadJSON(STORAGE_KEYS.BOOKMARKS, []);
+    let onlineResults = [];
+    let activeOnlineQuery = '';
+
+    let state = {
+      category: 'all',
+      sourceId: 'all',
+      query: '',
+      onlyBookmarks: false,
+      isSyncing: false,
+      isOnlineSearching: false
     };
-    const getSrcMeta = () => readJson(SRC_META_KEY, { updatedAt: 0, deletedIds: [] });
 
-    function normalizeArticleList(raw, lookupPool = []) {
-      if (!raw) return [];
-      let arr = [];
-      if (Array.isArray(raw)) {
-        arr = raw;
-      } else if (typeof raw === "object") {
-        if (Array.isArray(raw.items)) arr = raw.items;
-        else if (Array.isArray(raw.bookmarks)) arr = raw.bookmarks;
-        else if (Array.isArray(raw.saved)) arr = raw.saved;
-        else if (Array.isArray(raw.articles)) arr = raw.articles;
-        else arr = Object.entries(raw).map(([k, v]) => (v && typeof v === "object" ? { id: v.id || k, ...v } : { id: k, link: k }));
-      }
+    const newsGrid = document.getElementById('newsGrid');
+    const searchInput = document.getElementById('searchInput');
+    const clearSearchBtn = document.getElementById('clearSearchBtn');
+    const onlineSearchBtn = document.getElementById('onlineSearchBtn');
+    const onlineBanner = document.getElementById('onlineBanner');
+    const onlineQueryLabel = document.getElementById('onlineQueryLabel');
+    const onlineHitCount = document.getElementById('onlineHitCount');
+    const statusDot = document.getElementById('statusDot');
+    const statusText = document.getElementById('statusText');
+    const resultCountText = document.getElementById('resultCountText');
+    const bookmarkCountEl = document.getElementById('bookmarkCount');
+    const sourceFilterBar = document.getElementById('sourceFilterBar');
 
-      const lookup = new Map();
-      lookupPool.forEach((a) => {
-        if (!a) return;
-        if (a.id) lookup.set(a.id, a);
-        if (a.link) lookup.set(a.link, a);
-      });
-
-      return arr
-        .map((item) => {
-          if (typeof item === "string") {
-            const hit = lookup.get(item);
-            return hit
-              ? { ...hit, savedAt: hit.savedAt || Date.now() }
-              : { id: item, link: item, title: item, category: "anime", savedAt: Date.now() };
-          }
-          if (!item || typeof item !== "object") return null;
-          const id = item.id || item.link || item.url || item.title;
-          if (!id) return null;
-          const hit = lookup.get(id) || lookup.get(item.link);
-          const merged = { ...(hit || {}), ...item };
-          return {
-            ...merged,
-            id,
-            title: merged.title || merged.name || merged.link || id,
-            link: merged.link || merged.url || (String(id).startsWith("http") ? id : ""),
-            category: normalizeCat(merged.category || "anime"),
-            ts: merged.ts || Date.parse(merged.pubDate || merged.publishedAt || "") || merged.savedAt || Date.now(),
-            savedAt: merged.savedAt || Date.now()
-          };
-        })
-        .filter((x) => x && x.title);
-    }
-
-    function mergeSavedArticles(...lists) {
-      const map = new Map();
-      lists.flat().forEach((it) => {
-        if (!it?.title) return;
-        const key = it.link || it.id || it.title;
-        const prev = map.get(key);
-        if (!prev || (it.savedAt || 0) >= (prev.savedAt || 0)) {
-          map.set(key, { ...prev, ...it, id: it.id || key, category: normalizeCat(it.category || "anime") });
-        }
-      });
-      return [...map.values()].sort((a, b) => (b.savedAt || b.ts || 0) - (a.savedAt || a.ts || 0));
-    }
-
-    function loadAllLocalSaved(cachedPool) {
-      const candidateKeys = [
-        SAVED_KEY,
-        "bookmarked_articles_v1",
-        "bookmarks_v1",
-        "bookmarks",
-        "otaku_bookmarks_v1",
-        "otaku_saved_v1",
-        "saved_news_v1",
-        "favorites_v1",
-        "read_later_v1"
-      ];
+    function loadJSON(key, fallback) {
       try {
-        for (let i = 0; i < localStorage.length; i++) {
-          const k = localStorage.key(i);
-          if (!k || candidateKeys.includes(k)) continue;
-          if (/otaku_v4|cached_articles|custom_rss|rss_source|app_prefs|live_cache|tool_meta|fulltext|proxy_affinity/i.test(k)) continue;
-          if (/save|bookmark|fav|star|keep|later/i.test(k)) candidateKeys.push(k);
-        }
-      } catch {}
-
-      const recovered = candidateKeys.flatMap((k) => normalizeArticleList(readJson(k, null), cachedPool));
-      return mergeSavedArticles(recovered);
-    }
-
-    let prefs = { ...DEFAULT_PREFS, ...readJson(PREFS_KEY, {}) };
-    let articles = normalizeArticleList(readJson(ARTICLES_KEY, []));
-    let savedArticles = loadAllLocalSaved(articles);
-    if (savedArticles.length) writeJson(SAVED_KEY, savedArticles);
-
-    let fulltextCache = readJson(FULLTEXT_KEY, {});
-    let proxyAffinity = readJson(PROXY_AFFINITY_KEY, {});
-    let activeTab = prefs.defaultTab || "all";
-    let activeMonth = "all";
-    let searchQuery = "";
-    let isLoading = articles.length === 0;
-    let editingFeedIdx = -1;
-    let currentReaderArt = null;
-    let fbUser = null, fb = null, loggingIn = false;
-    let activeSyncToken = 0;
-
-    function syncEmbedOffset() {
-      const h = $("mainHeader")?.offsetHeight || 96;
-      const frame = $("toolFrame");
-      if (frame?.contentWindow) {
-        try { frame.contentWindow.postMessage({ type: "SET_TOP_OFFSET", height: h }, "*"); } catch {}
-      }
-    }
-    if (window.ResizeObserver && $("mainHeader")) {
-      new ResizeObserver(syncEmbedOffset).observe($("mainHeader"));
-    }
-    window.addEventListener("resize", syncEmbedOffset);
-
-    function applyPrefsToUI() {
-      document.documentElement.style.setProperty("--reader-size", prefs.readerFontSize || "0.96rem");
-      $("headerTitle").textContent = prefs.appTitle || "新聞";
-      document.title = `${prefs.appTitle || "ACG × J-POP 速報"}`;
-      $("prefTitle").value = prefs.appTitle || "新聞";
-      $("prefToolName").value = prefs.toolTabName || "ACG倒數";
-      $("prefDefaultTab").value = prefs.defaultTab || "all";
-      $("prefFontSize").value = prefs.readerFontSize || "0.96rem";
-      const on = Boolean(prefs.autoOffline);
-      $("prefAutoOffline").setAttribute("aria-checked", String(on));
-      $("prefAutoOffline").className = on
-        ? "tactile relative h-7 w-12 rounded-full bg-gradient-to-r from-sky-400 to-blue-600 p-0.5"
-        : "tactile relative h-7 w-12 rounded-full bg-slate-700/80 p-0.5";
-      $("prefAutoOfflineKnob").style.transform = on ? "translate3d(20px, 0, 0)" : "translate3d(0, 0, 0)";
-    }
-
-    function savePrefs(pushCloud = true) {
-      prefs.updatedAt = Date.now();
-      writeJson(PREFS_KEY, prefs);
-      applyPrefsToUI();
-      renderTabs();
-      if (pushCloud && fbUser && fb) {
-        fb.setDoc(fb.doc(fb.db, "users", fbUser.uid, "meta", "config"), { prefs }, { merge: true }).catch(() => {});
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch (e) {
+        return fallback;
       }
     }
 
-    const safeDocId = (str) => encodeURIComponent(String(str)).replace(/%/g, "_").slice(0, 120);
-
-    async function pushSavedToCloud(removedArt = null) {
-      if (!fbUser || !fb) return;
+    function saveJSON(key, val) {
       try {
-        await fb.setDoc(
-          fb.doc(fb.db, "users", fbUser.uid, "meta", "bookmarks"),
-          { items: savedArticles.slice(0, 200), updatedAt: Date.now() },
-          { merge: true }
-        );
-        if (removedArt && fb.deleteDoc) {
-          const docId = safeDocId(removedArt.link || removedArt.id);
-          await fb.deleteDoc(fb.doc(fb.db, "users", fbUser.uid, "bookmarks", docId)).catch(() => {});
-          if (removedArt.id && safeDocId(removedArt.id) !== docId) {
-            await fb.deleteDoc(fb.doc(fb.db, "users", fbUser.uid, "bookmarks", safeDocId(removedArt.id))).catch(() => {});
-          }
+        localStorage.setItem(key, JSON.stringify(val));
+      } catch (e) {
+        console.warn('localStorage 儲存空間不足', e);
+      }
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(t._timer);
+      t._timer = setTimeout(() => t.classList.remove('show'), 2800);
+    }
+
+    function setSyncStatus(mode, text) {
+      statusDot.className = 'dot' + (mode === 'syncing' ? ' syncing' : mode === 'error' ? ' error' : '');
+      statusText.textContent = text;
+    }
+
+    function stripHTML(html) {
+      const div = document.createElement('div');
+      div.innerHTML = html || '';
+      return (div.textContent || div.innerText || '').replace(/\s+/g, ' ').trim();
+    }
+
+    function inferCategory(title, defaultCat) {
+      const t = (title || '').toLowerCase();
+      if (/演唱會|live|巡演|門票|單曲|專輯|j-pop|yoasobi|ado|米津|lisa|aimyon|king gnu|主題曲|op|ed/.test(t)) return 'music';
+      if (/聲優|声優|vtuber|hololive|nijisanji|見面會|配音/.test(t)) return 'voice';
+      return defaultCat || 'anime';
+    }
+
+    function formatRelativeTime(iso) {
+      const d = new Date(iso);
+      if (isNaN(d.getTime())) return '近期更新';
+      const diffMin = Math.floor((Date.now() - d.getTime()) / 60000);
+      if (diffMin < 1) return '剛剛';
+      if (diffMin < 60) return `${diffMin} 分鐘前`;
+      const diffHr = Math.floor(diffMin / 60);
+      if (diffHr < 24) return `${diffHr} 小時前`;
+      const diffDay = Math.floor(diffHr / 24);
+      if (diffDay < 7) return `${diffDay} 天前`;
+      return `${d.getMonth() + 1}/${d.getDate()}`;
+    }
+
+    function extractImageFromXML(itemEl, rawDesc) {
+      const mediaContent = itemEl.getElementsByTagName('media:content')[0] || itemEl.getElementsByTagName('media:thumbnail')[0];
+      if (mediaContent && mediaContent.getAttribute('url')) return mediaContent.getAttribute('url');
+      const enclosure = itemEl.querySelector('enclosure[url]');
+      if (enclosure && (enclosure.getAttribute('type') || '').startsWith('image')) return enclosure.getAttribute('url');
+      const imgMatch = (rawDesc || '').match(/<img[^>]+src=["']([^"']+)["']/i);
+      return imgMatch ? imgMatch[1] : '';
+    }
+
+    function parseXMLFeed(xmlText, feed, isOnline = false) {
+      const parser = new DOMParser();
+      const doc = parser.parseFromString(xmlText, 'text/xml');
+      if (doc.querySelector('parsererror')) return [];
+
+      const items = Array.from(doc.querySelectorAll('item, entry'));
+      return items.slice(0, 22).map((el, idx) => {
+        const title = stripHTML(el.querySelector('title')?.textContent || '無標題情報');
+        let link = el.querySelector('link')?.textContent?.trim() || '';
+        if (!link) {
+          const linkAttr = el.querySelector('link[href]');
+          if (linkAttr) link = linkAttr.getAttribute('href');
         }
-      } catch {}
-    }
-
-    function persistSources(nextSources, deletedIds = null) {
-      const deduped = dedupeSources(nextSources);
-      const prevMeta = getSrcMeta();
-      const nextMeta = {
-        updatedAt: Date.now(),
-        deletedIds: (deletedIds !== null ? deletedIds : (prevMeta.deletedIds || [])).slice(-60)
-      };
-      writeJson(SRC_KEY, deduped);
-      writeJson(SRC_META_KEY, nextMeta);
-
-      if (fbUser && fb) {
-        fb.setDoc(
-          fb.doc(fb.db, "users", fbUser.uid, "meta", "config"),
-          { sources: deduped, sourceMeta: nextMeta },
-          { merge: true }
-        ).catch(() => {});
-      }
-    }
-
-    function fetchTimeout(url, ms = 6500, outerSig = null) {
-      const ac = new AbortController();
-      const t = setTimeout(() => ac.abort(), ms);
-      if (outerSig) {
-        if (outerSig.aborted) ac.abort();
-        else outerSig.addEventListener("abort", () => ac.abort(), { once: true });
-      }
-      return fetch(url, { signal: ac.signal, cache: "no-store" }).finally(() => clearTimeout(t));
-    }
-
-    /* 強化版 XML / Atom / RDF 解析器（含壞掉實體修復與縮圖提取） */
-    const htmlDecoder = document.createElement("textarea");
-    function decodeEntities(str) {
-      if (!str) return "";
-      htmlDecoder.innerHTML = str;
-      return htmlDecoder.value;
-    }
-
-    function sanitizeXml(raw) {
-      return String(raw || "")
-        .replace(/^\uFEFF/, "")
-        .replace(/[\x00-\x08\x0B\x0C\x0E-\x1F]/g, "")
-        .replace(/&(?!(?:amp|lt|gt|quot|apos|#\d+|#x[0-9a-fA-F]+);)/g, "&amp;");
-    }
-
-    function extractImageUrl(node, rawHtml) {
-      const media = node.querySelector("enclosure[url], thumbnail[url], content[url]");
-      if (media) {
-        const u = media.getAttribute("url") || "";
-        if (/^https?:\/\//i.test(u)) return u;
-      }
-      const m = String(rawHtml || "").match(/<img[^>]+src=["']([^"']+)["']/i);
-      return m && /^https?:\/\//i.test(m[1]) ? m[1] : "";
-    }
-
-    function parseFeedXml(rawText, src) {
-      const cleaned = sanitizeXml(rawText);
-      const doc = new DOMParser().parseFromString(cleaned, "text/xml");
-      let nodes = [...doc.querySelectorAll("item, entry")].slice(0, 30);
-
-      // 若 XML 格式嚴重損毀，退回 text/html 容錯解析
-      if (!nodes.length) {
-        const htmlDoc = new DOMParser().parseFromString(cleaned, "text/html");
-        nodes = [...htmlDoc.querySelectorAll("item, entry")].slice(0, 30);
-      }
-      if (!nodes.length) throw new Error("empty_feed");
-
-      return nodes.map((n) => {
-        const title = decodeEntities((n.querySelector("title")?.textContent || "").replace(/<[^>]+>/g, "")).trim();
-        const linkEl = n.querySelector("link[rel='alternate']") || n.querySelector("link");
-        const link = (linkEl?.getAttribute("href") || linkEl?.textContent || n.querySelector("guid")?.textContent || "").trim();
-        const rawDesc = n.querySelector("encoded, content, description, summary")?.textContent || "";
-        const pub = n.querySelector("pubDate, published, updated, date")?.textContent || new Date().toISOString();
-        const ts = Date.parse(pub) || Date.now();
-        const thumb = extractImageUrl(n, rawDesc);
+        const rawDesc = el.querySelector('description, summary, content')?.textContent || '';
+        const description = stripHTML(rawDesc) || '點擊下方「閱讀全文」查看完整報導內容。';
+        const pubRaw = el.querySelector('pubDate, published, updated')?.textContent || '';
+        const pubDate = pubRaw ? new Date(pubRaw).toISOString() : new Date(Date.now() - idx * 60000).toISOString();
+        const image = extractImageFromXML(el, rawDesc);
 
         return {
-          id: link || `${src.id}-${title.slice(0, 28)}`,
+          id: link || `${feed.id}-${title.slice(0, 24)}`,
           title,
-          link: /^https?:\/\//i.test(link) ? link : "",
-          description: rawDesc,
-          summary: decodeEntities(rawDesc.replace(/<[^>]+>/g, " ")).replace(/\s+/g, " ").trim().slice(0, 145),
-          thumb,
-          category: normalizeCat(src.category),
-          sourceName: src.name,
-          pubDate: new Date(ts).toISOString(),
-          ts
+          link,
+          pubDate,
+          sourceId: feed.id,
+          sourceName: feed.name,
+          category: inferCategory(title, feed.category),
+          description,
+          image,
+          isOnline
         };
-      }).filter((it) => it.title);
+      }).filter(item => item.link);
     }
 
-    /* 多通道競速抓取 + 網域親和度快取 */
-    async function fetchFeed(src) {
-      const enc = encodeURIComponent(src.url);
-      let host = "default";
-      try { host = new URL(src.url).hostname; } catch {}
-
-      const gateways = {
-        direct: (sig) => fetchTimeout(src.url, 4500, sig).then((r) => {
-          if (!r.ok) throw 0;
-          return r.text();
-        }).then((t) => parseFeedXml(t, src)),
-
-        allorigins_raw: (sig) => fetchTimeout(`https://api.allorigins.win/raw?url=${enc}`, 6500, sig).then((r) => {
-          if (!r.ok) throw 0;
-          return r.text();
-        }).then((t) => parseFeedXml(t, src)),
-
-        rss2json: (sig) => fetchTimeout(`https://api.rss2json.com/v1/api.json?rss_url=${enc}`, 6500, sig).then((r) => {
-          if (!r.ok) throw 0;
-          return r.json();
-        }).then((d) => {
-          if (d?.status !== "ok" || !d.items?.length) throw 0;
-          return d.items.slice(0, 30).map((it) => {
-            const ts = Date.parse(it.pubDate) || Date.now();
-            const rawDesc = it.content || it.description || "";
-            return {
-              id: it.link || `${src.id}-${it.title?.slice(0, 28)}`,
-              title: decodeEntities(it.title || "").trim(),
-              link: (it.link || "").trim(),
-              description: rawDesc,
-              summary: decodeEntities(String(rawDesc).replace(/<[^>]+>/g, " ")).replace(/\s+/g, " ").trim().slice(0, 145),
-              thumb: it.thumbnail || it.enclosure?.link || extractImageUrl(document.createElement("div"), rawDesc),
-              category: normalizeCat(src.category),
-              sourceName: src.name,
-              pubDate: new Date(ts).toISOString(),
-              ts
-            };
-          }).filter((it) => it.title);
-        }),
-
-        cors_lol: (sig) => fetchTimeout(`https://api.cors.lol/?url=${enc}`, 6500, sig).then((r) => {
-          if (!r.ok) throw 0;
-          return r.text();
-        }).then((t) => parseFeedXml(t, src)),
-
-        allorigins_get: (sig) => fetchTimeout(`https://api.allorigins.win/get?url=${enc}`, 7500, sig).then((r) => {
-          if (!r.ok) throw 0;
-          return r.json();
-        }).then((d) => {
-          if (!d?.contents) throw 0;
-          return parseFeedXml(d.contents, src);
-        }),
-
-        thingproxy: (sig) => fetchTimeout(`https://thingproxy.freeboard.io/fetch/${src.url}`, 7000, sig).then((r) => {
-          if (!r.ok) throw 0;
-          return r.text();
-        }).then((t) => parseFeedXml(t, src))
-      };
-
-      const runWave = async (keys) => {
-        const waveAc = new AbortController();
-        try {
-          return await Promise.any(
-            keys.map((k) =>
-              gateways[k](waveAc.signal).then((items) => {
-                if (!items?.length) throw 0;
-                waveAc.abort();
-                if (proxyAffinity[host] !== k) {
-                  proxyAffinity[host] = k;
-                  writeJson(PROXY_AFFINITY_KEY, proxyAffinity);
-                }
-                return items;
-              })
-            )
-          );
-        } finally {
-          waveAc.abort();
-        }
-      };
-
+    async function fetchWithTimeout(url, timeoutMs = 8000) {
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), timeoutMs);
       try {
-        const preferred = proxyAffinity[host];
-        const primaryWave = preferred && gateways[preferred]
-          ? [...new Set([preferred, "allorigins_raw", "rss2json"])]
-          : ["direct", "allorigins_raw", "rss2json"];
-        return await runWave(primaryWave);
-      } catch {
-        try {
-          return await runWave(["cors_lol", "allorigins_get", "thingproxy"]);
-        } catch {
-          return [];
-        }
+        const res = await fetch(url, { signal: ctrl.signal });
+        clearTimeout(timer);
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return res;
+      } catch (err) {
+        clearTimeout(timer);
+        throw err;
       }
     }
 
-    /* 漸進式串流同步：每抓完一個訂閱源即刻刷新畫面，不等待最慢的來源 */
-    async function syncArticles(manual = false) {
-      $("netDot").className = navigator.onLine
-        ? "h-2 w-2 shrink-0 rounded-full bg-sky-400 shadow-[0_0_8px_rgba(56,189,248,0.85)]"
-        : "h-2 w-2 shrink-0 rounded-full bg-slate-500";
+    async function fetchSingleFeed(feed, isOnline = false) {
+      const encoded = encodeURIComponent(feed.url);
+      const strategies = [
+        async () => {
+          const res = await fetchWithTimeout(`https://api.rss2json.com/v1/api.json?rss_url=${encoded}`, 7500);
+          const data = await res.json();
+          if (data.status !== 'ok' || !Array.isArray(data.items)) throw new Error('rss2json fail');
+          return data.items.slice(0, 22).map(it => ({
+            id: it.link || it.guid,
+            title: stripHTML(it.title),
+            link: it.link,
+            pubDate: it.pubDate ? new Date(it.pubDate.replace(' ', 'T') + 'Z').toISOString() : new Date().toISOString(),
+            sourceId: feed.id,
+            sourceName: feed.name,
+            category: inferCategory(it.title, feed.category),
+            description: stripHTML(it.description || it.content) || '點擊「閱讀全文」查看詳細情報。',
+            image: it.thumbnail || (it.enclosure && it.enclosure.link) || '',
+            isOnline
+          }));
+        },
+        async () => {
+          const res = await fetchWithTimeout(`https://api.allorigins.win/raw?url=${encoded}`, 8500);
+          const text = await res.text();
+          const parsed = parseXMLFeed(text, feed, isOnline);
+          if (!parsed.length) throw new Error('allorigins empty');
+          return parsed;
+        },
+        async () => {
+          const res = await fetchWithTimeout(`https://api.codetabs.com/v1/proxy?quest=${encoded}`, 8500);
+          const text = await res.text();
+          const parsed = parseXMLFeed(text, feed, isOnline);
+          if (!parsed.length) throw new Error('codetabs empty');
+          return parsed;
+        }
+      ];
 
-      if (!navigator.onLine) {
-        isLoading = false;
-        renderArticles(false);
-        $("statusLine").textContent = `離線模式・已載入本機快取 ${articles.length} 則`;
-        if (manual) showToast("目前為離線模式，已顯示快取情報", "blue");
+      for (const run of strategies) {
+        try {
+          const items = await run();
+          if (items && items.length > 0) return items;
+        } catch (e) {
+          // try next channel
+        }
+      }
+      throw new Error(`無法取得來源: ${feed.name}`);
+    }
+
+    async function syncAllFeeds(manual = false) {
+      if (state.isSyncing) return;
+      const activeFeeds = feeds.filter(f => f.enabled);
+      if (!activeFeeds.length) {
+        setSyncStatus('error', '未啟用任何情報來源');
         return;
       }
 
-      const token = ++activeSyncToken;
-      if (manual) renderSkeletons(6);
+      state.isSyncing = true;
+      const syncBtn = document.getElementById('syncBtn');
+      syncBtn.disabled = true;
+      setSyncStatus('syncing', `同步中 (${activeFeeds.length} 個來源)...`);
 
-      const sources = getSources();
-      let completed = 0;
-      const totalTasks = sources.length + 1;
-      $("statusLine").textContent = `正在極速同步 (${completed}/${totalTasks})...`;
+      const results = await Promise.allSettled(activeFeeds.map(f => fetchSingleFeed(f, false)));
+      let fetchedItems = [];
+      let successFeeds = 0;
 
-      const articleMap = new Map();
-      articles.forEach((it) => {
-        const key = it.link || it.id || it.title;
-        if (key) articleMap.set(key, it);
+      results.forEach(r => {
+        if (r.status === 'fulfilled' && Array.isArray(r.value)) {
+          fetchedItems.push(...r.value);
+          successFeeds++;
+        }
       });
 
-      let renderQueued = false;
-      const flushBatch = (animateNow = false) => {
-        if (token !== activeSyncToken) return;
-        renderQueued = false;
-        articles = [...articleMap.values()].sort((a, b) => (b.ts || 0) - (a.ts || 0)).slice(0, 220);
-        writeJson(ARTICLES_KEY, articles);
-        isLoading = false;
-        renderTabs();
-        renderArticles(animateNow);
-        if (completed < totalTasks) {
-          $("statusLine").textContent = `同步中 (${completed}/${totalTasks})・已載入 ${articles.length} 則`;
-        } else {
-          $("statusLine").textContent = `共 ${articles.length} 則情報・已收藏 ${savedArticles.length} 則`;
-        }
-      };
-
-      const mergeIncoming = (items, isFirstWave = false) => {
-        if (token !== activeSyncToken) return;
-        let added = 0;
-        (items || []).forEach((it) => {
-          if (!it?.title) return;
-          const key = it.link || it.id || it.title;
-          const prev = articleMap.get(key);
-          if (!prev) added++;
-          articleMap.set(key, {
-            ...(prev || {}),
-            ...it,
-            id: it.id || prev?.id || key,
-            thumb: it.thumb || prev?.thumb || "",
-            category: normalizeCat(it.category || prev?.category || "anime"),
-            ts: it.ts || prev?.ts || Date.parse(it.pubDate) || Date.now()
-          });
+      if (fetchedItems.length > 0) {
+        const map = new Map();
+        [...fetchedItems, ...articles.filter(a => a.id !== 'seed-1')].forEach(item => {
+          if (!item.link) return;
+          if (!map.has(item.link)) map.set(item.link, item);
         });
-        if ((added > 0 || isFirstWave) && !renderQueued) {
-          renderQueued = true;
-          requestAnimationFrame(() => flushBatch(isFirstWave));
-        } else if (completed >= totalTasks) {
-          flushBatch(false);
-        }
-      };
 
-      const tasks = [
-        fetchTimeout(`./data/feeds.json?t=${Date.now()}`, 4500)
-          .then((r) => (r.ok ? r.json() : { items: [] }))
-          .then((d) => Array.isArray(d?.items) ? d.items : [])
-          .catch(() => []),
-        ...sources.map((s) => fetchFeed(s).catch(() => []))
+        articles = Array.from(map.values())
+          .sort((a, b) => new Date(b.pubDate) - new Date(a.pubDate))
+          .slice(0, 260);
+
+        saveJSON(STORAGE_KEYS.ARTICLES, articles);
+        const nowStr = new Date().toLocaleTimeString('zh-TW', { hour: '2-digit', minute: '2-digit' });
+        localStorage.setItem(STORAGE_KEYS.LAST_SYNC, nowStr);
+        setSyncStatus('ok', `已同步 (${successFeeds}/${activeFeeds.length} 源 · ${nowStr})`);
+        if (manual) showToast(`同步完成！已更新 ${fetchedItems.length} 則最新情報`);
+      } else {
+        const last = localStorage.getItem(STORAGE_KEYS.LAST_SYNC);
+        setSyncStatus('error', last ? `離線快取模式 (上次 ${last})` : '暫無法連線，顯示預設情報');
+        if (manual) showToast('網路連線逾時，目前顯示本機快取資料');
+      }
+
+      state.isSyncing = false;
+      syncBtn.disabled = false;
+      renderAll();
+    }
+
+    async function runOnlineSearch(rawKeyword) {
+      const kw = (rawKeyword || searchInput.value || '').trim();
+      if (!kw) {
+        showToast('請先輸入想搜尋的動漫、歌手或聲優關鍵字！');
+        searchInput.focus();
+        return;
+      }
+      if (state.isOnlineSearching) return;
+
+      state.isOnlineSearching = true;
+      state.onlyBookmarks = false;
+      document.getElementById('bookmarkViewBtn').classList.remove('btn-primary');
+      onlineSearchBtn.disabled = true;
+      onlineSearchBtn.textContent = '⏳ 搜尋中...';
+      setSyncStatus('syncing', `正在全網搜尋「${kw}」...`);
+
+      const qEncoded = encodeURIComponent(kw);
+      const onlineFeeds = [
+        {
+          id: `online-tw-${kw}`,
+          name: `線上搜尋 (繁中)`,
+          category: inferCategory(kw, 'anime'),
+          url: `https://news.google.com/rss/search?q=${qEncoded}&hl=zh-TW&gl=TW&ceid=TW:zh-Hant`
+        },
+        {
+          id: `online-jp-${kw}`,
+          name: `線上搜尋 (日文)`,
+          category: inferCategory(kw, 'anime'),
+          url: `https://news.google.com/rss/search?q=${qEncoded}&hl=ja&gl=JP&ceid=JP:ja`
+        }
       ];
 
-      await Promise.all(
-        tasks.map((p) =>
-          p.then((items) => {
-            completed++;
-            mergeIncoming(items, completed === 1 && manual);
-          })
-        )
-      );
+      const results = await Promise.allSettled(onlineFeeds.map(f => fetchSingleFeed(f, true)));
+      const mergedMap = new Map();
 
-      if (token === activeSyncToken) {
-        flushBatch(false);
-        if (manual) showToast(`⚡ 已極速更新 ${articles.length} 則最新情報`, "blue");
-      }
-    }
-
-    async function downloadOfflineFulltext(art) {
-      if (!art?.link || !navigator.onLine) return null;
-      try {
-        const enc = encodeURIComponent(art.link);
-        const res = await Promise.any([
-          fetchTimeout(`https://api.allorigins.win/raw?url=${enc}`, 7500).then((r) => { if (!r.ok) throw 0; return r.text(); }),
-          fetchTimeout(`https://api.cors.lol/?url=${enc}`, 7500).then((r) => { if (!r.ok) throw 0; return r.text(); }),
-          fetchTimeout(`https://api.allorigins.win/get?url=${enc}`, 8500).then((r) => r.json()).then((d) => { if (!d?.contents) throw 0; return d.contents; })
-        ]);
-        const doc = new DOMParser().parseFromString(res, "text/html");
-        doc.querySelectorAll("script, style, nav, header, footer, aside, iframe, .ad, .ads").forEach((el) => el.remove());
-        const paras = [...doc.querySelectorAll("article p, main p, .article-body p, .entry-content p, .gnn-news-cont p, p")]
-          .map((p) => p.textContent.trim())
-          .filter((t) => t.length > 16);
-        const text = [...new Set(paras)].slice(0, 32).join("\n\n");
-        if (text.length > 60) {
-          fulltextCache[art.id] = text;
-          if (art.link) fulltextCache[art.link] = text;
-          writeJson(FULLTEXT_KEY, fulltextCache);
-          return text;
+      results.forEach(r => {
+        if (r.status === 'fulfilled' && Array.isArray(r.value)) {
+          r.value.forEach(item => {
+            if (item.link && !mergedMap.has(item.link)) {
+              mergedMap.set(item.link, item);
+            }
+          });
         }
-      } catch {}
-      return null;
-    }
-
-    const isSameArt = (a, b) => Boolean(a && b && (a.id === b.id || (a.link && b.link && a.link === b.link)));
-
-    async function toggleSaveArticle(art) {
-      if (!art) return;
-      const idx = savedArticles.findIndex((x) => isSameArt(x, art));
-      if (idx !== -1) {
-        const removed = savedArticles.splice(idx, 1)[0];
-        writeJson(SAVED_KEY, savedArticles);
-        renderTabs();
-        renderArticles(false);
-        $("statusLine").textContent = `共 ${articles.length} 則情報・已收藏 ${savedArticles.length} 則`;
-        showToast("已取消收藏文章", "indigo");
-        await pushSavedToCloud(removed);
-      } else {
-        savedArticles.unshift({ ...art, savedAt: Date.now() });
-        writeJson(SAVED_KEY, savedArticles);
-        renderTabs();
-        renderArticles(false);
-        $("statusLine").textContent = `共 ${articles.length} 則情報・已收藏 ${savedArticles.length} 則`;
-        showToast("★ 已收藏文章", "blue");
-        await pushSavedToCloud(null);
-        if (prefs.autoOffline) {
-          const downloaded = await downloadOfflineFulltext(art);
-          if (downloaded) showToast("📥 已自動下載離線全文", "cobalt");
-        }
-      }
-      if (currentReaderArt && isSameArt(currentReaderArt, art)) updateReaderSaveBtn(art);
-    }
-
-    function updateReaderSaveBtn(art) {
-      const saved = savedArticles.some((x) => isSameArt(x, art));
-      $("rdSaveBtn").textContent = saved ? "★ 已收藏" : "☆ 收藏";
-      $("rdSaveBtn").className = saved ? "btn btn-blue tactile text-[11px]" : "btn tactile text-[11px]";
-    }
-
-    function extractCachedText(entry) {
-      if (!entry) return "";
-      if (typeof entry === "string") return entry;
-      if (typeof entry === "object") {
-        return String(entry.text || entry.content || entry.body || entry.html || "").replace(/<[^>]+>/g, "\n").trim();
-      }
-      return "";
-    }
-
-    async function openReader(art) {
-      currentReaderArt = art;
-      const isAnime = art.category === "anime";
-      $("rdCat").textContent = isAnime ? "日本動漫" : "J-POP";
-      $("rdCat").className = isAnime
-        ? "rounded-full bg-sky-400 px-2.5 py-0.5 text-[11px] font-bold text-slate-950"
-        : "rounded-full bg-indigo-400 px-2.5 py-0.5 text-[11px] font-bold text-slate-950";
-      $("rdSource").textContent = art.sourceName || "";
-      $("rdTitle").textContent = art.title;
-      $("rdMeta").textContent = new Date(art.ts || Date.now()).toLocaleString("zh-TW", { hour12: false });
-      $("rdExtLink").href = art.link || "#";
-      updateReaderSaveBtn(art);
-
-      const fallbackText = decodeEntities(String(art.description || art.summary || "").replace(/<[^>]+>/g, "\n")).replace(/\n{3,}/g, "\n\n").trim();
-      const cached = extractCachedText(fulltextCache[art.id] || (art.link ? fulltextCache[art.link] : null));
-      $("rdOfflineTag").textContent = cached ? "● 已快取離線全文" : "摘要預覽";
-      $("rdBody").innerHTML = (cached || fallbackText || "點擊下方按鈕前往原始網站閱讀完整內容。")
-        .split(/\n+/)
-        .map((p) => `<p>${esc(p)}</p>`)
-        .join("");
-
-      ui("readerModal", 1);
-
-      if (!cached && navigator.onLine && art.link) {
-        const fetched = await downloadOfflineFulltext(art);
-        if (fetched && currentReaderArt && isSameArt(currentReaderArt, art)) {
-          $("rdOfflineTag").textContent = "● 已載入並快取全文";
-          $("rdBody").innerHTML = fetched.split(/\n+/).map((p) => `<p>${esc(p)}</p>`).join("");
-        }
-      }
-    }
-
-    function renderSkeletons(count = 6) {
-      $("articleGrid").innerHTML = Array.from({ length: count }, (_, i) => `
-        <div class="mag-card waterfall-card rounded-[20px] p-4 sm:p-5" style="--stagger:${i}">
-          <div class="mb-3 flex items-center justify-between gap-2">
-            <div class="shimmer-bar h-5 w-16"></div>
-            <div class="shimmer-bar h-4 w-24"></div>
-          </div>
-          <div class="shimmer-bar h-5 w-11/12"></div>
-          <div class="shimmer-bar mt-2 h-4 w-3/4"></div>
-          <div class="mt-3.5 space-y-2">
-            <div class="shimmer-bar h-3.5 w-full"></div>
-            <div class="shimmer-bar h-3.5 w-4/5"></div>
-          </div>
-          <div class="mt-4 flex items-center justify-between border-t border-sky-300/15 pt-3">
-            <div class="flex gap-1.5">
-              <div class="shimmer-bar h-7 w-16"></div>
-              <div class="shimmer-bar h-7 w-20"></div>
-            </div>
-            <div class="shimmer-bar h-7 w-14"></div>
-          </div>
-        </div>
-      `).join("");
-    }
-
-    function renderTabs() {
-      const tabs = [
-        { id: "all", label: "全部" },
-        { id: "anime", label: "動漫" },
-        { id: "jpop", label: "J-POP" },
-        { id: "tool", label: prefs.toolTabName || "ACG倒數" },
-        { id: "saved", label: `已收藏 (${savedArticles.length})` }
-      ];
-
-      $("mainTabs").innerHTML = tabs.map((t) => {
-        const active = activeTab === t.id;
-        return `<button data-tab="${t.id}" class="tactile inline-flex h-[31px] shrink-0 items-center rounded-full px-3.5 text-xs ${
-          active
-            ? "bg-gradient-to-r from-sky-400 via-blue-500 to-indigo-500 font-bold text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.5),0_4px_14px_rgba(59,130,246,0.34)]"
-            : "border border-sky-300/15 bg-sky-500/10 font-semibold text-slate-200 hover:bg-sky-500/20 hover:text-white"
-        }">${esc(t.label)}</button>`;
-      }).join("");
-    }
-
-    function switchTab(tabId) {
-      activeTab = tabId;
-      renderTabs();
-
-      const isTool = tabId === "tool";
-      $("newsView").classList.toggle("view-hidden", isTool);
-      $("toolView").classList.toggle("view-hidden", !isTool);
-
-      const frame = $("toolFrame");
-      if (isTool) {
-        if (!frame.dataset.loaded) {
-          frame.src = "./otaku-countdown/index.html?embed=1";
-          frame.dataset.loaded = "1";
-          frame.onload = () => {
-            syncEmbedOffset();
-            try { frame.contentWindow?.postMessage({ type: "SET_ACTIVE", active: true }, "*"); } catch {}
-          };
-        } else {
-          try { frame.contentWindow?.postMessage({ type: "SET_ACTIVE", active: true }, "*"); } catch {}
-        }
-        syncEmbedOffset();
-      } else {
-        if (frame.dataset.loaded) {
-          try { frame.contentWindow?.postMessage({ type: "SET_ACTIVE", active: false }, "*"); } catch {}
-        }
-        renderArticles(true);
-      }
-    }
-
-    function getMonthKey(ts) {
-      const d = new Date(ts || Date.now());
-      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
-    }
-
-    function renderArticles(animate = false) {
-      const basePool = activeTab === "saved"
-        ? savedArticles
-        : articles.filter((a) => activeTab === "all" || a.category === activeTab);
-
-      const monthCounts = new Map();
-      basePool.forEach((a) => {
-        const mk = getMonthKey(a.ts || a.savedAt);
-        monthCounts.set(mk, (monthCounts.get(mk) || 0) + 1);
       });
-      if (activeMonth !== "all" && !monthCounts.has(activeMonth)) {
-        activeMonth = "all";
+
+      const hits = Array.from(mergedMap.values()).sort((a, b) => new Date(b.pubDate) - new Date(a.pubDate));
+      activeOnlineQuery = kw;
+      onlineResults = hits;
+
+      if (hits.length > 0) {
+        const cacheMap = new Map(articles.map(a => [a.link, a]));
+        hits.forEach(h => { if (!cacheMap.has(h.link)) cacheMap.set(h.link, h); });
+        articles = Array.from(cacheMap.values()).slice(0, 300);
+        saveJSON(STORAGE_KEYS.ARTICLES, articles);
+
+        onlineQueryLabel.textContent = kw;
+        onlineHitCount.textContent = hits.length;
+        onlineBanner.classList.add('active');
+        setSyncStatus('ok', `線上搜尋完成：找到 ${hits.length} 筆「${kw}」情報`);
+        showToast(`🌐 已從線上抓回 ${hits.length} 則「${kw}」最新情報！`);
+      } else {
+        onlineBanner.classList.remove('active');
+        activeOnlineQuery = '';
+        setSyncStatus('error', `線上未找到「${kw}」的新結果，已切換回本地搜尋`);
+        showToast(`未找到「${kw}」的線上新聞，已為你過濾本地快取`);
       }
 
-      const curYear = String(new Date().getFullYear());
-      const sortedMonths = [...monthCounts.entries()].sort((a, b) => b[0].localeCompare(a[0]));
+      state.isOnlineSearching = false;
+      onlineSearchBtn.disabled = false;
+      onlineSearchBtn.textContent = '🌐 線上搜尋';
+      renderAll();
+    }
 
-      $("monthBar").innerHTML = [
-        `<button data-month="all" class="tactile inline-flex h-[26px] shrink-0 items-center rounded-full px-3 text-[11.5px] ${
-          activeMonth === "all"
-            ? "bg-gradient-to-r from-sky-400 to-blue-500 font-bold text-slate-950 shadow-[inset_0_1px_0_rgba(255,255,255,0.55),0_4px_12px_rgba(56,189,248,0.32)]"
-            : "border border-sky-300/15 bg-sky-500/10 font-semibold text-slate-300 hover:bg-sky-500/20 hover:text-white"
-        }">全部月份<span class="ml-1 opacity-75">${basePool.length}</span></button>`,
-        ...sortedMonths.map(([mk, cnt]) => {
-          const [y, m] = mk.split("-");
-          const label = y === curYear ? `${Number(m)}月` : `${y.slice(2)}/${Number(m)}月`;
-          const active = activeMonth === mk;
-          return `<button data-month="${mk}" class="tactile inline-flex h-[26px] shrink-0 items-center rounded-full px-3 text-[11.5px] ${
-            active
-              ? "bg-gradient-to-r from-sky-400 to-blue-500 font-bold text-slate-950 shadow-[inset_0_1px_0_rgba(255,255,255,0.55),0_4px_12px_rgba(56,189,248,0.32)]"
-              : "border border-sky-300/15 bg-sky-500/10 font-semibold text-slate-300 hover:bg-sky-500/20 hover:text-white"
-          }">${label}<span class="ml-1 opacity-75">${cnt}</span></button>`;
-        })
-      ].join("");
+    function exitOnlineSearchMode(clearInput = false) {
+      activeOnlineQuery = '';
+      onlineResults = [];
+      onlineBanner.classList.remove('active');
+      if (clearInput) {
+        state.query = '';
+        searchInput.value = '';
+        clearSearchBtn.classList.remove('visible');
+      }
+      const last = localStorage.getItem(STORAGE_KEYS.LAST_SYNC);
+      setSyncStatus('ok', last ? `已同步 (上次 ${last})` : '準備就緒');
+      renderAll();
+    }
 
-      const q = searchQuery.trim().toLowerCase();
-      const list = basePool.filter((a) => {
-        if (activeMonth !== "all" && getMonthKey(a.ts || a.savedAt) !== activeMonth) return false;
-        if (q && !`${a.title} ${a.summary || ""} ${a.sourceName || ""}`.toLowerCase().includes(q)) return false;
+    function toggleBookmark(articleId) {
+      const idx = bookmarks.indexOf(articleId);
+      if (idx >= 0) {
+        bookmarks.splice(idx, 1);
+        showToast('已從收藏移除');
+      } else {
+        bookmarks.push(articleId);
+        showToast('★ 已加入我的收藏');
+      }
+      saveJSON(STORAGE_KEYS.BOOKMARKS, bookmarks);
+      renderAll();
+    }
+
+    function openSummaryModal(article) {
+      document.getElementById('summaryModalTitle').textContent = article.title;
+      const catLabel = article.category === 'music' ? '音樂・演唱會' : article.category === 'voice' ? '聲優・Vtuber' : '全部動漫';
+      const summaryText = [
+        `【情報來源】${article.sourceName}（${catLabel}）`,
+        `【發布時間】${new Date(article.pubDate).toLocaleString('zh-TW')}`,
+        `────────────────────`,
+        `【重點摘要】`,
+        article.description,
+        ``,
+        `【追蹤建議】`,
+        `• 若涉及售票、新番開播或見面會日程，可點擊右上角「⏳ 活動・演唱會倒數」加入專屬倒數提醒。`
+      ].join('\n');
+
+      document.getElementById('summaryModalBody').textContent = summaryText;
+      document.getElementById('summaryOriginalLink').href = article.link;
+      document.getElementById('summaryModal').classList.add('open');
+    }
+
+    function renderSourceChips() {
+      const enabledFeeds = feeds.filter(f => f.enabled);
+      const chips = [
+        `<button class="source-chip ${state.sourceId === 'all' ? 'active' : ''}" data-src="all">全部來源 (${enabledFeeds.length})</button>`,
+        ...enabledFeeds.map(f =>
+          `<button class="source-chip ${state.sourceId === f.id ? 'active' : ''}" data-src="${f.id}">${escapeHTML(f.name)}</button>`
+        )
+      ];
+      sourceFilterBar.innerHTML = chips.join('');
+    }
+
+    function escapeHTML(str) {
+      return (str || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+
+    function renderAll() {
+      bookmarkCountEl.textContent = bookmarks.length;
+      renderSourceChips();
+
+      let basePool;
+      if (state.onlyBookmarks) {
+        basePool = articles.filter(a => bookmarks.includes(a.id));
+      } else if (activeOnlineQuery && onlineResults.length > 0) {
+        basePool = onlineResults;
+      } else {
+        basePool = articles;
+      }
+
+      const filtered = basePool.filter(item => {
+        if (!activeOnlineQuery && state.category !== 'all' && item.category !== state.category) return false;
+        if (!activeOnlineQuery && state.sourceId !== 'all' && item.sourceId !== state.sourceId) return false;
+        if (!activeOnlineQuery && state.query) {
+          const q = state.query.toLowerCase();
+          const hay = `${item.title} ${item.description} ${item.sourceName}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
         return true;
       });
 
-      if (isLoading && !list.length && activeTab !== "saved") {
-        renderSkeletons(6);
+      const modeLabel = activeOnlineQuery ? `（🌐 線上即時搜尋：${activeOnlineQuery}）` : '';
+      resultCountText.textContent = `顯示 ${filtered.length} 則情報${modeLabel}（本機快取共 ${articles.length} 則）`;
+
+      if (!filtered.length) {
+        newsGrid.innerHTML = `
+          <div class="empty-state">
+            <h3 style="margin-bottom:8px; color:var(--text);">找不到符合條件的本機快取情報</h3>
+            <p style="margin-bottom:14px;">你可以直接點擊下方按鈕，立即上網搜尋「<strong>${escapeHTML(state.query || '最新動漫情報')}</strong>」的最新報導！</p>
+            <button class="btn btn-online" onclick="runOnlineSearch('${escapeHTML(state.query || '動漫 新番')}')">🌐 立即連網搜尋此關鍵字</button>
+          </div>
+        `;
         return;
       }
 
-      if (!list.length) {
-        $("articleGrid").innerHTML = `<div class="mag-glass waterfall-card col-span-full rounded-[20px] p-8 text-center text-xs text-sky-200/75" style="--stagger:0">${
-          activeTab === "saved" ? "尚無收藏的文章，點擊「☆ 收藏」即可離線閱讀" : "目前暫無符合條件的情報"
-        }</div>`;
-        return;
-      }
+      newsGrid.innerHTML = filtered.map(item => {
+        const isSaved = bookmarks.includes(item.id);
+        const catName = item.category === 'music' ? '音樂・演唱會' : item.category === 'voice' ? '聲優・Vtuber' : '全部動漫';
+        const badgeCls = item.category === 'music' ? 'music' : item.category === 'voice' ? 'voice' : '';
+        const onlineBadge = item.isOnline ? `<span class="badge online">🌐 線上搜尋</span>` : '';
+        const thumbHTML = item.image
+          ? `<img class="card-thumb" src="${escapeHTML(item.image)}" alt="" loading="lazy" onerror="this.style.display='none'" />`
+          : '';
 
-      $("articleGrid").innerHTML = list.map((art, idx) => {
-        const isAnime = art.category === "anime";
-        const isSaved = savedArticles.some((x) => isSameArt(x, art));
-        const hasOffline = Boolean(fulltextCache[art.id] || (art.link && fulltextCache[art.link]));
-        const dateStr = new Date(art.ts || art.savedAt || Date.now()).toLocaleDateString("zh-TW", { month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hour12: false });
-        return `<article class="mag-card ${animate ? "waterfall-card" : ""} flex flex-col justify-between rounded-[20px] p-4 sm:p-5" style="--stagger:${Math.min(idx, 8)}">
-          <div>
-            <div class="mb-2.5 flex items-center justify-between gap-2">
-              <div class="flex items-center gap-1.5 min-w-0">
-                <span class="shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-bold shadow-[inset_0_1px_0_rgba(255,255,255,0.45)] ${
-                  isAnime ? "bg-sky-400 text-slate-950" : "bg-indigo-400 text-slate-950"
-                }">${isAnime ? "動漫" : "J-POP"}</span>
-                <span class="truncate text-[11px] font-medium text-sky-200/80">${esc(art.sourceName || "")}</span>
+        return `
+          <article class="card ${item.isOnline ? 'is-online-hit' : ''}">
+            ${thumbHTML}
+            <div class="card-body">
+              <div class="card-meta">
+                <div class="badge-group">
+                  ${onlineBadge}
+                  <span class="badge ${badgeCls}">${catName}</span>
+                </div>
+                <span>${escapeHTML(item.sourceName)} · ${formatRelativeTime(item.pubDate)}</span>
               </div>
-              <span class="tabular shrink-0 text-[11px] text-slate-400">${dateStr}</span>
-            </div>
-            <div class="flex items-start gap-3">
-              <div class="min-w-0 flex-1">
-                <h2 data-read="${esc(art.id)}" class="title-balance cursor-pointer text-[15.5px] font-bold leading-snug tracking-tight text-slate-50 transition-colors hover:text-sky-300">${esc(art.title)}</h2>
-                ${art.summary ? `<p class="mt-2 line-clamp-2 text-xs leading-relaxed text-slate-300/80">${esc(art.summary)}</p>` : ""}
+              <h3 class="card-title">
+                <a href="${escapeHTML(item.link)}" target="_blank" rel="noopener noreferrer">${escapeHTML(item.title)}</a>
+              </h3>
+              <p class="card-desc">${escapeHTML(item.description)}</p>
+              <div class="card-footer">
+                <div class="card-actions">
+                  <button class="icon-btn ${isSaved ? 'bookmarked' : ''}" data-action="bookmark" data-id="${escapeHTML(item.id)}">
+                    ${isSaved ? '★ 已收藏' : '☆ 收藏'}
+                  </button>
+                  <button class="icon-btn" data-action="summary" data-id="${escapeHTML(item.id)}">✨ 摘要</button>
+                </div>
+                <a class="read-link" href="${escapeHTML(item.link)}" target="_blank" rel="noopener noreferrer">閱讀全文 ↗</a>
               </div>
-              ${art.thumb ? `<img src="${esc(art.thumb)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()" alt="" class="h-16 w-20 shrink-0 rounded-xl border border-sky-300/15 object-cover bg-slate-900/60" />` : ""}
             </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function renderFeedManager() {
+      const container = document.getElementById('feedListContainer');
+      container.innerHTML = feeds.map(f => `
+        <div class="feed-item">
+          <div class="feed-item-info">
+            <strong>${escapeHTML(f.name)}</strong>
+            <span>${escapeHTML(f.url)}</span>
           </div>
-          <div class="mt-4 flex items-center justify-between gap-1.5 border-t border-sky-300/15 pt-3">
-            <div class="flex items-center gap-1.5">
-              <button data-save="${esc(art.id)}" class="btn tactile ${isSaved ? "btn-blue" : ""}">${isSaved ? "★ 已收藏" : "☆ 收藏"}</button>
-              <button data-read="${esc(art.id)}" class="btn btn-sky tactile">${hasOffline ? "離線閱讀" : "閱讀全文"}</button>
-            </div>
-            <a href="${esc(art.link || "#")}" target="_blank" rel="noopener" class="btn tactile">原文 ↗</a>
+          <div style="display:flex; gap:6px; flex-shrink:0;">
+            <button class="btn" data-feed-toggle="${f.id}">${f.enabled ? '✅ 啟用中' : '⏸ 已停用'}</button>
+            <button class="btn" data-feed-del="${f.id}" style="color:#fca5a5;">刪除</button>
           </div>
-        </article>`;
-      }).join("");
+        </div>
+      `).join('');
     }
 
-    function renderFeedSources() {
-      const listEl = $("rssList");
-      const sources = getSources();
-      if (!sources.length) {
-        listEl.innerHTML = `<li class="rounded-2xl border border-sky-300/15 bg-sky-950/30 px-3.5 py-4 text-center text-xs text-slate-400">目前無訂閱來源</li>`;
-        return;
-      }
-
-      listEl.innerHTML = sources.map((s, i) => {
-        const c = normalizeCat(s.category);
-        if (editingFeedIdx === i) {
-          return `<li class="rounded-2xl border border-sky-400/45 bg-sky-950/40 p-3 space-y-2">
-            <div class="grid grid-cols-[106px_1fr] gap-2">
-              <select class="inp py-2 text-xs edit-feed-cat">
-                <option value="anime" ${c === "anime" ? "selected" : ""}>日本動漫</option>
-                <option value="jpop" ${c === "jpop" ? "selected" : ""}>J-POP</option>
-              </select>
-              <input type="text" class="inp py-2 text-xs edit-feed-name" value="${esc(s.name)}" placeholder="來源名稱" />
-            </div>
-            <input type="url" class="inp py-2 text-xs edit-feed-url" value="${esc(s.url)}" placeholder="https://..." />
-            <div class="flex justify-end gap-1.5 pt-0.5">
-              <button type="button" class="btn tactile" data-cancel-edit="${i}">取消</button>
-              <button type="button" class="btn btn-sky tactile" data-save-edit="${i}">儲存</button>
-            </div>
-          </li>`;
-        }
-
-        return `<li class="flex items-center justify-between gap-2.5 rounded-2xl border border-sky-300/15 bg-sky-950/30 px-3.5 py-2.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]">
-          <div class="min-w-0 flex-1">
-            <div class="truncate text-[13px] font-bold text-slate-100">[${esc(c.toUpperCase())}] ${esc(s.name)}</div>
-            <div class="mt-0.5 truncate text-[11px] text-sky-200/65">${esc(s.url)}</div>
-          </div>
-          <div class="flex shrink-0 items-center gap-1.5">
-            <button type="button" class="btn btn-sky tactile" data-edit="${i}">編輯</button>
-            <button type="button" class="btn btn-indigo tactile" data-del="${i}">刪除</button>
-          </div>
-        </li>`;
-      }).join("");
-    }
-
-    function downloadCanvasPng(canvas, filename = "icon-512.png") {
-      canvas.toBlob((blob) => {
-        if (!blob) return;
-        const a = document.createElement("a");
-        a.href = URL.createObjectURL(blob);
-        a.download = filename;
-        a.click();
-        setTimeout(() => URL.revokeObjectURL(a.href), 2000);
-      }, "image/png");
-    }
-
-    $("genPngBtn").onclick = () => {
-      const canvas = document.createElement("canvas");
-      canvas.width = 512;
-      canvas.height = 512;
-      const ctx = canvas.getContext("2d");
-
-      const grad = ctx.createLinearGradient(0, 0, 512, 512);
-      grad.addColorStop(0, "#0ea5e9");
-      grad.addColorStop(0.52, "#2563eb");
-      grad.addColorStop(1, "#4f46e5");
-      ctx.fillStyle = grad;
-      ctx.beginPath();
-      ctx.roundRect(0, 0, 512, 512, 112);
-      ctx.fill();
-
-      ctx.strokeStyle = "rgba(255,255,255,0.38)";
-      ctx.lineWidth = 6;
-      ctx.beginPath();
-      ctx.roundRect(14, 14, 484, 484, 100);
-      ctx.stroke();
-
-      ctx.fillStyle = "#ffffff";
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.font = "800 118px 'Plus Jakarta Sans', sans-serif";
-      ctx.fillText("ACG", 256, 224);
-      ctx.font = "700 44px 'Plus Jakarta Sans', 'Noto Sans TC', sans-serif";
-      ctx.fillStyle = "rgba(224,242,254,0.92)";
-      ctx.fillText("J-POP PULSE", 256, 326);
-
-      downloadCanvasPng(canvas, "icon-512.png");
-      showToast("✨ 已產生並下載 512×512 PNG", "blue");
-    };
-
-    $("convertPngBtn").onclick = () => $("pngFileIn").click();
-    $("pngFileIn").onchange = (e) => {
-      const file = e.target.files?.[0];
-      if (!file) return;
-      const img = new Image();
-      img.onload = () => {
-        const canvas = document.createElement("canvas");
-        canvas.width = 512;
-        canvas.height = 512;
-        const ctx = canvas.getContext("2d");
-        const scale = Math.max(512 / img.width, 512 / img.height);
-        const w = img.width * scale;
-        const h = img.height * scale;
-        ctx.drawImage(img, (512 - w) / 2, (512 - h) / 2, w, h);
-        downloadCanvasPng(canvas, "icon-512.png");
-        showToast("🖼️ 已轉檔並下載 512×512 PNG", "cobalt");
-        URL.revokeObjectURL(img.src);
-      };
-      img.src = URL.createObjectURL(file);
-      e.target.value = "";
-    };
-
-    function updG() {
-      const u = fbUser;
-      const photo = u?.photoURL || u?.providerData?.[0]?.photoURL || "";
-      const name = (u?.displayName || u?.email?.split("@")[0] || "已登入").split(" ")[0];
-      $("gAva").classList.toggle("hidden", !photo);
-      if (photo) $("gAva").src = photo;
-      $("gTxt").textContent = u ? name : "Google 登入";
-      $("gBtn").className = u ? "btn btn-blue tactile" : "btn tactile";
-    }
-
-    async function syncFirebase(manual = false) {
-      if (!fbUser || !fb) return;
-      try {
-        const uid = fbUser.uid;
-        const [cfgSnap, bmMetaSnap, savedMetaSnap, rootSnap, bmColSnap, savedColSnap] = await Promise.allSettled([
-          fb.getDoc(fb.doc(fb.db, "users", uid, "meta", "config")),
-          fb.getDoc(fb.doc(fb.db, "users", uid, "meta", "bookmarks")),
-          fb.getDoc(fb.doc(fb.db, "users", uid, "meta", "saved")),
-          fb.getDoc(fb.doc(fb.db, "users", uid)),
-          fb.getDocs(fb.collection(fb.db, "users", uid, "bookmarks")),
-          fb.getDocs(fb.collection(fb.db, "users", uid, "saved"))
-        ]);
-
-        const cfg = cfgSnap.status === "fulfilled" && cfgSnap.value.exists() ? cfgSnap.value.data() : null;
-        if (cfg?.prefs && (cfg.prefs.updatedAt || 0) > (prefs.updatedAt || 0)) {
-          prefs = { ...DEFAULT_PREFS, ...cfg.prefs };
-          writeJson(PREFS_KEY, prefs);
-          applyPrefsToUI();
-        } else {
-          await fb.setDoc(fb.doc(fb.db, "users", uid, "meta", "config"), { prefs }, { merge: true });
-        }
-
-        const cloudCandidates = [];
-        if (cfg?.bookmarks) cloudCandidates.push(...normalizeArticleList(cfg.bookmarks, articles));
-        if (cfg?.saved) cloudCandidates.push(...normalizeArticleList(cfg.saved, articles));
-        if (bmMetaSnap.status === "fulfilled" && bmMetaSnap.value.exists()) {
-          cloudCandidates.push(...normalizeArticleList(bmMetaSnap.value.data(), articles));
-        }
-        if (savedMetaSnap.status === "fulfilled" && savedMetaSnap.value.exists()) {
-          cloudCandidates.push(...normalizeArticleList(savedMetaSnap.value.data(), articles));
-        }
-        if (rootSnap.status === "fulfilled" && rootSnap.value.exists()) {
-          const rd = rootSnap.value.data();
-          if (rd?.bookmarks) cloudCandidates.push(...normalizeArticleList(rd.bookmarks, articles));
-          if (rd?.saved) cloudCandidates.push(...normalizeArticleList(rd.saved, articles));
-          if (rd?.savedArticles) cloudCandidates.push(...normalizeArticleList(rd.savedArticles, articles));
-        }
-        if (bmColSnap.status === "fulfilled" && !bmColSnap.value.empty) {
-          const docs = bmColSnap.value.docs.map((d) => ({ id: d.id, ...d.data() }));
-          cloudCandidates.push(...normalizeArticleList(docs, articles));
-        }
-        if (savedColSnap.status === "fulfilled" && !savedColSnap.value.empty) {
-          const docs = savedColSnap.value.docs.map((d) => ({ id: d.id, ...d.data() }));
-          cloudCandidates.push(...normalizeArticleList(docs, articles));
-        }
-
-        const beforeCount = savedArticles.length;
-        if (cloudCandidates.length || savedArticles.length) {
-          savedArticles = mergeSavedArticles(savedArticles, cloudCandidates);
-          writeJson(SAVED_KEY, savedArticles);
-          await fb.setDoc(
-            fb.doc(fb.db, "users", uid, "meta", "bookmarks"),
-            { items: savedArticles.slice(0, 200), updatedAt: Date.now() },
-            { merge: true }
-          );
-        }
-
-        let localSources = getSources();
-        let localMeta = getSrcMeta();
-        if (cfg?.sources?.length) {
-          const cldMeta = cfg.sourceMeta || { updatedAt: 1, deletedIds: [] };
-          const deleted = new Set([...(localMeta.deletedIds || []), ...(cldMeta.deletedIds || [])]);
-          if ((cldMeta.updatedAt || 0) >= (localMeta.updatedAt || 0)) {
-            localSources = dedupeSources(cfg.sources.filter((s) => !deleted.has(s.id)));
-            localMeta = { updatedAt: cldMeta.updatedAt, deletedIds: [...deleted].slice(-60) };
-          } else {
-            localSources = dedupeSources(localSources.filter((s) => !deleted.has(s.id)));
-            await fb.setDoc(fb.doc(fb.db, "users", uid, "meta", "config"), { sources: localSources, sourceMeta: localMeta }, { merge: true });
-          }
-          writeJson(SRC_KEY, localSources);
-          writeJson(SRC_META_KEY, localMeta);
-          if ($("settingsModal").classList.contains("open")) renderFeedSources();
-        } else if (localSources.length) {
-          await fb.setDoc(fb.doc(fb.db, "users", uid, "meta", "config"), { sources: localSources, sourceMeta: localMeta }, { merge: true });
-        }
-
-        renderTabs();
-        renderArticles(false);
-        $("statusLine").textContent = `共 ${articles.length} 則情報・已收藏 ${savedArticles.length} 則`;
-        if (manual) {
-          showToast(`☁️ 已同步（已收藏 ${savedArticles.length} 則）`, "blue");
-        } else if (savedArticles.length > beforeCount) {
-          showToast(`✨ 已從雲端還原 ${savedArticles.length} 則已收藏文章`, "blue");
-        }
-      } catch {}
-    }
-
-    async function initFirebase() {
-      try {
-        const [appMod, authMod, fsMod] = await Promise.all([
-          import("https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js"),
-          import("https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js"),
-          import("https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js")
-        ]);
-        const firebaseConfig = {
-          apiKey: "AIzaSyADmsiPXV8K2pTch5_mO5VUFzYTu_210NM",
-          authDomain: "otaku-pulse.firebaseapp.com",
-          projectId: "otaku-pulse",
-          storageBucket: "otaku-pulse.firebasestorage.app",
-          messagingSenderId: "444762943616",
-          appId: "1:444762943616:web:0e8e795c7f8e2edf553665",
-          measurementId: "G-TWE8V2DN2Y"
-        };
-        const fbApp = appMod.initializeApp(firebaseConfig);
-        const auth = authMod.getAuth(fbApp);
-        const db = fsMod.getFirestore(fbApp);
-        fb = { auth, db, ...authMod, ...fsMod };
-        authMod.onAuthStateChanged(auth, async (user) => {
-          fbUser = user;
-          updG();
-          if (user) await syncFirebase(false);
-        });
-      } catch {}
-    }
-
-    $("mainTabs").onclick = (e) => {
-      const btn = e.target.closest("[data-tab]");
-      if (btn) switchTab(btn.dataset.tab);
-    };
-
-    $("monthBar").onclick = (e) => {
-      const btn = e.target.closest("[data-month]");
+    /* Event Listeners */
+    document.getElementById('categoryTabs').addEventListener('click', e => {
+      const btn = e.target.closest('.tab');
       if (!btn) return;
-      activeMonth = btn.dataset.month;
-      renderArticles(true);
-    };
+      if (activeOnlineQuery) exitOnlineSearchMode(false);
+      document.querySelectorAll('#categoryTabs .tab').forEach(t => t.classList.remove('active'));
+      btn.classList.add('active');
+      state.category = btn.dataset.cat;
+      state.onlyBookmarks = false;
+      document.getElementById('bookmarkViewBtn').classList.remove('btn-primary');
+      renderAll();
+    });
 
-    $("searchInput").oninput = (e) => {
-      searchQuery = e.target.value;
-      renderArticles(false);
-    };
+    sourceFilterBar.addEventListener('click', e => {
+      const chip = e.target.closest('.source-chip');
+      if (!chip) return;
+      if (activeOnlineQuery) exitOnlineSearchMode(false);
+      state.sourceId = chip.dataset.src;
+      renderAll();
+    });
 
-    $("articleGrid").onclick = (e) => {
-      const readBtn = e.target.closest("[data-read]");
-      if (readBtn) {
-        const art = [...articles, ...savedArticles].find((x) => x.id === readBtn.dataset.read);
-        if (art) openReader(art);
-        return;
-      }
-      const saveBtn = e.target.closest("[data-save]");
-      if (saveBtn) {
-        const art = [...articles, ...savedArticles].find((x) => x.id === saveBtn.dataset.save);
-        if (art) toggleSaveArticle(art);
-      }
-    };
-
-    $("rdSaveBtn").onclick = () => { if (currentReaderArt) toggleSaveArticle(currentReaderArt); };
-    $("rdFontBtn").onclick = () => {
-      const sizes = ["0.88rem", "0.96rem", "1.06rem", "1.16rem"];
-      const next = sizes[(sizes.indexOf(prefs.readerFontSize) + 1) % sizes.length];
-      prefs.readerFontSize = next;
-      savePrefs(true);
-      showToast(`閱讀器字級已切換為 ${next}`, "blue");
-    };
-
-    $("reloadBtn").onclick = async () => {
-      $("reloadIco").style.transform = "rotate(360deg)";
-      setTimeout(() => { $("reloadIco").style.transform = ""; }, 550);
-      if (activeTab === "tool") {
-        try { $("toolFrame").contentWindow?.postMessage({ type: "SYNC_COUNTDOWN", force: true }, "*"); } catch {}
-        showToast("↻ 正在同步倒數場次情報", "blue");
+    searchInput.addEventListener('input', e => {
+      state.query = e.target.value.trim();
+      clearSearchBtn.classList.toggle('visible', state.query.length > 0);
+      if (activeOnlineQuery && state.query !== activeOnlineQuery) {
+        exitOnlineSearchMode(false);
       } else {
-        await syncArticles(true);
-      }
-      if (fbUser) await syncFirebase(false);
-    };
-
-    $("settingsBtn").onclick = () => {
-      editingFeedIdx = -1;
-      applyPrefsToUI();
-      renderFeedSources();
-      ui("settingsModal", 1);
-    };
-
-    $("syncNowBtn").onclick = () => syncFirebase(true);
-
-    $("prefTitle").onchange = (e) => { prefs.appTitle = e.target.value.trim() || "新聞"; savePrefs(true); showToast("已更新 App 顯示標題", "blue"); };
-    $("prefToolName").onchange = (e) => { prefs.toolTabName = e.target.value.trim() || "ACG倒數"; savePrefs(true); showToast("已更新整合工具分頁名稱", "blue"); };
-    $("prefDefaultTab").onchange = (e) => { prefs.defaultTab = e.target.value; savePrefs(true); showToast("已更新預設開啟分頁", "blue"); };
-    $("prefFontSize").onchange = (e) => { prefs.readerFontSize = e.target.value; savePrefs(true); showToast("已更新閱讀器預設字級", "blue"); };
-    $("prefAutoOffline").onclick = () => {
-      prefs.autoOffline = !prefs.autoOffline;
-      savePrefs(true);
-      showToast(prefs.autoOffline ? "已開啟收藏自動下載離線全文" : "已關閉自動下載離線全文", "blue");
-    };
-
-    $("addFeedForm").onsubmit = (e) => {
-      e.preventDefault();
-      const category = normalizeCat($("newFeedCat").value);
-      const name = $("newFeedName").value.trim();
-      const url = $("newFeedUrl").value.trim();
-      if (!name || !url) return;
-      const list = getSources();
-      if (list.some((s) => normUrlKey(s.url) === normUrlKey(url))) return alert("此 RSS 網址已存在");
-      list.push({ id: `custom-${Date.now()}`, category, name, url });
-      persistSources(list);
-      e.target.reset();
-      renderFeedSources();
-      showToast(`📡 已新增訂閱來源「${name}」`, "blue");
-      syncArticles(true);
-    };
-
-    $("rssList").onclick = (e) => {
-      const editBtn = e.target.closest("[data-edit]");
-      if (editBtn) { editingFeedIdx = Number(editBtn.dataset.edit); renderFeedSources(); return; }
-      const cancelBtn = e.target.closest("[data-cancel-edit]");
-      if (cancelBtn) { editingFeedIdx = -1; renderFeedSources(); return; }
-      const saveBtn = e.target.closest("[data-save-edit]");
-      if (saveBtn) {
-        const idx = Number(saveBtn.dataset.saveEdit);
-        const row = saveBtn.closest("li");
-        const list = getSources();
-        const old = list[idx];
-        if (!old || !row) return;
-        const category = normalizeCat(row.querySelector(".edit-feed-cat")?.value || old.category);
-        const name = (row.querySelector(".edit-feed-name")?.value || "").trim();
-        const url = (row.querySelector(".edit-feed-url")?.value || "").trim();
-        if (!name || !url) return alert("請填寫完整名稱與網址");
-        list[idx] = { ...old, category, name, url };
-        editingFeedIdx = -1;
-        persistSources(list);
-        renderFeedSources();
-        showToast(`✅ 已更新訂閱來源「${name}」`, "cobalt");
-        syncArticles(true);
-        return;
-      }
-      const delBtn = e.target.closest("[data-del]");
-      if (delBtn) {
-        const idx = Number(delBtn.dataset.del);
-        const list = getSources();
-        const rm = list.splice(idx, 1)[0];
-        if (!rm) return;
-        editingFeedIdx = -1;
-        const deleted = new Set(getSrcMeta().deletedIds || []);
-        if (rm.id) deleted.add(rm.id);
-        persistSources(list, [...deleted]);
-        renderFeedSources();
-        showToast(`已移除來源「${rm.name}」`, "indigo");
-        syncArticles(true);
-      }
-    };
-
-    $("rstFeed").onclick = () => {
-      if (!confirm("確定恢復為預設 5 個訂閱來源？")) return;
-      editingFeedIdx = -1;
-      persistSources([...DEFAULT_SOURCES], []);
-      renderFeedSources();
-      showToast("已恢復預設訂閱來源", "blue");
-      syncArticles(true);
-    };
-
-    $("gBtn").onclick = async () => {
-      if (!fb) {
-        await initFirebase();
-        if (!fb) return alert("雲端模組尚未就緒");
-      }
-      if (!fbUser) {
-        if (loggingIn) return;
-        loggingIn = true;
-        $("gTxt").textContent = "登入中...";
-        try {
-          const provider = new fb.GoogleAuthProvider();
-          provider.setCustomParameters({ prompt: "select_account" });
-          await fb.signInWithPopup(fb.auth, provider);
-          showToast("✅ Google 帳號已登入並開始同步", "blue");
-        } catch {
-        } finally {
-          loggingIn = false;
-          updG();
-        }
-      } else {
-        if (confirm(`目前登入帳號：${fbUser.email}\n是否要登出？`)) {
-          await fb.signOut(fb.auth);
-          showToast("已登出 Google 帳號", "indigo");
-        }
-      }
-    };
-
-    window.addEventListener("storage", (e) => {
-      if (e.key === SRC_KEY && $("settingsModal").classList.contains("open")) renderFeedSources();
-      if (e.key === SAVED_KEY) {
-        savedArticles = loadAllLocalSaved(articles);
-        renderTabs();
-        renderArticles(false);
+        renderAll();
       }
     });
-    window.addEventListener("online", () => { showToast("🌐 已恢復連線", "blue"); syncArticles(true); if (fbUser) syncFirebase(false); });
-    window.addEventListener("offline", () => { showToast("已切換為離線快取模式", "indigo"); syncArticles(false); });
 
-    /* 首屏立即渲染快取＋啟動漸進式 RSS 同步；Firebase 延遲至首幀繪製後背景載入 */
-    applyPrefsToUI();
-    switchTab(activeTab);
-    syncArticles(false);
-    if ("requestIdleCallback" in window) {
-      requestIdleCallback(() => initFirebase(), { timeout: 1200 });
-    } else {
-      setTimeout(initFirebase, 450);
-    }
+    searchInput.addEventListener('keydown', e => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        runOnlineSearch(searchInput.value);
+      }
+    });
+
+    onlineSearchBtn.addEventListener('click', () => runOnlineSearch(searchInput.value));
+
+    clearSearchBtn.addEventListener('click', () => {
+      exitOnlineSearchMode(true);
+      searchInput.focus();
+    });
+
+    document.getElementById('exitOnlineSearchBtn').addEventListener('click', () => {
+      exitOnlineSearchMode(true);
+    });
+
+    document.getElementById('subscribeOnlineQueryBtn').addEventListener('click', () => {
+      if (!activeOnlineQuery) return;
+      const rssUrl = `https://news.google.com/rss/search?q=${encodeURIComponent(activeOnlineQuery)}&hl=zh-TW&gl=TW&ceid=TW:zh-Hant`;
+      if (feeds.some(f => f.url === rssUrl)) {
+        showToast(`「${activeOnlineQuery}」已經在你的 RSS 訂閱清單中了！`);
+        return;
+      }
+      feeds.unshift({
+        id: 'custom-' + Date.now(),
+        name: `關鍵字：${activeOnlineQuery}`,
+        category: inferCategory(activeOnlineQuery, 'anime'),
+        url: rssUrl,
+        enabled: true
+      });
+      saveJSON(STORAGE_KEYS.FEEDS, feeds);
+      renderSourceChips();
+      showToast(`✅ 已將「${activeOnlineQuery}」加入長期 RSS 訂閱！`);
+    });
+
+    document.getElementById('bookmarkViewBtn').addEventListener('click', e => {
+      if (activeOnlineQuery) exitOnlineSearchMode(false);
+      state.onlyBookmarks = !state.onlyBookmarks;
+      e.currentTarget.classList.toggle('btn-primary', state.onlyBookmarks);
+      renderAll();
+    });
+
+    document.getElementById('syncBtn').addEventListener('click', () => syncAllFeeds(true));
+
+    newsGrid.addEventListener('click', e => {
+      const btn = e.target.closest('[data-action]');
+      if (!btn) return;
+      const id = btn.dataset.id;
+      const pool = activeOnlineQuery ? [...onlineResults, ...articles] : articles;
+      const art = pool.find(a => a.id === id);
+      if (!art) return;
+
+      if (btn.dataset.action === 'bookmark') toggleBookmark(id);
+      if (btn.dataset.action === 'summary') openSummaryModal(art);
+    });
+
+    // Settings Modal
+    const settingsModal = document.getElementById('settingsModal');
+    document.getElementById('settingsBtn').addEventListener('click', () => {
+      renderFeedManager();
+      settingsModal.classList.add('open');
+    });
+    document.getElementById('closeSettingsBtn').addEventListener('click', () => settingsModal.classList.remove('open'));
+    settingsModal.addEventListener('click', e => { if (e.target === settingsModal) settingsModal.classList.remove('open'); });
+
+    document.getElementById('feedListContainer').addEventListener('click', e => {
+      const toggleId = e.target.dataset.feedToggle;
+      const delId = e.target.dataset.feedDel;
+      if (toggleId) {
+        const f = feeds.find(x => x.id === toggleId);
+        if (f) f.enabled = !f.enabled;
+        saveJSON(STORAGE_KEYS.FEEDS, feeds);
+        renderFeedManager();
+        renderAll();
+      }
+      if (delId) {
+        feeds = feeds.filter(x => x.id !== delId);
+        saveJSON(STORAGE_KEYS.FEEDS, feeds);
+        renderFeedManager();
+        renderAll();
+      }
+    });
+
+    document.getElementById('addFeedBtn').addEventListener('click', () => {
+      const nameInput = document.getElementById('newFeedName').value.trim();
+      const rawUrlOrKw = document.getElementById('newFeedUrl').value.trim();
+      const category = document.getElementById('newFeedCat').value;
+      if (!rawUrlOrKw) {
+        showToast('請輸入 RSS 網址或搜尋關鍵字');
+        return;
+      }
+      const isUrl = /^https?:\/\//i.test(rawUrlOrKw);
+      const finalUrl = isUrl
+        ? rawUrlOrKw
+        : `https://news.google.com/rss/search?q=${encodeURIComponent(rawUrlOrKw)}&hl=zh-TW&gl=TW&ceid=TW:zh-Hant`;
+      const finalName = nameInput || (isUrl ? '自訂 RSS 來源' : `關鍵字：${rawUrlOrKw}`);
+
+      feeds.push({
+        id: 'custom-' + Date.now(),
+        name: finalName,
+        category,
+        url: finalUrl,
+        enabled: true
+      });
+      saveJSON(STORAGE_KEYS.FEEDS, feeds);
+      document.getElementById('newFeedName').value = '';
+      document.getElementById('newFeedUrl').value = '';
+      renderFeedManager();
+      showToast('已新增訂閱來源，開始同步...');
+      syncAllFeeds(false);
+    });
+
+    document.getElementById('resetFeedsBtn').addEventListener('click', () => {
+      feeds = JSON.parse(JSON.stringify(DEFAULT_FEEDS));
+      saveJSON(STORAGE_KEYS.FEEDS, feeds);
+      renderFeedManager();
+      syncAllFeeds(true);
+    });
+
+    document.getElementById('exportDataBtn').addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify({ feeds, bookmarks }, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `acg-jpop-backup-${new Date().toISOString().slice(0,10)}.json`;
+      a.click();
+    });
+
+    document.getElementById('importDataBtn').addEventListener('click', () => {
+      document.getElementById('importFileInput').click();
+    });
+
+    document.getElementById('importFileInput').addEventListener('change', e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        try {
+          const data = JSON.parse(ev.target.result);
+          if (Array.isArray(data.feeds)) feeds = data.feeds;
+          if (Array.isArray(data.bookmarks)) bookmarks = data.bookmarks;
+          saveJSON(STORAGE_KEYS.FEEDS, feeds);
+          saveJSON(STORAGE_KEYS.BOOKMARKS, bookmarks);
+          renderFeedManager();
+          renderAll();
+          showToast('匯入備份成功！');
+        } catch (err) {
+          showToast('JSON 檔案格式錯誤');
+        }
+      };
+      reader.readAsText(file);
+    });
+
+    // Summary Modal
+    const summaryModal = document.getElementById('summaryModal');
+    document.getElementById('closeSummaryBtn').addEventListener('click', () => summaryModal.classList.remove('open'));
+    summaryModal.addEventListener('click', e => { if (e.target === summaryModal) summaryModal.classList.remove('open'); });
+    document.getElementById('copySummaryBtn').addEventListener('click', () => {
+      const text = document.getElementById('summaryModalBody').textContent;
+      navigator.clipboard?.writeText(text);
+      showToast('已複製情報摘要');
+    });
+
+    // Initial render & background sync
+    renderAll();
+    syncAllFeeds(false);
+    setInterval(() => syncAllFeeds(false), 15 * 60 * 1000);
   </script>
 </body>
-  </html>
+</html>
