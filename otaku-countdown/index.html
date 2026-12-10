@@ -4,962 +4,458 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>ACG 倒數｜演唱會・動漫新番・台灣 Cosplay 場次倒數計時</title>
-  <meta name="theme-color" content="#0b0e16" />
+  <meta name="theme-color" content="#050a14" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="ACG倒數" />
 
-  <!-- Google Fonts: Plus Jakarta Sans + Noto Sans TC -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
-
   <style>
     :root {
-      --bg: #07090e;
-      --bg-deep: #0b0e16;
-      --glass-bg: linear-gradient(145deg, rgba(28, 34, 54, 0.74), rgba(15, 19, 32, 0.64));
-      --glass-bg-strong: linear-gradient(145deg, rgba(32, 39, 62, 0.86), rgba(16, 20, 35, 0.8));
-      --glass-border: rgba(244, 114, 182, 0.24);
-      --glass-border-hover: rgba(244, 114, 182, 0.5);
-      --glass-shadow:
-        inset 0 1px 0 0 rgba(255, 255, 255, 0.24),
-        inset 0 0 0 1px rgba(255, 255, 255, 0.06),
-        0 12px 32px -8px rgba(236, 72, 153, 0.22),
-        0 4px 16px -2px rgba(139, 92, 246, 0.15);
-      --glass-shadow-hover:
-        inset 0 1px 0 0 rgba(255, 255, 255, 0.34),
-        inset 0 0 0 1px rgba(255, 255, 255, 0.1),
-        0 18px 42px -6px rgba(236, 72, 153, 0.32),
-        0 6px 22px -2px rgba(99, 102, 241, 0.24);
+      --bg: #050a14;
+      --surface: #0b162c;
+      --surface-hover: #10203d;
+      --border: rgba(56, 189, 248, 0.22);
+      --border-hover: rgba(56, 189, 248, 0.55);
       --text: #f1f5f9;
       --muted: #94a3b8;
-      --accent: #6366f1;
-      --berry: #ec4899;
-      --berry-soft: #f472b6;
-      --cyan: #06b6d4;
+      --blue: #2563eb;
+      --sky: #0ea5e9;
+      --sky-light: #7dd3fc;
       --green: #10b981;
       --amber: #f59e0b;
       --danger: #ef4444;
-      --radius: 20px;
-      --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
-      --ease-120hz: cubic-bezier(0.22, 1, 0.36, 1);
+      --radius: 14px;
     }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    html {
-      scroll-behavior: smooth;
-      overflow-x: hidden;
-      width: 100%;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    html, body { width: 100%; overflow-x: hidden; }
 
     body {
-      font-family: "Plus Jakarta Sans", "Noto Sans TC", -apple-system, BlinkMacSystemFont, "PingFang TC", "Microsoft JhengHei", sans-serif;
-      font-feature-settings: "palt" 1;
-      -webkit-font-smoothing: antialiased;
-      text-rendering: optimizeSpeed;
-      background-color: var(--bg);
-      background-image:
-        radial-gradient(circle at 14% -4%, rgba(236, 72, 153, 0.22) 0%, transparent 44%),
-        radial-gradient(circle at 86% 10%, rgba(99, 102, 241, 0.2) 0%, transparent 44%),
-        radial-gradient(circle at 50% 96%, rgba(6, 182, 212, 0.12) 0%, transparent 50%);
-      background-attachment: fixed;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+      background: linear-gradient(180deg, #071226 0%, var(--bg) 320px);
       color: var(--text);
-      line-height: 1.6;
+      line-height: 1.55;
       min-height: 100dvh;
-      width: 100%;
-      overflow-x: hidden;
     }
 
     a { color: inherit; text-decoration: none; }
     button, input, select, textarea { font-family: inherit; }
 
-    /* === Typography & Anti-Line-Break Optimization === */
-    h1, h2, h3, .event-title, .brand-title h1, .modal-header h2 {
-      font-family: "Plus Jakarta Sans", "Noto Sans TC", sans-serif;
-      word-break: keep-all;
-      overflow-wrap: break-word;
-      line-break: strict;
-      text-wrap: balance;
+    .btn, .tab, .month-chip, .icon-btn, .card {
+      transition: background-color 0.14s ease, border-color 0.14s ease;
     }
 
-    /* === 90Hz / 120Hz GPU Compositing & Spring Tactile Feedback === */
-    button,
-    .btn,
-    .tab,
-    .month-chip,
-    .icon-btn,
-    .card {
-      transform: translate3d(0, 0, 0);
-      backface-visibility: hidden;
-      transition:
-        transform 0.36s var(--spring),
-        box-shadow 0.24s var(--ease-120hz),
-        border-color 0.24s var(--ease-120hz),
-        background 0.24s var(--ease-120hz);
-    }
-
-    button:active:not(:disabled),
-    .btn:active:not(:disabled),
-    .tab:active,
-    .month-chip:active,
-    .icon-btn:active,
-    .card:active {
-      transform: translate3d(0, 0, 0) scale(0.96) !important;
-      transition-duration: 0.08s;
-    }
-
-    /* === Floating Frosted Glass Navigation === */
+    /* === Compact Top Bar === */
     .nav-wrap {
       position: sticky;
       top: 0;
       z-index: 40;
-      padding: max(10px, env(safe-area-inset-top)) 14px 6px;
-      will-change: transform;
+      padding: max(7px, env(safe-area-inset-top)) 10px 6px;
+      background: #060e1f;
+      border-bottom: 1px solid rgba(56, 189, 248, 0.16);
     }
 
-    header.floating-nav {
-      max-width: 1220px;
+    header.top-bar {
+      max-width: 1180px;
       margin: 0 auto;
-      padding: 12px 16px;
-      border-radius: 20px;
-      background: var(--glass-bg-strong);
-      backdrop-filter: blur(22px) saturate(190%);
-      -webkit-backdrop-filter: blur(22px) saturate(190%);
-      border: 1px solid var(--glass-border);
-      box-shadow: var(--glass-shadow);
       display: flex;
-      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 11px;
-      min-width: 0;
-    }
-
-    .brand-logo {
-      width: 40px;
-      height: 40px;
-      border-radius: 12px;
-      background: linear-gradient(135deg, rgba(236, 72, 153, 0.28), rgba(99, 102, 241, 0.34));
-      border: 1px solid rgba(244, 114, 182, 0.45);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 4px 16px rgba(236, 72, 153, 0.28);
-      display: grid;
-      place-items: center;
-      font-size: 19px;
-      flex-shrink: 0;
-    }
-
-    .brand-title h1 {
-      font-size: 1.06rem;
-      font-weight: 800;
-      letter-spacing: 0.02em;
-      background: linear-gradient(95deg, #ffffff 25%, #fbcfe8 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
-
-    .brand-title p {
-      font-size: 0.74rem;
-      color: var(--muted);
-    }
-
-    .header-actions {
-      display: flex;
-      align-items: center;
-      gap: 8px;
+      gap: 6px;
       flex-wrap: wrap;
     }
 
+    .brand { display: flex; align-items: center; gap: 8px; }
+    .brand-logo {
+      width: 30px; height: 30px; border-radius: 8px;
+      background: #0d1d38; border: 1px solid rgba(56, 189, 248, 0.4);
+      display: grid; place-items: center; font-size: 15px; flex-shrink: 0;
+    }
+    .brand-title h1 { font-size: 0.95rem; font-weight: 800; color: #fff; }
+
+    .header-actions { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+
     .btn {
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      background: rgba(255, 255, 255, 0.06);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.15);
+      border: 1px solid rgba(148, 163, 184, 0.24);
+      background: #0e1c36;
       color: var(--text);
-      padding: 7px 12px;
-      border-radius: 12px;
-      font-size: 0.82rem;
+      padding: 4px 8px;
+      border-radius: 8px;
+      font-size: 0.75rem;
       font-weight: 600;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
-      justify-content: center;
-      gap: 6px;
+      gap: 4px;
       white-space: nowrap;
+      line-height: 1.35;
     }
+    .btn:hover { background: #15294d; border-color: var(--border-hover); }
+    .btn-primary { background: linear-gradient(135deg, #2563eb, #0284c7); border-color: rgba(125, 211, 252, 0.45); color: #fff; }
+    .btn-auth { background: rgba(14, 165, 233, 0.16); border-color: rgba(56, 189, 248, 0.42); color: #bae6fd; }
+    .btn-auth.logged-in { background: rgba(16, 185, 129, 0.2); border-color: rgba(52, 211, 153, 0.55); color: #d1fae5; }
+    .btn-filter.active { background: #1d4ed8; border-color: #38bdf8; color: #fff; }
+    .btn-google { background: linear-gradient(135deg, #0284c7, #2563eb); border-color: rgba(125, 211, 252, 0.45); color: #fff; padding: 5px 10px; }
 
-    .btn:hover {
-      background: rgba(255, 255, 255, 0.12);
-      border-color: rgba(244, 114, 182, 0.45);
-    }
-
-    .btn-berry {
-      background: linear-gradient(135deg, #ec4899, #8b5cf6);
-      border-color: rgba(255, 255, 255, 0.28);
-      color: #fff;
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.34), 0 6px 20px -4px rgba(236, 72, 153, 0.5);
-    }
-
-    .btn-auth {
-      background: linear-gradient(135deg, rgba(16, 185, 129, 0.22), rgba(6, 182, 212, 0.22));
-      border-color: rgba(52, 211, 153, 0.45);
-      color: #d1fae5;
-    }
-
-    .btn-auth.logged-in {
-      background: linear-gradient(135deg, rgba(16, 185, 129, 0.32), rgba(99, 102, 241, 0.28));
-      border-color: rgba(110, 231, 183, 0.65);
-      color: #ffffff;
-    }
-
-    /* === Main Container (Prevents Bottom/Side Clipping) === */
+    /* === Main Layout === */
     .container {
-      max-width: 1220px;
+      max-width: 1180px;
       width: 100%;
       margin: 0 auto;
-      padding: 10px 14px calc(52px + env(safe-area-inset-bottom));
+      padding: 10px 10px calc(48px + env(safe-area-inset-bottom));
     }
 
-    /* === Toolbar & Frosted Glass Filter Strips === */
-    .toolbar {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      margin-bottom: 16px;
-    }
+    .toolbar { display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
 
-    .search-row {
-      display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
-      align-items: center;
-    }
-
+    .search-row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
     .search-box {
-      flex: 1;
-      min-width: min(100%, 240px);
-      display: flex;
-      align-items: center;
-      background: var(--glass-bg);
-      backdrop-filter: blur(20px) saturate(185%);
-      -webkit-backdrop-filter: blur(20px) saturate(185%);
-      border: 1px solid var(--glass-border);
-      box-shadow: var(--glass-shadow);
-      border-radius: 15px;
-      padding: 5px 10px 5px 13px;
-      gap: 8px;
+      flex: 1; min-width: min(100%, 230px);
+      display: flex; align-items: center;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 10px; padding: 3px 5px 3px 10px; gap: 6px;
     }
-
-    .search-box:focus-within {
-      border-color: var(--berry-soft);
-      box-shadow: var(--glass-shadow-hover);
-    }
-
+    .search-box:focus-within { border-color: #38bdf8; }
     .search-box input {
-      flex: 1;
-      min-width: 0;
-      width: 100%;
-      background: transparent;
-      border: none;
-      outline: none;
-      color: var(--text);
-      font-size: 0.9rem;
-      padding: 6px 0;
+      flex: 1; min-width: 0; width: 100%; background: transparent;
+      border: none; outline: none; color: var(--text); font-size: 0.85rem; padding: 4px 0;
     }
-
-    .clear-search-btn {
-      background: transparent;
-      border: none;
-      color: var(--muted);
-      cursor: pointer;
-      padding: 4px 6px;
-      font-size: 0.85rem;
-      display: none;
-    }
+    .clear-search-btn { background: transparent; border: none; color: var(--muted); cursor: pointer; padding: 2px 5px; font-size: 0.8rem; display: none; }
     .clear-search-btn.visible { display: inline-block; }
 
     .live-clock-pill {
-      font-size: 0.79rem;
-      font-weight: 600;
-      font-variant-numeric: tabular-nums;
-      color: #fbcfe8;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      background: var(--glass-bg);
-      backdrop-filter: blur(20px) saturate(185%);
-      -webkit-backdrop-filter: blur(20px) saturate(185%);
-      border: 1px solid var(--glass-border);
-      box-shadow: var(--glass-shadow);
-      padding: 9px 14px;
-      border-radius: 15px;
+      font-size: 0.75rem; font-weight: 600; font-variant-numeric: tabular-nums;
+      color: var(--sky-light); display: inline-flex; align-items: center; gap: 6px;
+      background: var(--surface); border: 1px solid var(--border);
+      padding: 6px 10px; border-radius: 10px; white-space: nowrap;
+    }
+    .pulse-dot { width: 7px; height: 7px; border-radius: 50%; background: #38bdf8; flex-shrink: 0; }
+
+    /* Collapsible Filter Drawer */
+    .filter-drawer {
+      display: none; flex-direction: column; gap: 8px;
+      padding: 10px; border-radius: 12px;
+      background: var(--surface); border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+    .filter-drawer.open { display: flex; }
+
+    .drawer-top-actions {
+      display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 6px; padding-bottom: 6px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.14);
     }
 
-    .pulse-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: #f472b6;
-      box-shadow: 0 0 10px rgba(244, 114, 182, 0.9);
-      animation: pulseGlow 1.6s infinite;
-      flex-shrink: 0;
+    .filter-strip {
+      display: flex; align-items: center; gap: 6px;
+      overflow-x: auto; flex-wrap: nowrap; scrollbar-width: none;
     }
+    .filter-strip::-webkit-scrollbar { display: none; }
 
-    @keyframes pulseGlow {
-      0%, 100% { opacity: 1; transform: scale(1); }
-      50% { opacity: 0.45; transform: scale(0.8); }
-    }
-
-    .glass-strip {
-      display: flex;
-      align-items: center;
-      gap: 7px;
-      overflow-x: auto;
-      flex-wrap: nowrap;
-      padding: 7px 9px;
-      border-radius: 16px;
-      background: var(--glass-bg);
-      backdrop-filter: blur(20px) saturate(185%);
-      -webkit-backdrop-filter: blur(20px) saturate(185%);
-      border: 1px solid var(--glass-border);
-      box-shadow: var(--glass-shadow);
-      scrollbar-width: none;
-    }
-    .glass-strip::-webkit-scrollbar { display: none; }
-
-    .strip-label {
-      font-size: 0.74rem;
-      font-weight: 700;
-      color: #f9a8d4;
-      padding: 0 6px 0 4px;
-      white-space: nowrap;
-      flex-shrink: 0;
-      letter-spacing: 0.04em;
-    }
+    .strip-label { font-size: 0.72rem; font-weight: 700; color: var(--sky-light); padding-right: 4px; white-space: nowrap; flex-shrink: 0; }
 
     .tab, .month-chip {
-      white-space: nowrap;
-      flex-shrink: 0;
-      padding: 6px 13px;
-      border-radius: 999px;
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      background: rgba(255, 255, 255, 0.04);
-      color: var(--muted);
-      font-size: 0.81rem;
-      font-weight: 600;
-      cursor: pointer;
+      white-space: nowrap; flex-shrink: 0;
+      padding: 4px 10px; border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      background: #0e1c36; color: var(--muted);
+      font-size: 0.76rem; font-weight: 600; cursor: pointer;
     }
-
-    .tab:hover, .month-chip:hover {
-      color: var(--text);
-      background: rgba(255, 255, 255, 0.1);
-      border-color: rgba(244, 114, 182, 0.38);
-    }
-
-    .tab.active {
-      background: linear-gradient(135deg, #ec4899, #6366f1);
-      color: #fff;
-      border-color: rgba(255, 255, 255, 0.3);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 4px 14px rgba(236, 72, 153, 0.4);
-    }
-
-    .month-chip.active {
-      background: linear-gradient(135deg, rgba(236, 72, 153, 0.35), rgba(139, 92, 246, 0.35));
-      color: #fce7f3;
-      border-color: rgba(244, 114, 182, 0.58);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);
-    }
+    .tab:hover, .month-chip:hover { color: var(--text); border-color: var(--border-hover); }
+    .tab.active { background: linear-gradient(135deg, #2563eb, #0284c7); color: #fff; border-color: rgba(125, 211, 252, 0.5); }
+    .month-chip.active { background: rgba(14, 165, 233, 0.24); color: #e0f2fe; border-color: rgba(56, 189, 248, 0.55); }
 
     .stats-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 14px;
-      padding: 0 4px;
-      font-size: 0.8rem;
-      color: var(--muted);
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 6px; margin-bottom: 10px;
+      font-size: 0.76rem; color: var(--muted);
     }
 
-    /* === Countdown Grid (Responsive min(100%, 310px) Fixes Side Clipping) === */
+    /* === Lightweight Countdown Grid === */
     .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(min(100%, 310px), 1fr));
-      gap: 16px;
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 305px), 1fr));
+      gap: 12px;
       width: 100%;
     }
 
     .card {
-      background: var(--glass-bg);
-      backdrop-filter: blur(20px) saturate(185%);
-      -webkit-backdrop-filter: blur(20px) saturate(185%);
-      border: 1px solid var(--glass-border);
-      box-shadow: var(--glass-shadow);
+      background: var(--surface);
+      border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 17px;
+      padding: 14px;
       display: flex;
       flex-direction: column;
-      gap: 12px;
-      position: relative;
-      overflow: hidden;
+      gap: 10px;
       min-width: 0;
-      contain: layout style paint;
-      will-change: transform, opacity;
+      contain: content;
     }
+    .card:hover { background: var(--surface-hover); border-color: var(--border-hover); }
+    .card.pinned { border-color: rgba(56, 189, 248, 0.55); background: #0f1e38; }
+    .card.ended { opacity: 0.72; }
 
-    .card:hover {
-      transform: translate3d(0, -3px, 0);
-      border-color: var(--glass-border-hover);
-      box-shadow: var(--glass-shadow-hover);
-    }
-
-    .card.pinned {
-      border-color: rgba(244, 114, 182, 0.52);
-      background: linear-gradient(145deg, rgba(42, 32, 62, 0.78), rgba(18, 20, 36, 0.68));
-    }
-
-    .card.ended {
-      opacity: 0.72;
-      border-color: rgba(148, 163, 184, 0.2);
-    }
-
-    /* 120Hz Pure GPU Waterfall Staggered Entrance */
-    @keyframes magCascadeIn120 {
-      0% {
-        opacity: 0;
-        transform: translate3d(0, 18px, 0) scale(0.975);
-      }
-      100% {
-        opacity: 1;
-        transform: translate3d(0, 0, 0) scale(1);
-      }
-    }
-
-    .card.mag-cascade {
-      opacity: 0;
-      animation: magCascadeIn120 0.44s var(--ease-120hz) forwards;
-      animation-delay: calc(var(--stagger, 0) * 42ms);
-    }
-
-    .card-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .badge-group {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
+    .card-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
+    .badge-group { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
 
     .badge {
-      padding: 3px 10px;
-      border-radius: 999px;
-      font-weight: 700;
-      font-size: 0.71rem;
-      letter-spacing: 0.02em;
-      background: rgba(99, 102, 241, 0.22);
-      color: #c7d2fe;
-      border: 1px solid rgba(129, 140, 248, 0.35);
+      padding: 2px 8px; border-radius: 999px; font-weight: 700; font-size: 0.69rem;
+      background: rgba(37, 99, 235, 0.24); color: #bfdbfe; border: 1px solid rgba(96, 165, 250, 0.35);
     }
-    .badge.cosplay {
-      background: rgba(236, 72, 153, 0.22);
-      color: #fbcfe8;
-      border-color: rgba(244, 114, 182, 0.42);
-    }
-    .badge.music {
-      background: rgba(168, 85, 247, 0.22);
-      color: #e9d5ff;
-      border-color: rgba(192, 132, 252, 0.4);
-    }
-    .badge.ticket {
-      background: rgba(245, 158, 11, 0.22);
-      color: #fde68a;
-      border-color: rgba(251, 191, 36, 0.42);
-    }
-    .badge.pin {
-      background: rgba(244, 114, 182, 0.28);
-      color: #fff;
-      border-color: rgba(244, 114, 182, 0.6);
-    }
+    .badge.cosplay { background: rgba(14, 165, 233, 0.22); color: #bae6fd; border-color: rgba(56, 189, 248, 0.4); }
+    .badge.music { background: rgba(99, 102, 241, 0.24); color: #c7d2fe; border-color: rgba(129, 140, 248, 0.4); }
+    .badge.ticket { background: rgba(245, 158, 11, 0.22); color: #fde68a; border-color: rgba(251, 191, 36, 0.4); }
+    .badge.pin { background: rgba(2, 132, 199, 0.32); color: #fff; border-color: rgba(125, 211, 252, 0.6); }
 
-    .status-tag {
-      font-size: 0.73rem;
-      font-weight: 700;
-      color: #6ee7b7;
-      white-space: nowrap;
-    }
-    .status-tag.urgent { color: #f9a8d4; }
+    .status-tag { font-size: 0.71rem; font-weight: 700; color: #6ee7b7; white-space: nowrap; }
+    .status-tag.urgent { color: #7dd3fc; }
     .status-tag.ended { color: var(--muted); }
 
-    .event-title {
-      font-size: 1.05rem;
-      font-weight: 800;
-      line-height: 1.44;
-      color: #f8fafc;
-    }
+    .event-title { font-size: 0.98rem; font-weight: 800; line-height: 1.42; color: #f8fafc; word-break: keep-all; overflow-wrap: break-word; }
+    .event-meta { display: flex; flex-direction: column; gap: 2px; font-size: 0.78rem; color: #cbd5e1; opacity: 0.88; }
 
-    .event-meta {
-      display: flex;
-      flex-direction: column;
-      gap: 3px;
-      font-size: 0.8rem;
-      color: #cbd5e1;
-      opacity: 0.88;
-    }
-
-    /* Countdown Timer Digits Grid (No Clipping on Any Screen Width) */
     .timer-grid {
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 7px;
-      margin-top: 2px;
+      gap: 6px;
       width: 100%;
     }
 
     .timer-cell {
-      min-width: 0;
-      overflow: hidden;
-      background: rgba(9, 12, 22, 0.6);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
-      border-radius: 14px;
-      padding: 9px 4px;
-      text-align: center;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
+      min-width: 0; overflow: hidden;
+      background: #060d1a; border: 1px solid rgba(56, 189, 248, 0.22);
+      border-radius: 10px; padding: 7px 3px; text-align: center;
     }
 
     .timer-num {
-      font-size: clamp(1.1rem, 4.2vw, 1.4rem);
-      font-weight: 800;
-      font-variant-numeric: tabular-nums;
-      line-height: 1.15;
-      background: linear-gradient(180deg, #ffffff 20%, #f9a8d4 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
+      display: block;
+      font-size: clamp(1.05rem, 3.8vw, 1.32rem);
+      font-weight: 800; font-variant-numeric: tabular-nums;
+      line-height: 1.15; color: #e0f2fe;
     }
-
-    .timer-unit {
-      font-size: 0.66rem;
-      font-weight: 700;
-      color: var(--muted);
-      margin-top: 3px;
-      letter-spacing: 0.03em;
-      white-space: nowrap;
-    }
-
-    /* 120Hz Smooth Sub-second Pulse Bar */
-    .smooth-bar-track {
-      width: 100%;
-      height: 3px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.07);
-      overflow: hidden;
-    }
-
-    .smooth-bar-fill {
-      width: 100%;
-      height: 100%;
-      border-radius: 999px;
-      background: linear-gradient(90deg, #6366f1, #ec4899, #f472b6);
-      transform-origin: left center;
-      will-change: transform;
-    }
+    .timer-unit { display: block; font-size: 0.64rem; font-weight: 700; color: var(--muted); margin-top: 2px; }
 
     .card-footer {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      flex-wrap: wrap;
-      padding-top: 10px;
-      border-top: 1px solid rgba(255, 255, 255, 0.08);
-      margin-top: auto;
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 6px; flex-wrap: wrap; padding-top: 8px;
+      border-top: 1px solid rgba(148, 163, 184, 0.14); margin-top: auto;
     }
-
-    .card-actions {
-      display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
+    .card-actions { display: flex; gap: 5px; flex-wrap: wrap; }
 
     .icon-btn {
-      background: rgba(255, 255, 255, 0.05);
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      color: var(--muted);
-      padding: 5px 9px;
-      border-radius: 999px;
-      font-size: 0.75rem;
-      font-weight: 600;
-      cursor: pointer;
+      background: #0e1c36; border: 1px solid rgba(148, 163, 184, 0.2);
+      color: var(--muted); padding: 4px 8px; border-radius: 999px;
+      font-size: 0.73rem; font-weight: 600; cursor: pointer;
     }
+    .icon-btn:hover { color: var(--text); border-color: var(--border-hover); }
+    .icon-btn.active-pin { color: #e0f2fe; border-color: rgba(56, 189, 248, 0.55); background: rgba(14, 165, 233, 0.22); }
 
-    .icon-btn:hover {
-      color: var(--text);
-      border-color: rgba(244, 114, 182, 0.45);
-      background: rgba(255, 255, 255, 0.1);
-    }
+    .ext-link { font-size: 0.76rem; font-weight: 700; color: var(--sky-light); }
 
-    .icon-btn.active-pin {
-      color: #fbcfe8;
-      border-color: rgba(244, 114, 182, 0.52);
-      background: rgba(236, 72, 153, 0.18);
-    }
-
-    .ext-link {
-      font-size: 0.78rem;
-      font-weight: 700;
-      color: #f9a8d4;
-    }
-    .ext-link:hover { color: #fbcfe8; }
-
-    /* === Shimmer Skeleton Screen === */
-    @keyframes shimmerWave {
-      0% { transform: translate3d(-100%, 0, 0); }
-      100% { transform: translate3d(100%, 0, 0); }
-    }
-
-    .skeleton-shimmer {
-      position: relative;
-      overflow: hidden;
-      background: rgba(255, 255, 255, 0.05);
-      border-radius: 10px;
-    }
-    .skeleton-shimmer::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(90deg, transparent, rgba(244, 114, 182, 0.18), rgba(255, 255, 255, 0.2), transparent);
-      animation: shimmerWave 1.25s var(--ease-120hz) infinite;
-      will-change: transform;
-    }
-
-    .skeleton-card {
-      min-height: 225px;
-      justify-content: space-between;
-    }
-    .skeleton-pill { height: 20px; width: 88px; border-radius: 999px; }
-    .skeleton-title { height: 22px; width: 86%; }
-    .skeleton-line { height: 14px; width: 64%; }
-    .skeleton-boxes {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 8px;
-    }
-    .skeleton-box { height: 58px; border-radius: 14px; }
-
-    /* Empty State */
     .empty-state {
-      grid-column: 1 / -1;
-      text-align: center;
-      padding: 44px 20px;
-      background: var(--glass-bg);
-      backdrop-filter: blur(20px) saturate(185%);
-      -webkit-backdrop-filter: blur(20px) saturate(185%);
-      border: 1px dashed rgba(244, 114, 182, 0.38);
-      box-shadow: var(--glass-shadow);
-      border-radius: var(--radius);
-      color: var(--muted);
+      grid-column: 1 / -1; text-align: center; padding: 32px 16px;
+      background: var(--surface); border: 1px dashed rgba(56, 189, 248, 0.35);
+      border-radius: var(--radius); color: var(--muted);
     }
 
-    /* === Modal (Safe-Area & Scrollable) === */
+    /* === Modals === */
     .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(5, 8, 15, 0.76);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
-      z-index: 60;
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      overscroll-behavior: contain;
+      position: fixed; inset: 0; background: rgba(3, 7, 18, 0.8);
+      z-index: 60; display: none; align-items: center; justify-content: center; padding: 12px;
     }
     .modal-backdrop.open { display: flex; }
 
     .modal {
-      background: var(--glass-bg-strong);
-      backdrop-filter: blur(24px) saturate(190%);
-      -webkit-backdrop-filter: blur(24px) saturate(190%);
-      border: 1px solid var(--glass-border);
-      box-shadow: var(--glass-shadow-hover);
-      border-radius: 22px;
-      width: 100%;
-      max-width: 560px;
-      max-height: 86dvh;
-      overflow-y: auto;
-      padding: 20px 20px calc(22px + env(safe-area-inset-bottom));
+      background: #0b162c; border: 1px solid rgba(56, 189, 248, 0.38);
+      border-radius: 16px; width: 100%; max-width: 540px;
+      max-height: 86dvh; overflow-y: auto;
+      padding: 16px 16px calc(18px + env(safe-area-inset-bottom));
     }
 
     .modal-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 14px;
-      padding-bottom: 10px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1px solid rgba(148, 163, 184, 0.16);
     }
-    .modal-header h2 { font-size: 1.05rem; }
+    .modal-header h2 { font-size: 0.98rem; }
+
+    .diag-box {
+      background: #070f1f; border: 1px solid rgba(56, 189, 248, 0.25);
+      border-radius: 11px; padding: 10px 12px; font-size: 0.8rem;
+      display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px;
+    }
+    .diag-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .diag-ok { color: #34d399; font-weight: 700; }
+    .diag-warn { color: #fbbf24; font-weight: 700; }
+    .diag-err { color: #f87171; font-weight: 700; }
 
     .feed-item {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      padding: 10px 12px;
-      background: rgba(255, 255, 255, 0.04);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      border-radius: 12px;
-      margin-bottom: 8px;
-      font-size: 0.84rem;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      padding: 8px 10px; background: #0e1c36; border: 1px solid rgba(148, 163, 184, 0.18);
+      border-radius: 10px; margin-bottom: 7px; font-size: 0.81rem;
     }
 
-    .form-grid {
-      display: flex;
-      flex-direction: column;
-      gap: 11px;
-    }
+    .form-grid { display: flex; flex-direction: column; gap: 9px; }
+    .form-row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .form-label { display: block; font-size: 0.74rem; font-weight: 700; color: var(--sky-light); margin-bottom: 3px; }
 
-    .form-row {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
+    .form-grid input, .form-grid select, .form-grid textarea {
+      width: 100%; background: #060d1a; border: 1px solid rgba(148, 163, 184, 0.26);
+      color: var(--text); padding: 8px 10px; border-radius: 9px; font-size: 0.83rem; outline: none;
     }
+    .form-grid input:focus, .form-grid select:focus { border-color: #38bdf8; }
 
-    .form-label {
-      display: block;
-      font-size: 0.76rem;
-      font-weight: 700;
-      color: #fbcfe8;
-      margin-bottom: 4px;
-    }
+    .checkbox-row { display: flex; align-items: center; gap: 7px; font-size: 0.81rem; cursor: pointer; }
+    .checkbox-row input { width: auto; accent-color: #0284c7; }
 
-    .form-grid input,
-    .form-grid select,
-    .form-grid textarea {
-      width: 100%;
-      background: rgba(11, 14, 22, 0.7);
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      color: var(--text);
-      padding: 9px 12px;
-      border-radius: 12px;
-      font-size: 0.86rem;
-      outline: none;
-    }
-
-    .form-grid input:focus,
-    .form-grid select:focus,
-    .form-grid textarea:focus {
-      border-color: var(--berry-soft);
-    }
-
-    .sync-code-box {
-      width: 100%;
-      background: rgba(7, 9, 14, 0.8);
-      border: 1px solid rgba(244, 114, 182, 0.35);
-      color: #fbcfe8;
-      padding: 10px;
-      border-radius: 12px;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 0.78rem;
-      word-break: break-all;
-    }
-
-    .checkbox-row {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 0.84rem;
-      color: var(--text);
-      cursor: pointer;
-    }
-    .checkbox-row input { width: auto; accent-color: #ec4899; }
-
-    /* === Top Floating Pill Toast === */
     .top-toast {
-      position: fixed;
-      top: max(16px, env(safe-area-inset-top));
-      left: 50%;
-      z-index: 9999;
-      display: inline-flex;
-      align-items: center;
-      gap: 9px;
-      max-width: min(92vw, 440px);
-      padding: 10px 18px;
-      border-radius: 999px;
-      font-size: 0.84rem;
-      font-weight: 700;
-      color: #fff;
-      background: linear-gradient(135deg, rgba(34, 38, 62, 0.9), rgba(20, 23, 38, 0.86));
-      backdrop-filter: blur(22px) saturate(200%);
-      -webkit-backdrop-filter: blur(22px) saturate(200%);
-      border: 1px solid rgba(244, 114, 182, 0.48);
-      box-shadow:
-        inset 0 1px 0 0 rgba(255, 255, 255, 0.3),
-        0 14px 32px -4px rgba(236, 72, 153, 0.36),
-        0 4px 16px rgba(0, 0, 0, 0.48);
-      opacity: 0;
-      pointer-events: none;
-      will-change: transform, opacity;
-      transform: translate3d(-50%, -28px, 0) scale(0.92);
-      transition:
-        opacity 0.24s ease,
-        transform 0.42s var(--spring);
+      position: fixed; top: max(10px, env(safe-area-inset-top)); left: 50%; z-index: 9999;
+      display: inline-flex; align-items: center; gap: 7px; max-width: min(92vw, 400px);
+      padding: 7px 14px; border-radius: 999px; font-size: 0.8rem; font-weight: 700;
+      color: #fff; background: #0f2347; border: 1px solid rgba(56, 189, 248, 0.55);
+      opacity: 0; pointer-events: none; transform: translate(-50%, -18px);
+      transition: opacity 0.18s ease, transform 0.18s ease;
     }
+    .top-toast.show { opacity: 1; transform: translate(-50%, 0); }
 
-    .top-toast.show {
-      opacity: 1;
-      transform: translate3d(-50%, 0, 0) scale(1);
-    }
-
-    .top-toast-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: linear-gradient(135deg, #f472b6, #818cf8);
-      box-shadow: 0 0 10px rgba(244, 114, 182, 0.9);
-      flex-shrink: 0;
-    }
-
-    @media (max-width: 680px) {
+    @media (max-width: 640px) {
       .grid { grid-template-columns: 1fr; }
-      .nav-wrap { padding: max(8px, env(safe-area-inset-top)) 10px 4px; }
-      header.floating-nav { padding: 11px 13px; border-radius: 18px; }
-      .header-actions {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        width: 100%;
-        gap: 7px;
-      }
-      .header-actions .btn { width: 100%; padding: 7px 8px; font-size: 0.79rem; }
-      .header-actions .btn-auth { grid-column: 1 / -1; }
+      .btn { padding: 4px 7px; font-size: 0.73rem; }
       .search-row { flex-direction: column; align-items: stretch; }
-      .search-box, .live-clock-pill { width: 100%; }
+      .live-clock-pill { justify-content: center; }
     }
   </style>
 </head>
 <body>
 
-  <!-- Floating Top Toast Capsule -->
   <div id="topToast" class="top-toast" role="status" aria-live="polite">
-    <span class="top-toast-dot"></span>
     <span id="topToastText">已完成儲存</span>
   </div>
 
-  <!-- Floating Frosted Glass Navigation -->
+  <!-- Compact Header -->
   <div class="nav-wrap">
-    <header class="floating-nav">
+    <header class="top-bar">
       <div class="brand">
         <div class="brand-logo">⏳</div>
         <div class="brand-title">
           <h1>ACG 倒數</h1>
-          <p>演唱會・新番開播・台灣 Cosplay 場次倒數追蹤</p>
         </div>
       </div>
 
       <div class="header-actions">
-        <a href="../" class="btn">📰 返回新聞速報</a>
-        <button id="openAddModalBtn" class="btn btn-berry">＋ 新增／發布倒數</button>
-        <button id="exportBtn" class="btn">匯出備份</button>
-        <button id="importBtn" class="btn">匯入備份</button>
-        <button id="authBtn" class="btn btn-auth">👤 登入帳號</button>
-        <input id="importInput" type="file" accept=".json" style="display:none;" />
+        <a href="../" class="btn">📰 速報</a>
+        <button id="openAddModalBtn" class="btn btn-primary">＋ 新增</button>
+        <button id="authBtn" class="btn btn-auth">👤 Google 登入</button>
+        <button id="toggleFilterBtn" class="btn btn-filter">🎛️ 篩選條件</button>
       </div>
     </header>
   </div>
 
   <main class="container">
     <section class="toolbar">
+      <!-- Search Row -->
       <div class="search-row">
         <div class="search-box">
           <span>🔍</span>
-          <input id="searchInput" type="search" placeholder="搜尋演唱會、Cosplay 場次、動畫名稱或地點..." />
+          <input id="searchInput" type="search" placeholder="搜尋演唱會、Cosplay 場次、動畫或地點..." />
           <button id="clearSearchBtn" class="clear-search-btn" title="清除搜尋">✕</button>
+          <button id="googleSearchNewsBtn" class="btn btn-google">🌐 Google 搜尋</button>
         </div>
-        <div class="live-clock-pill">
+        <div class="live-clock-pill" id="firebaseQuickPill" style="cursor:pointer;" title="點擊檢查 Firebase 連線狀態">
           <span class="pulse-dot"></span>
-          <span id="nowClockText">系統時間讀取中...</span>
+          <span id="nowClockText">時間載入中...</span>
         </div>
       </div>
 
-      <!-- Category Tabs -->
-      <div class="glass-strip" id="categoryTabs">
-        <span class="strip-label">分類</span>
-        <button class="tab active" data-cat="all">全部活動</button>
-        <button class="tab" data-cat="music">演唱會・Live</button>
-        <button class="tab" data-cat="cosplay">台灣 Cosplay 場次</button>
-        <button class="tab" data-cat="anime">動漫新番・劇場版</button>
-        <button class="tab" data-cat="ticket">售票搶票日</button>
-      </div>
+      <!-- Collapsible Filter Drawer (Category & Month) -->
+      <div id="filterDrawer" class="filter-drawer">
+        <div class="drawer-top-actions">
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button id="resetAllFiltersBtn" class="btn">重設篩選</button>
+            <button id="exportBtn" class="btn">匯出備份</button>
+            <button id="importBtn" class="btn">匯入備份</button>
+            <input id="importInput" type="file" accept=".json" style="display:none;" />
+          </div>
+          <button id="closeFilterDrawerBtn" class="btn">✕ 收合</button>
+        </div>
 
-      <!-- Month Filter Bar -->
-      <div class="glass-strip" id="monthFilterBar"></div>
+        <div class="filter-strip" id="categoryTabs">
+          <span class="strip-label">分類</span>
+          <button class="tab active" data-cat="all">全部活動</button>
+          <button class="tab" data-cat="music">演唱會・Live</button>
+          <button class="tab" data-cat="cosplay">台灣 Cosplay 場次</button>
+          <button class="tab" data-cat="anime">動漫新番・劇場版</button>
+          <button class="tab" data-cat="ticket">售票搶票日</button>
+        </div>
+
+        <div class="filter-strip" id="monthFilterBar"></div>
+      </div>
     </section>
 
     <div class="stats-bar">
       <span id="summaryCountText">載入倒數項目中...</span>
-      <span>✨ 支援 <strong>90/120Hz</strong> 原生流暢更新率 · 登入帳號可跨裝置同步</span>
+      <span id="fbConnSummary">檢查 Firebase 連線中...</span>
     </div>
 
     <section class="grid" id="countdownGrid"></section>
   </main>
 
-  <!-- Account Login & Sync Modal -->
+  <!-- Google Account & Firebase Connection Check Modal -->
   <div class="modal-backdrop" id="authModal">
     <div class="modal">
       <div class="modal-header">
-        <h2>👤 帳號登入與跨裝置資料同步</h2>
+        <h2>👤 Google 帳號與 Firebase 連線狀態</h2>
         <button class="btn" id="closeAuthBtn">✕ 關閉</button>
       </div>
 
-      <div id="authLoggedOutView">
-        <p style="font-size:0.84rem; color:var(--muted); margin-bottom:12px;">
-          登入帳號後，你的自訂倒數活動與置頂設定將與主頁「新聞速報」共用同一組帳號空間，並可產生跨裝置同步代碼：
-        </p>
-        <form id="loginForm" class="form-grid">
-          <input id="loginUsername" type="text" required placeholder="輸入帳號名稱或 Email（例：user@example.com）" />
-          <input id="loginPassword" type="password" required placeholder="輸入登入密碼（至少 4 碼）" />
-          <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:4px;">
-            <button type="submit" class="btn btn-berry">✨ 登入 / 建立帳號</button>
-          </div>
-        </form>
+      <div class="diag-box">
+        <div class="diag-row">
+          <span>1. Firebase 設定檔 (Config)</span>
+          <span id="diagConfig" class="diag-warn">檢查中...</span>
+        </div>
+        <div class="diag-row">
+          <span>2. Firebase SDK 初始化</span>
+          <span id="diagInit" class="diag-warn">檢查中...</span>
+        </div>
+        <div class="diag-row">
+          <span>3. Google 帳號驗證 (Auth)</span>
+          <span id="diagAuth" class="diag-warn">檢查中...</span>
+        </div>
+        <div class="diag-row">
+          <span>4. Firestore 雲端資料庫讀寫</span>
+          <span id="diagDb" class="diag-warn">檢查中...</span>
+        </div>
+        <div id="diagDetailMsg" style="font-size:0.75rem; color:var(--muted); margin-top:4px; line-height:1.5;"></div>
+        <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:4px;">
+          <button type="button" id="recheckFirebaseBtn" class="btn">🔍 重新檢測 Firebase 連線</button>
+          <button type="button" id="toggleConfigEditorBtn" class="btn">⚙️ 設定 firebaseConfig</button>
+        </div>
       </div>
 
-      <div id="authLoggedInView" style="display:none;">
+      <div id="firebaseConfigEditor" style="display:none; margin-bottom:12px;">
+        <p style="font-size:0.78rem; color:var(--sky-light); margin-bottom:6px;">
+          貼上 Firebase 專案的 <code>firebaseConfig</code>（與主頁「新聞速報」共用同一份設定）：
+        </p>
+        <textarea id="firebaseConfigInput" rows="5" style="width:100%; background:#060d1a; border:1px solid rgba(56,189,248,0.35); color:#e0f2fe; padding:8px; border-radius:9px; font-family:monospace; font-size:0.75rem;" placeholder='{"apiKey": "...", "authDomain": "...", "projectId": "...", "appId": "..."}'></textarea>
+        <div style="display:flex; justify-content:flex-end; gap:6px; margin-top:6px;">
+          <button type="button" id="saveFirebaseConfigBtn" class="btn btn-primary">💾 儲存並連線 Firebase</button>
+        </div>
+      </div>
+
+      <div id="googleLoggedOutArea">
+        <p style="font-size:0.81rem; color:var(--muted); margin-bottom:10px;">
+          使用同一支 Google 帳號登入後，<strong>ACG 倒數</strong>與<strong>新聞速報</strong>會共用帳號並自動同步所有倒數日程：
+        </p>
+        <button type="button" id="googleSignInBtn" class="btn btn-primary" style="width:100%; justify-content:center; padding:8px 12px; font-size:0.84rem;">
+          🔐 使用 Google 帳號登入
+        </button>
+      </div>
+
+      <div id="googleLoggedInArea" style="display:none;">
         <div class="feed-item" style="border-color:rgba(52,211,153,0.45); background:rgba(16,185,129,0.1);">
           <div>
-            <strong id="loggedUserDisplay" style="display:block; color:#fff;">已登入帳號</strong>
-            <span id="loggedUserStats" style="font-size:0.76rem; color:#cbd5e1;">已綁定本機雲端空間</span>
+            <strong id="googleUserName" style="display:block; color:#fff;">Google 使用者</strong>
+            <span id="googleUserEmail" style="font-size:0.74rem; color:#cbd5e1;">user@gmail.com</span>
           </div>
-          <button id="logoutBtn" class="btn" style="color:#fda4af;">登出帳號</button>
-        </div>
-
-        <div class="form-grid" style="margin-top:14px;">
-          <p style="font-size:0.82rem; color:#fbcfe8; font-weight:700;">📲 電腦 ⇄ 手機 跨裝置一鍵同步代碼</p>
-          <textarea id="syncCodeArea" class="sync-code-box" rows="3" placeholder="點擊「產生同步代碼」或在此貼上另一台裝置的代碼..."></textarea>
-          <div class="form-row">
-            <button type="button" id="genSyncCodeBtn" class="btn btn-berry">📤 產生並複製同步代碼</button>
-            <button type="button" id="applySyncCodeBtn" class="btn">📥 匯入同步代碼合併</button>
+          <div style="display:flex; gap:6px;">
+            <button type="button" id="forceCloudSyncBtn" class="btn btn-primary">☁️ 雲端同步</button>
+            <button type="button" id="googleSignOutBtn" class="btn" style="color:#fda4af;">登出</button>
           </div>
         </div>
       </div>
@@ -976,14 +472,12 @@
 
       <form id="eventForm" class="form-grid">
         <input type="hidden" id="editEventId" />
-
         <div>
           <label class="form-label" for="evTitle">活動名稱</label>
           <input id="evTitle" type="text" required placeholder="例：FF 開拓動漫祭 Day 1 開場 / 台北小巨蛋演唱會" />
         </div>
-
         <div class="form-row">
-          <div style="flex:1; min-width:150px;">
+          <div style="flex:1; min-width:140px;">
             <label class="form-label" for="evCat">活動分類</label>
             <select id="evCat">
               <option value="music">演唱會・Live</option>
@@ -992,128 +486,99 @@
               <option value="ticket">售票搶票日</option>
             </select>
           </div>
-          <div style="flex:1; min-width:170px;">
+          <div style="flex:1; min-width:160px;">
             <label class="form-label" for="evDateTime">目標日期與時間</label>
             <input id="evDateTime" type="datetime-local" required />
           </div>
         </div>
-
         <div>
           <label class="form-label" for="evVenue">地點／場館或備註</label>
-          <input id="evVenue" type="text" placeholder="例：台北花博爭艷館 / 台北小巨蛋 / 遠大售票系統" />
+          <input id="evVenue" type="text" placeholder="例：台北花博爭艷館 / 台北小巨蛋" />
         </div>
-
         <div>
           <label class="form-label" for="evLink">相關網址（選填）</label>
           <input id="evLink" type="url" placeholder="https://..." />
         </div>
-
         <label class="checkbox-row">
           <input id="evPinned" type="checkbox" />
-          <span>置頂此倒數卡片（優先顯示於列表最前方）</span>
+          <span>置頂此倒數卡片</span>
         </label>
-
-        <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-top:8px; padding-top:12px; border-top:1px solid rgba(255,255,255,0.1);">
+        <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-top:8px; padding-top:10px; border-top:1px solid rgba(148,163,184,0.16);">
           <button type="button" id="resetDefaultBtn" class="btn" style="color:#fda4af;">還原預設範例</button>
-          <div style="display:flex; gap:8px;">
+          <div style="display:flex; gap:6px;">
             <button type="button" id="cancelModalBtn" class="btn">取消</button>
-            <button type="submit" class="btn btn-berry">✨ 儲存並發布</button>
+            <button type="submit" class="btn btn-primary">✨ 儲存並發布</button>
           </div>
         </div>
       </form>
     </div>
   </div>
 
-  <script>
-    const AUTH_KEY = 'news_sokuhou_current_user_v1';
-    const USERS_DB_KEY = 'news_sokuhou_users_db_v1';
-    const BASE_STORAGE_KEY = 'acg_countdown_events_v4';
+  <script type="module">
+    import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-app.js";
+    import {
+      getAuth,
+      GoogleAuthProvider,
+      signInWithPopup,
+      signInWithRedirect,
+      getRedirectResult,
+      signOut,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-auth.js";
+    import {
+      getFirestore,
+      doc,
+      getDoc,
+      setDoc
+    } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-firestore.js";
 
-    let currentUser = loadJSON(AUTH_KEY, null);
-
-    function getScopedKey() {
-      const uid = currentUser && currentUser.username ? currentUser.username.toLowerCase() : 'guest';
-      return `${BASE_STORAGE_KEY}_${uid}`;
-    }
-
-    const DEFAULT_EVENTS = [
-      {
-        id: 'ev-2026-12-cwt',
-        title: '台灣同人誌販售會 CWT 冬季場次｜開場入場倒數',
-        category: 'cosplay',
-        targetISO: '2026-12-19T10:30:00+08:00',
-        venue: '台大綜合體育館（台北場）',
-        link: 'https://www.comicworld.com.tw/',
-        pinned: true
-      },
-      {
-        id: 'ev-2026-12-live',
-        title: '年底 J-POP × 動漫歌跨年特別演唱會｜正式開演',
-        category: 'music',
-        targetISO: '2026-12-31T19:30:00+08:00',
-        venue: '台北流行音樂中心',
-        link: '',
-        pinned: true
-      },
-      {
-        id: 'ev-2027-01-anime',
-        title: '2027 冬季新番首波重點動畫聯播開播日',
-        category: 'anime',
-        targetISO: '2027-01-09T23:00:00+08:00',
-        venue: '各大動畫串流平台同步首播',
-        link: 'https://natalie.mu/comic',
-        pinned: false
-      },
-      {
-        id: 'ev-2027-01-ticket',
-        title: '春季日本歌手台北巡迴演唱會｜第一階段實名制搶票',
-        category: 'ticket',
-        targetISO: '2027-01-24T12:00:00+08:00',
-        venue: '線上售票系統（建議提前 10 分鐘登入）',
-        link: '',
-        pinned: false
-      },
-      {
-        id: 'ev-2027-02-ff',
-        title: 'FF 開拓動漫祭｜台灣 Cosplay 與社團大型場次',
-        category: 'cosplay',
-        targetISO: '2027-02-06T10:30:00+08:00',
-        venue: '台北花博公園爭艷館',
-        link: 'https://www.f-2.com.tw/',
-        pinned: false
-      }
-    ];
-
-    let events = loadEvents();
-    let state = {
-      category: 'all',
-      month: 'all',
-      query: ''
+    // 與主頁共用同一份 Firebase 設定
+    const DEFAULT_FIREBASE_CONFIG = {
+      apiKey: "",
+      authDomain: "",
+      projectId: "",
+      storageBucket: "",
+      messagingSenderId: "",
+      appId: ""
     };
 
-    const countdownGrid = document.getElementById('countdownGrid');
-    const searchInput = document.getElementById('searchInput');
-    const clearSearchBtn = document.getElementById('clearSearchBtn');
-    const monthFilterBar = document.getElementById('monthFilterBar');
-    const summaryCountText = document.getElementById('summaryCountText');
-    const nowClockText = document.getElementById('nowClockText');
-    const authBtn = document.getElementById('authBtn');
+    const FB_CONFIG_STORAGE_KEY = 'acg_shared_firebase_config_v1';
+    const BASE_STORAGE_KEY = 'acg_countdown_events_v4';
+
+    const DEFAULT_EVENTS = [
+      { id: 'ev-2026-12-cwt', title: '台灣同人誌販售會 CWT 冬季場次｜開場入場倒數', category: 'cosplay', targetISO: '2026-12-19T10:30:00+08:00', venue: '台大綜合體育館（台北場）', link: 'https://www.comicworld.com.tw/', pinned: true },
+      { id: 'ev-2026-12-live', title: '年底 J-POP × 動漫歌跨年特別演唱會｜正式開演', category: 'music', targetISO: '2026-12-31T19:30:00+08:00', venue: '台北流行音樂中心', link: '', pinned: true },
+      { id: 'ev-2027-01-anime', title: '2027 冬季新番首波重點動畫聯播開播日', category: 'anime', targetISO: '2027-01-09T23:00:00+08:00', venue: '各大動畫串流平台同步首播', link: 'https://natalie.mu/comic', pinned: false },
+      { id: 'ev-2027-01-ticket', title: '春季日本歌手台北巡迴演唱會｜第一階段實名制搶票', category: 'ticket', targetISO: '2027-01-24T12:00:00+08:00', venue: '線上售票系統', link: '', pinned: false },
+      { id: 'ev-2027-02-ff', title: 'FF 開拓動漫祭｜台灣 Cosplay 與社團大型場次', category: 'cosplay', targetISO: '2027-02-06T10:30:00+08:00', venue: '台北花博公園爭艷館', link: 'https://www.f-2.com.tw/', pinned: false }
+    ];
+
+    let fbApp = null;
+    let fbAuth = null;
+    let fbDb = null;
+    let currentGoogleUser = null;
 
     function loadJSON(key, fallback) {
       try {
         const raw = localStorage.getItem(key);
         return raw ? JSON.parse(raw) : fallback;
-      } catch (e) {
-        return fallback;
-      }
+      } catch (e) { return fallback; }
     }
 
     function saveJSON(key, val) {
-      try {
-        localStorage.setItem(key, JSON.stringify(val));
-      } catch (e) {
-        console.warn('localStorage 儲存失敗', e);
-      }
+      try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {}
+    }
+
+    function getActiveFirebaseConfig() {
+      const saved = loadJSON(FB_CONFIG_STORAGE_KEY, null);
+      if (saved && saved.apiKey && saved.projectId) return saved;
+      if (DEFAULT_FIREBASE_CONFIG.apiKey && DEFAULT_FIREBASE_CONFIG.projectId) return DEFAULT_FIREBASE_CONFIG;
+      return null;
+    }
+
+    function getScopedKey() {
+      const uid = currentGoogleUser ? currentGoogleUser.uid : 'guest';
+      return `${BASE_STORAGE_KEY}_${uid}`;
     }
 
     function loadEvents() {
@@ -1121,57 +586,159 @@
       return Array.isArray(parsed) && parsed.length ? parsed : JSON.parse(JSON.stringify(DEFAULT_EVENTS));
     }
 
-    function saveEvents() {
-      saveJSON(getScopedKey(), events);
-      updateAuthUI();
-    }
+    let events = loadEvents();
+    let state = { category: 'all', month: 'all', query: '', filterOpen: false };
 
-    function updateAuthUI() {
-      const outView = document.getElementById('authLoggedOutView');
-      const inView = document.getElementById('authLoggedInView');
-      if (currentUser && currentUser.username) {
-        authBtn.textContent = `👤 ${currentUser.username}`;
-        authBtn.classList.add('logged-in');
-        outView.style.display = 'none';
-        inView.style.display = 'block';
-        document.getElementById('loggedUserDisplay').textContent = `已登入帳號：${currentUser.username}`;
-        document.getElementById('loggedUserStats').textContent = `已儲存 ${events.length} 項倒數日程`;
-      } else {
-        authBtn.textContent = '👤 登入帳號';
-        authBtn.classList.remove('logged-in');
-        outView.style.display = 'block';
-        inView.style.display = 'none';
-      }
-    }
+    const countdownGrid = document.getElementById('countdownGrid');
+    const searchInput = document.getElementById('searchInput');
+    const clearSearchBtn = document.getElementById('clearSearchBtn');
+    const monthFilterBar = document.getElementById('monthFilterBar');
+    const summaryCountText = document.getElementById('summaryCountText');
+    const fbConnSummary = document.getElementById('fbConnSummary');
+    const nowClockText = document.getElementById('nowClockText');
+    const filterDrawer = document.getElementById('filterDrawer');
+    const toggleFilterBtn = document.getElementById('toggleFilterBtn');
+    const authBtn = document.getElementById('authBtn');
 
-    /* Top Floating Pill Toast */
     function showToast(msg) {
       const toastEl = document.getElementById('topToast');
       const textEl = document.getElementById('topToastText');
-      if (!toastEl || !textEl) return;
       textEl.textContent = msg;
       toastEl.classList.remove('show');
       void toastEl.offsetWidth;
       toastEl.classList.add('show');
       clearTimeout(toastEl._timer);
-      toastEl._timer = setTimeout(() => toastEl.classList.remove('show'), 2800);
+      toastEl._timer = setTimeout(() => toastEl.classList.remove('show'), 2500);
     }
 
-    /* 120Hz Shimmer Skeleton Screen */
-    function renderSkeletons(count = 6) {
-      countdownGrid.innerHTML = Array.from({ length: count }).map(() => `
-        <div class="card skeleton-card" aria-hidden="true">
-          <div class="skeleton-shimmer skeleton-pill"></div>
-          <div class="skeleton-shimmer skeleton-title"></div>
-          <div class="skeleton-shimmer skeleton-line"></div>
-          <div class="skeleton-boxes">
-            <div class="skeleton-shimmer skeleton-box"></div>
-            <div class="skeleton-shimmer skeleton-box"></div>
-            <div class="skeleton-shimmer skeleton-box"></div>
-            <div class="skeleton-shimmer skeleton-box"></div>
-          </div>
-        </div>
-      `).join('');
+    /* === Firebase Shared Google Auth & Connection Diagnostic === */
+    async function initAndCheckFirebase() {
+      const diagConfig = document.getElementById('diagConfig');
+      const diagInit = document.getElementById('diagInit');
+      const diagAuth = document.getElementById('diagAuth');
+      const diagDb = document.getElementById('diagDb');
+      const diagDetail = document.getElementById('diagDetailMsg');
+
+      const cfg = getActiveFirebaseConfig();
+      if (!cfg) {
+        diagConfig.textContent = '❌ 尚未設定'; diagConfig.className = 'diag-err';
+        diagInit.textContent = '⏸ 等待設定'; diagInit.className = 'diag-warn';
+        diagAuth.textContent = '⏸ 未連線'; diagAuth.className = 'diag-warn';
+        diagDb.textContent = '⏸ 未連線'; diagDb.className = 'diag-warn';
+        diagDetail.textContent = '尚未偵測到 Firebase 設定檔。請點擊下方「⚙️ 設定 firebaseConfig」貼上金鑰（與主頁共用）。';
+        fbConnSummary.textContent = '⚠️ Firebase 尚未設定（點擊右上「👤 Google 登入」）';
+        document.getElementById('firebaseConfigEditor').style.display = 'block';
+        return;
+      }
+
+      diagConfig.textContent = `✅ 已載入 (${cfg.projectId})`; diagConfig.className = 'diag-ok';
+      document.getElementById('firebaseConfigInput').value = JSON.stringify(cfg, null, 2);
+
+      try {
+        fbApp = getApps().length ? getApps()[0] : initializeApp(cfg);
+        fbAuth = getAuth(fbApp);
+        fbDb = getFirestore(fbApp);
+
+        diagInit.textContent = '✅ 初始化成功'; diagInit.className = 'diag-ok';
+
+        try {
+          const redir = await getRedirectResult(fbAuth);
+          if (redir && redir.user) showToast(`✨ 已登入 Google：${redir.user.displayName || redir.user.email}`);
+        } catch (e) {}
+
+        onAuthStateChanged(fbAuth, async (user) => {
+          currentGoogleUser = user || null;
+          updateAuthUI();
+          await reloadAndSyncEvents();
+        });
+
+        try {
+          const pingRef = doc(fbDb, 'connection_checks', currentGoogleUser ? currentGoogleUser.uid : 'public_ping');
+          await getDoc(pingRef);
+          diagDb.textContent = '✅ Firestore 連線正常'; diagDb.className = 'diag-ok';
+          diagDetail.textContent = `已成功連接 Firebase 專案「${cfg.projectId}」，與新聞速報共用同一支 Google 帳號。`;
+          fbConnSummary.textContent = currentGoogleUser
+            ? `🟢 Firebase 已連線 · Google：${currentGoogleUser.email}`
+            : '🟢 Firebase 已連線 · 可登入 Google 帳號同步';
+        } catch (dbErr) {
+          if (dbErr.code === 'permission-denied') {
+            diagDb.textContent = '⚠️ 需登入讀寫'; diagDb.className = 'diag-warn';
+            diagDetail.textContent = 'Firebase SDK 已連線，登入 Google 帳號後即可讀寫雲端倒數資料。';
+            fbConnSummary.textContent = '🟢 Firebase 已連線（登入 Google 同步資料）';
+          } else {
+            diagDb.textContent = `❌ ${dbErr.code || '連線失敗'}`; diagDb.className = 'diag-err';
+            diagDetail.textContent = `Firestore 錯誤：${dbErr.message}`;
+            fbConnSummary.textContent = `🔴 Firebase 錯誤：${dbErr.code || '連線異常'}`;
+          }
+        }
+      } catch (err) {
+        diagInit.textContent = '❌ 初始化失敗'; diagInit.className = 'diag-err';
+        diagDetail.textContent = `初始化失敗：${err.message}`;
+        fbConnSummary.textContent = '🔴 Firebase 初始化失敗';
+      }
+    }
+
+    function updateAuthUI() {
+      const diagAuth = document.getElementById('diagAuth');
+      const outArea = document.getElementById('googleLoggedOutArea');
+      const inArea = document.getElementById('googleLoggedInArea');
+
+      if (currentGoogleUser) {
+        const label = currentGoogleUser.displayName || currentGoogleUser.email || '已登入';
+        authBtn.textContent = `👤 ${label.slice(0, 12)}`;
+        authBtn.classList.add('logged-in');
+        diagAuth.textContent = `✅ 已登入 (${currentGoogleUser.email})`;
+        diagAuth.className = 'diag-ok';
+        outArea.style.display = 'none';
+        inArea.style.display = 'block';
+        document.getElementById('googleUserName').textContent = currentGoogleUser.displayName || 'Google 帳號';
+        document.getElementById('googleUserEmail').textContent = `${currentGoogleUser.email}（與新聞速報共用）`;
+      } else {
+        authBtn.textContent = '👤 Google 登入';
+        authBtn.classList.remove('logged-in');
+        if (fbAuth) { diagAuth.textContent = '🟡 Auth 就緒（尚未登入）'; diagAuth.className = 'diag-warn'; }
+        outArea.style.display = 'block';
+        inArea.style.display = 'none';
+      }
+    }
+
+    async function reloadAndSyncEvents() {
+      events = loadEvents();
+      if (currentGoogleUser && fbDb) {
+        try {
+          const userDocRef = doc(fbDb, 'users', currentGoogleUser.uid);
+          const snap = await getDoc(userDocRef);
+          if (snap.exists() && Array.isArray(snap.data().countdownEvents) && snap.data().countdownEvents.length) {
+            events = snap.data().countdownEvents;
+            saveJSON(getScopedKey(), events);
+          } else {
+            await saveEvents();
+          }
+        } catch (e) { console.warn('Firestore countdown load error:', e); }
+      }
+      renderAll();
+    }
+
+    async function saveEvents() {
+      saveJSON(getScopedKey(), events);
+      if (currentGoogleUser && fbDb) {
+        try {
+          await setDoc(doc(fbDb, 'users', currentGoogleUser.uid), {
+            email: currentGoogleUser.email || '',
+            countdownEvents: events,
+            updatedAt: new Date().toISOString()
+          }, { merge: true });
+        } catch (e) { console.warn('Firestore countdown save error:', e); }
+      }
+    }
+
+    /* === Render & Lightweight 1s Ticker === */
+    function updateFilterButtonBadge() {
+      let count = 0;
+      if (state.category !== 'all') count++;
+      if (state.month !== 'all') count++;
+      toggleFilterBtn.classList.toggle('active', state.filterOpen || count > 0);
+      toggleFilterBtn.textContent = count > 0 ? `🎛️ 篩選條件 (${count})` : '🎛️ 篩選條件';
     }
 
     function escapeHTML(str) {
@@ -1207,48 +774,34 @@
     function computeDiff(targetISO) {
       const targetMs = new Date(targetISO).getTime();
       const diff = targetMs - Date.now();
-      if (isNaN(targetMs) || diff <= 0) {
-        return { ended: true, days: 0, hours: 0, mins: 0, secs: 0, msFrac: 0 };
-      }
+      if (isNaN(targetMs) || diff <= 0) return { ended: true, days: 0, hours: 0, mins: 0, secs: 0 };
       const totalSec = Math.floor(diff / 1000);
-      const days = Math.floor(totalSec / 86400);
-      const hours = Math.floor((totalSec % 86400) / 3600);
-      const mins = Math.floor((totalSec % 3600) / 60);
-      const secs = totalSec % 60;
-      const msFrac = (diff % 1000) / 1000;
-      return { ended: false, days, hours, mins, secs, msFrac };
-    }
-
-    function renderMonthBar() {
-      const monthSet = new Set();
-      events.forEach(ev => {
-        const mk = getMonthKey(ev.targetISO);
-        if (mk) monthSet.add(mk);
-      });
-      const sorted = Array.from(monthSet).sort((a, b) => a.localeCompare(b));
-
-      monthFilterBar.innerHTML = [
-        `<span class="strip-label">月份</span>`,
-        `<button class="month-chip ${state.month === 'all' ? 'active' : ''}" data-month="all">全部月份</button>`,
-        ...sorted.map(ym =>
-          `<button class="month-chip ${state.month === ym ? 'active' : ''}" data-month="${ym}">${formatMonthLabel(ym)}</button>`
-        )
-      ].join('');
+      return {
+        ended: false,
+        days: Math.floor(totalSec / 86400),
+        hours: Math.floor((totalSec % 86400) / 3600),
+        mins: Math.floor((totalSec % 3600) / 60),
+        secs: totalSec % 60
+      };
     }
 
     function renderAll() {
-      updateAuthUI();
-      renderMonthBar();
+      updateFilterButtonBadge();
+
+      const monthSet = new Set();
+      events.forEach(ev => { const mk = getMonthKey(ev.targetISO); if (mk) monthSet.add(mk); });
+      const sortedMonths = Array.from(monthSet).sort((a, b) => a.localeCompare(b));
+      monthFilterBar.innerHTML = [
+        `<span class="strip-label">月份</span>`,
+        `<button class="month-chip ${state.month === 'all' ? 'active' : ''}" data-month="all">全部月份</button>`,
+        ...sortedMonths.map(ym => `<button class="month-chip ${state.month === ym ? 'active' : ''}" data-month="${ym}">${formatMonthLabel(ym)}</button>`)
+      ].join('');
 
       const filtered = events
         .filter(ev => {
           if (state.category !== 'all' && ev.category !== state.category) return false;
           if (state.month !== 'all' && getMonthKey(ev.targetISO) !== state.month) return false;
-          if (state.query) {
-            const q = state.query.toLowerCase();
-            const hay = `${ev.title} ${ev.venue || ''}`.toLowerCase();
-            if (!hay.includes(q)) return false;
-          }
+          if (state.query && !`${ev.title} ${ev.venue || ''}`.toLowerCase().includes(state.query.toLowerCase())) return false;
           return true;
         })
         .sort((a, b) => {
@@ -1264,211 +817,172 @@
       summaryCountText.textContent = `顯示 ${filtered.length} 項倒數（進行中 ${activeCount} 項）`;
 
       if (!filtered.length) {
+        const kw = state.query || '台灣 Cosplay 場次 演唱會';
         countdownGrid.innerHTML = `
           <div class="empty-state">
             <h3 style="margin-bottom:8px; color:var(--text);">目前篩選條件下沒有倒數活動</h3>
-            <p style="margin-bottom:14px;">你可以切換其他月份或分類，或立即新增一場專屬活動倒數：</p>
-            <button class="btn btn-berry" onclick="openAddModal()">＋ 新增倒數活動</button>
-          </div>
-        `;
+            <p style="margin-bottom:12px;">你可以新增自訂日程，或直接用 Google 搜尋相關活動新聞：</p>
+            <div style="display:flex; justify-content:center; gap:8px; flex-wrap:wrap;">
+              <button class="btn btn-primary" id="emptyAddBtn">＋ 新增倒數活動</button>
+              <a href="https://www.google.com/search?q=${encodeURIComponent(kw)}&tbm=nws" target="_blank" rel="noopener noreferrer" class="btn">🌐 Google 搜尋新聞 ↗</a>
+            </div>
+          </div>`;
+        document.getElementById('emptyAddBtn')?.addEventListener('click', openAddModal);
         return;
       }
 
-      countdownGrid.innerHTML = filtered.map((ev, idx) => {
+      const pad = n => String(n).padStart(2, '0');
+      countdownGrid.innerHTML = filtered.map(ev => {
         const meta = getCategoryMeta(ev.category);
         const diff = computeDiff(ev.targetISO);
-        const pad = n => String(n).padStart(2, '0');
-        const staggerIdx = Math.min(idx, 12);
-
-        let statusText = '倒數計時中';
-        let statusCls = '';
-        if (diff.ended) {
-          statusText = '已開演／已結束';
-          statusCls = 'ended';
-        } else if (diff.days <= 7) {
-          statusText = `🔥 倒數 ${diff.days} 天內`;
-          statusCls = 'urgent';
-        }
+        let statusText = '倒數計時中', statusCls = '';
+        if (diff.ended) { statusText = '已開演／已結束'; statusCls = 'ended'; }
+        else if (diff.days <= 7) { statusText = `🔥 倒數 ${diff.days} 天內`; statusCls = 'urgent'; }
 
         const linkHTML = ev.link
           ? `<a class="ext-link" href="${escapeHTML(ev.link)}" target="_blank" rel="noopener noreferrer">活動官網 ↗</a>`
-          : `<span style="font-size:0.75rem; color:var(--muted);">已同步儲存</span>`;
+          : `<span style="font-size:0.73rem; color:var(--muted);">已同步儲存</span>`;
 
         return `
-          <article class="card mag-cascade ${ev.pinned ? 'pinned' : ''} ${diff.ended ? 'ended' : ''}" style="--stagger:${staggerIdx};" data-card-id="${escapeHTML(ev.id)}">
+          <article class="card ${ev.pinned ? 'pinned' : ''} ${diff.ended ? 'ended' : ''}">
             <div class="card-top">
               <div class="badge-group">
                 ${ev.pinned ? '<span class="badge pin">📌 置頂</span>' : ''}
                 <span class="badge ${meta.cls}">${meta.label}</span>
               </div>
-              <span class="status-tag ${statusCls}" data-status-for="${escapeHTML(ev.id)}">${statusText}</span>
+              <span class="status-tag ${statusCls}">${statusText}</span>
             </div>
-
             <h3 class="event-title">${escapeHTML(ev.title)}</h3>
-
             <div class="event-meta">
               <span>🗓️ ${formatTargetDate(ev.targetISO)}</span>
               ${ev.venue ? `<span>📍 ${escapeHTML(ev.venue)}</span>` : ''}
             </div>
-
             <div class="timer-grid" data-timer-target="${escapeHTML(ev.targetISO)}">
-              <div class="timer-cell">
-                <span class="timer-num" data-unit="days">${diff.days}</span>
-                <span class="timer-unit">DAYS 天</span>
-              </div>
-              <div class="timer-cell">
-                <span class="timer-num" data-unit="hours">${pad(diff.hours)}</span>
-                <span class="timer-unit">HRS 時</span>
-              </div>
-              <div class="timer-cell">
-                <span class="timer-num" data-unit="mins">${pad(diff.mins)}</span>
-                <span class="timer-unit">MIN 分</span>
-              </div>
-              <div class="timer-cell">
-                <span class="timer-num" data-unit="secs">${pad(diff.secs)}</span>
-                <span class="timer-unit">SEC 秒</span>
-              </div>
+              <div class="timer-cell"><span class="timer-num" data-unit="days">${diff.days}</span><span class="timer-unit">DAYS 天</span></div>
+              <div class="timer-cell"><span class="timer-num" data-unit="hours">${pad(diff.hours)}</span><span class="timer-unit">HRS 時</span></div>
+              <div class="timer-cell"><span class="timer-num" data-unit="mins">${pad(diff.mins)}</span><span class="timer-unit">MIN 分</span></div>
+              <div class="timer-cell"><span class="timer-num" data-unit="secs">${pad(diff.secs)}</span><span class="timer-unit">SEC 秒</span></div>
             </div>
-
-            <div class="smooth-bar-track" aria-hidden="true">
-              <div class="smooth-bar-fill" data-bar-target="${escapeHTML(ev.targetISO)}" style="transform:scaleX(${diff.ended ? 0 : diff.msFrac})"></div>
-            </div>
-
             <div class="card-footer">
               <div class="card-actions">
-                <button class="icon-btn ${ev.pinned ? 'active-pin' : ''}" data-action="pin" data-id="${escapeHTML(ev.id)}">
-                  ${ev.pinned ? '📌 已置頂' : '📍 置頂'}
-                </button>
+                <button class="icon-btn ${ev.pinned ? 'active-pin' : ''}" data-action="pin" data-id="${escapeHTML(ev.id)}">${ev.pinned ? '📌 已置頂' : '📍 置頂'}</button>
                 <button class="icon-btn" data-action="edit" data-id="${escapeHTML(ev.id)}">✏️ 編輯</button>
                 <button class="icon-btn" data-action="delete" data-id="${escapeHTML(ev.id)}" style="color:#fda4af;">刪除</button>
               </div>
               ${linkHTML}
             </div>
-          </article>
-        `;
+          </article>`;
       }).join('');
     }
 
-    /* Native 90Hz / 120Hz requestAnimationFrame Engine */
-    let lastRenderedSecond = -1;
-    function startHighRefreshLoop() {
+    function updateLiveTimers() {
+      if (document.hidden) return;
+      const now = new Date();
       const pad = n => String(n).padStart(2, '0');
+      nowClockText.textContent = `${now.getFullYear()}/${pad(now.getMonth() + 1)}/${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
 
-      function tick() {
-        const now = new Date();
-        const curSec = now.getSeconds();
-
-        // 120fps GPU-accelerated sub-second pulse bars
-        document.querySelectorAll('[data-bar-target]').forEach(bar => {
-          const diff = computeDiff(bar.dataset.barTarget);
-          bar.style.transform = `scaleX(${diff.ended ? 0 : diff.msFrac.toFixed(4)})`;
-        });
-
-        // Update digits cleanly once per second without layout thrashing
-        if (curSec !== lastRenderedSecond) {
-          lastRenderedSecond = curSec;
-          nowClockText.textContent = `${now.getFullYear()}/${pad(now.getMonth() + 1)}/${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(curSec)}`;
-
-          document.querySelectorAll('[data-timer-target]').forEach(box => {
-            const diff = computeDiff(box.dataset.timerTarget);
-            const daysEl = box.querySelector('[data-unit="days"]');
-            const hoursEl = box.querySelector('[data-unit="hours"]');
-            const minsEl = box.querySelector('[data-unit="mins"]');
-            const secsEl = box.querySelector('[data-unit="secs"]');
-            if (daysEl) daysEl.textContent = diff.days;
-            if (hoursEl) hoursEl.textContent = pad(diff.hours);
-            if (minsEl) minsEl.textContent = pad(diff.mins);
-            if (secsEl) secsEl.textContent = pad(diff.secs);
-          });
-        }
-
-        requestAnimationFrame(tick);
-      }
-
-      requestAnimationFrame(tick);
+      document.querySelectorAll('[data-timer-target]').forEach(box => {
+        const diff = computeDiff(box.dataset.timerTarget);
+        box.querySelector('[data-unit="days"]').textContent = diff.days;
+        box.querySelector('[data-unit="hours"]').textContent = pad(diff.hours);
+        box.querySelector('[data-unit="mins"]').textContent = pad(diff.mins);
+        box.querySelector('[data-unit="secs"]').textContent = pad(diff.secs);
+      });
     }
 
-    /* Auth Modal Logic */
-    const authModal = document.getElementById('authModal');
-    authBtn.addEventListener('click', () => {
-      updateAuthUI();
-      authModal.classList.add('open');
+    /* === Event Bindings === */
+    toggleFilterBtn.addEventListener('click', () => {
+      state.filterOpen = !state.filterOpen;
+      filterDrawer.classList.toggle('open', state.filterOpen);
+      updateFilterButtonBadge();
     });
+
+    document.getElementById('closeFilterDrawerBtn').addEventListener('click', () => {
+      state.filterOpen = false;
+      filterDrawer.classList.remove('open');
+      updateFilterButtonBadge();
+    });
+
+    document.getElementById('resetAllFiltersBtn').addEventListener('click', () => {
+      state.category = 'all'; state.month = 'all';
+      document.querySelectorAll('#categoryTabs .tab').forEach(t => t.classList.toggle('active', t.dataset.cat === 'all'));
+      renderAll();
+      showToast('已重設全部篩選條件');
+    });
+
+    // Direct Google News Search from Countdown Page
+    function openGoogleNewsSearch() {
+      const kw = searchInput.value.trim() || '台灣 Cosplay 場次 演唱會';
+      window.open(`https://www.google.com/search?q=${encodeURIComponent(kw)}&tbm=nws`, '_blank', 'noopener,noreferrer');
+    }
+    document.getElementById('googleSearchNewsBtn').addEventListener('click', openGoogleNewsSearch);
+
+    // Auth Modal & Firebase Diagnostic
+    const authModal = document.getElementById('authModal');
+    authBtn.addEventListener('click', () => { authModal.classList.add('open'); initAndCheckFirebase(); });
+    document.getElementById('firebaseQuickPill').addEventListener('click', () => { authModal.classList.add('open'); initAndCheckFirebase(); });
     document.getElementById('closeAuthBtn').addEventListener('click', () => authModal.classList.remove('open'));
     authModal.addEventListener('click', e => { if (e.target === authModal) authModal.classList.remove('open'); });
 
-    document.getElementById('loginForm').addEventListener('submit', e => {
-      e.preventDefault();
-      const username = document.getElementById('loginUsername').value.trim();
-      const password = document.getElementById('loginPassword').value.trim();
-      if (!username || password.length < 4) {
-        showToast('請輸入帳號與至少 4 碼密碼');
-        return;
-      }
-      const usersDB = loadJSON(USERS_DB_KEY, {});
-      const key = username.toLowerCase();
-      if (usersDB[key] && usersDB[key].password !== password) {
-        showToast('密碼錯誤，請重新確認');
-        return;
-      }
-      usersDB[key] = { username, password, updatedAt: new Date().toISOString() };
-      saveJSON(USERS_DB_KEY, usersDB);
-
-      currentUser = { username };
-      saveJSON(AUTH_KEY, currentUser);
-      events = loadEvents();
-      document.getElementById('loginPassword').value = '';
-      renderAll();
-      showToast(`✨ 歡迎回來，${username}`);
+    document.getElementById('recheckFirebaseBtn').addEventListener('click', () => {
+      showToast('正在重新檢測 Firebase 連線...');
+      initAndCheckFirebase();
     });
 
-    document.getElementById('logoutBtn').addEventListener('click', () => {
-      currentUser = null;
-      localStorage.removeItem(AUTH_KEY);
-      events = loadEvents();
-      renderAll();
-      showToast('已登出帳號，切換回訪客模式');
+    document.getElementById('toggleConfigEditorBtn').addEventListener('click', () => {
+      const ed = document.getElementById('firebaseConfigEditor');
+      ed.style.display = ed.style.display === 'none' ? 'block' : 'none';
     });
 
-    document.getElementById('genSyncCodeBtn').addEventListener('click', () => {
-      const uid = currentUser ? currentUser.username.toLowerCase() : 'guest';
-      const payload = {
-        u: currentUser ? currentUser.username : 'guest',
-        b: loadJSON(`news_sokuhou_bookmarks_v4_${uid}`, []),
-        f: loadJSON(`news_sokuhou_feeds_v4_${uid}`, []),
-        c: loadJSON(`news_sokuhou_articles_v4_${uid}`, []).filter(a => a.isCustom),
-        e: events
-      };
-      const code = btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
-      const box = document.getElementById('syncCodeArea');
-      box.value = code;
-      navigator.clipboard?.writeText(code);
-      showToast('📤 已產生並複製跨裝置同步代碼');
-    });
-
-    document.getElementById('applySyncCodeBtn').addEventListener('click', () => {
-      const code = document.getElementById('syncCodeArea').value.trim();
-      if (!code) {
-        showToast('請先貼上另一台裝置的同步代碼');
-        return;
-      }
+    document.getElementById('saveFirebaseConfigBtn').addEventListener('click', () => {
+      const raw = document.getElementById('firebaseConfigInput').value.trim();
       try {
-        const payload = JSON.parse(decodeURIComponent(escape(atob(code))));
-        if (Array.isArray(payload.e) && payload.e.length) {
-          events = payload.e;
-          saveEvents();
-        }
-        const uid = currentUser ? currentUser.username.toLowerCase() : 'guest';
-        if (Array.isArray(payload.b)) saveJSON(`news_sokuhou_bookmarks_v4_${uid}`, payload.b);
-        if (Array.isArray(payload.f) && payload.f.length) saveJSON(`news_sokuhou_feeds_v4_${uid}`, payload.f);
-        renderAll();
-        showToast('📥 跨裝置帳號資料同步完成');
-      } catch (err) {
-        showToast('同步代碼格式無效，請確認是否完整複製');
+        const normalized = raw
+          .replace(/^[^{]*({[\s\S]*})[^}]*$/, '$1')
+          .replace(/([{,]\s*)([a-zA-Z0-9_]+)\s*:/g, '$1"$2":')
+          .replace(/'/g, '"');
+        const parsed = JSON.parse(normalized);
+        if (!parsed.apiKey || !parsed.projectId) throw new Error('缺少 apiKey 或 projectId');
+        saveJSON(FB_CONFIG_STORAGE_KEY, parsed);
+        showToast('✅ 已儲存 Firebase 設定，請重新整理套用');
+        setTimeout(() => location.reload(), 600);
+      } catch (e) {
+        showToast('設定格式錯誤，請確認包含 apiKey 與 projectId');
       }
     });
 
-    /* Add / Edit Modal Helpers */
+    document.getElementById('googleSignInBtn').addEventListener('click', async () => {
+      if (!fbAuth) {
+        showToast('請先設定並連接 Firebase');
+        document.getElementById('firebaseConfigEditor').style.display = 'block';
+        return;
+      }
+      const provider = new GoogleAuthProvider();
+      try {
+        await signInWithPopup(fbAuth, provider);
+        showToast('✨ Google 帳號登入成功');
+      } catch (err) {
+        if (err.code === 'auth/popup-blocked' || err.code === 'auth/operation-not-supported-in-this-environment') {
+          await signInWithRedirect(fbAuth, provider);
+        } else {
+          document.getElementById('diagDetailMsg').textContent = `Google 登入失敗 (${err.code})：請確認 Firebase Console 的 Authentication 已開啟 Google 登入，且網域已加入授權網域。`;
+          showToast(`登入失敗：${err.code}`);
+        }
+      }
+    });
+
+    document.getElementById('googleSignOutBtn').addEventListener('click', async () => {
+      if (!fbAuth) return;
+      await signOut(fbAuth);
+      showToast('已登出 Google 帳號');
+    });
+
+    document.getElementById('forceCloudSyncBtn').addEventListener('click', async () => {
+      await reloadAndSyncEvents();
+      showToast('☁️ 已與 Firebase 雲端完成同步');
+    });
+
+    // Add / Edit Modal
     const eventModal = document.getElementById('eventModal');
     const eventForm = document.getElementById('eventForm');
 
@@ -1479,7 +993,7 @@
       return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
     }
 
-    window.openAddModal = function () {
+    function openAddModal() {
       document.getElementById('modalHeading').textContent = '✨ 新增／發布倒數活動';
       document.getElementById('editEventId').value = '';
       document.getElementById('evTitle').value = '';
@@ -1489,7 +1003,7 @@
       document.getElementById('evLink').value = '';
       document.getElementById('evPinned').checked = false;
       eventModal.classList.add('open');
-    };
+    }
 
     function openEditModal(ev) {
       document.getElementById('modalHeading').textContent = '✏️ 編輯倒數活動';
@@ -1503,16 +1017,12 @@
       eventModal.classList.add('open');
     }
 
-    function closeModal() {
-      eventModal.classList.remove('open');
-    }
-
     document.getElementById('openAddModalBtn').addEventListener('click', openAddModal);
-    document.getElementById('closeModalBtn').addEventListener('click', closeModal);
-    document.getElementById('cancelModalBtn').addEventListener('click', closeModal);
-    eventModal.addEventListener('click', e => { if (e.target === eventModal) closeModal(); });
+    document.getElementById('closeModalBtn').addEventListener('click', () => eventModal.classList.remove('open'));
+    document.getElementById('cancelModalBtn').addEventListener('click', () => eventModal.classList.remove('open'));
+    eventModal.addEventListener('click', e => { if (e.target === eventModal) eventModal.classList.remove('open'); });
 
-    eventForm.addEventListener('submit', e => {
+    eventForm.addEventListener('submit', async e => {
       e.preventDefault();
       const editId = document.getElementById('editEventId').value;
       const title = document.getElementById('evTitle').value.trim();
@@ -1521,42 +1031,26 @@
       const venue = document.getElementById('evVenue').value.trim();
       const link = document.getElementById('evLink').value.trim();
       const pinned = document.getElementById('evPinned').checked;
-
-      if (!title || !rawDT) {
-        showToast('請填寫活動名稱與目標時間');
-        return;
-      }
+      if (!title || !rawDT) return;
 
       const targetISO = new Date(rawDT).toISOString();
-
       if (editId) {
         const idx = events.findIndex(x => x.id === editId);
-        if (idx >= 0) {
-          events[idx] = { ...events[idx], title, category, targetISO, venue, link, pinned };
-        }
-        showToast('✨ 已儲存倒數活動變更');
+        if (idx >= 0) events[idx] = { ...events[idx], title, category, targetISO, venue, link, pinned };
+        showToast('✨ 已儲存變更');
       } else {
-        events.unshift({
-          id: 'ev-' + Date.now(),
-          title,
-          category,
-          targetISO,
-          venue,
-          link,
-          pinned
-        });
-        showToast('✨ 已儲存並發布新倒數活動');
+        events.unshift({ id: 'ev-' + Date.now(), title, category, targetISO, venue, link, pinned });
+        showToast('✨ 已新增倒數活動');
       }
-
-      saveEvents();
-      closeModal();
+      await saveEvents();
+      eventModal.classList.remove('open');
       renderAll();
     });
 
-    document.getElementById('resetDefaultBtn').addEventListener('click', () => {
+    document.getElementById('resetDefaultBtn').addEventListener('click', async () => {
       events = JSON.parse(JSON.stringify(DEFAULT_EVENTS));
-      saveEvents();
-      closeModal();
+      await saveEvents();
+      eventModal.classList.remove('open');
       renderAll();
       showToast('已還原預設倒數日程');
     });
@@ -1583,15 +1077,18 @@
       renderAll();
     });
 
+    searchInput.addEventListener('keydown', e => {
+      if (e.key === 'Enter') { e.preventDefault(); openGoogleNewsSearch(); }
+    });
+
     clearSearchBtn.addEventListener('click', () => {
-      state.query = '';
-      searchInput.value = '';
+      state.query = ''; searchInput.value = '';
       clearSearchBtn.classList.remove('visible');
       renderAll();
       searchInput.focus();
     });
 
-    countdownGrid.addEventListener('click', e => {
+    countdownGrid.addEventListener('click', async e => {
       const btn = e.target.closest('[data-action]');
       if (!btn) return;
       const id = btn.dataset.id;
@@ -1600,14 +1097,14 @@
 
       if (btn.dataset.action === 'pin') {
         ev.pinned = !ev.pinned;
-        saveEvents();
+        await saveEvents();
         renderAll();
-        showToast(ev.pinned ? '📌 已置頂該倒數活動' : '已取消置頂');
+        showToast(ev.pinned ? '📌 已置頂' : '已取消置頂');
       } else if (btn.dataset.action === 'edit') {
         openEditModal(ev);
       } else if (btn.dataset.action === 'delete') {
         events = events.filter(x => x.id !== id);
-        saveEvents();
+        await saveEvents();
         renderAll();
         showToast('已刪除該倒數項目');
       }
@@ -1619,41 +1116,27 @@
       a.href = URL.createObjectURL(blob);
       a.download = `acg-countdown-backup-${new Date().toISOString().slice(0, 10)}.json`;
       a.click();
-      showToast('已匯出倒數備份檔');
     });
 
-    document.getElementById('importBtn').addEventListener('click', () => {
-      document.getElementById('importInput').click();
-    });
-
+    document.getElementById('importBtn').addEventListener('click', () => document.getElementById('importInput').click());
     document.getElementById('importInput').addEventListener('change', e => {
       const file = e.target.files[0];
       if (!file) return;
       const reader = new FileReader();
-      reader.onload = ev => {
+      reader.onload = async ev => {
         try {
           const data = JSON.parse(ev.target.result);
-          if (Array.isArray(data)) {
-            events = data;
-            saveEvents();
-            renderAll();
-            showToast('✨ 已匯入並儲存倒數備份');
-          } else {
-            showToast('JSON 檔案格式不符');
-          }
-        } catch (err) {
-          showToast('JSON 檔案讀取失敗');
-        }
+          if (Array.isArray(data)) { events = data; await saveEvents(); renderAll(); showToast('✨ 已匯入備份'); }
+        } catch (err) { showToast('檔案格式錯誤'); }
       };
       reader.readAsText(file);
     });
 
-    // Initial Skeleton -> 120Hz Smooth Render -> Start rAF Loop
-    renderSkeletons(6);
-    requestAnimationFrame(() => {
-      renderAll();
-      startHighRefreshLoop();
-    });
+    // Boot
+    renderAll();
+    updateLiveTimers();
+    initAndCheckFirebase();
+    setInterval(updateLiveTimers, 1000);
   </script>
 </body>
 </html>
