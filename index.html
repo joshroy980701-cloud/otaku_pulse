@@ -3,14 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>新聞速報｜日本動漫・台灣 Cosplay 場次・J-POP 演唱會即時情報</title>
+  <title>新聞｜日本動漫・台灣 Cosplay 場次・J-POP 即時情報</title>
   <meta name="theme-color" content="#050a14" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="新聞速報" />
-  <link rel="manifest" href="./manifest.json?v=11" />
-  <link rel="icon" href="./icon-512.png?v=11" type="image/png" />
-  <link rel="apple-touch-icon" href="./icon-512.png?v=11" />
+  <meta name="apple-mobile-web-app-title" content="新聞" />
+  <link rel="manifest" href="./manifest.json?v=12" />
+  <link rel="icon" href="./icon-512.png?v=12" type="image/png" />
+  <link rel="apple-touch-icon" href="./icon-512.png?v=12" />
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -19,29 +19,28 @@
   <style>
     :root {
       --bg: #050a14;
-      --glass-surface: linear-gradient(155deg, rgba(16, 33, 66, 0.86) 0%, rgba(9, 19, 40, 0.92) 100%);
-      --glass-surface-hover: linear-gradient(155deg, rgba(22, 45, 88, 0.92) 0%, rgba(12, 25, 52, 0.96) 100%);
-      --glass-bar: rgba(7, 15, 32, 0.82);
-      --border-outer: rgba(56, 189, 248, 0.28);
-      --border-outer-hover: rgba(125, 211, 252, 0.58);
+      --glass-surface: linear-gradient(160deg, rgba(16, 32, 62, 0.88) 0%, rgba(9, 18, 36, 0.94) 100%);
+      --glass-surface-hover: linear-gradient(160deg, rgba(22, 43, 82, 0.92) 0%, rgba(12, 24, 48, 0.96) 100%);
+      --glass-bar: rgba(6, 13, 28, 0.84);
+      --pill-dark: rgba(15, 29, 56, 0.86);
+      --border-outer: rgba(56, 189, 248, 0.24);
+      --border-outer-hover: rgba(125, 211, 252, 0.52);
       --shadow-dual:
-        inset 0 1px 0 0 rgba(186, 230, 253, 0.24),
-        0 10px 26px -6px rgba(2, 12, 34, 0.6),
+        inset 0 1px 0 0 rgba(186, 230, 253, 0.22),
+        0 10px 26px -6px rgba(2, 10, 28, 0.65),
         0 0 0 1px var(--border-outer);
       --shadow-dual-hover:
-        inset 0 1px 0 0 rgba(224, 242, 254, 0.36),
+        inset 0 1px 0 0 rgba(224, 242, 254, 0.34),
         0 14px 32px -6px rgba(14, 165, 233, 0.24),
         0 0 0 1px var(--border-outer-hover);
-      --text: #f1f5f9;
+      --grad-brand: linear-gradient(135deg, #38bdf8 0%, #6366f1 100%);
+      --grad-sky: linear-gradient(135deg, #67d4ff 0%, #38bdf8 100%);
+      --text: #f8fafc;
       --muted: #94a3b8;
-      --blue: #2563eb;
-      --sky: #0ea5e9;
       --sky-light: #7dd3fc;
-      --green: #10b981;
-      --amber: #f59e0b;
-      --danger: #ef4444;
-      --radius: 16px;
+      --radius: 20px;
       --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+      --reader-size: 0.96rem;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
@@ -51,8 +50,8 @@
       font-family: "Plus Jakarta Sans", "Noto Sans TC", -apple-system, BlinkMacSystemFont, "PingFang TC", "Microsoft JhengHei", sans-serif;
       -webkit-font-smoothing: antialiased;
       background:
-        radial-gradient(ellipse at 16% 0%, rgba(37, 99, 235, 0.24) 0%, transparent 50%),
-        radial-gradient(ellipse at 86% 4%, rgba(14, 165, 233, 0.18) 0%, transparent 46%),
+        radial-gradient(ellipse at 18% 0%, rgba(37, 99, 235, 0.22) 0%, transparent 50%),
+        radial-gradient(ellipse at 85% 4%, rgba(56, 189, 248, 0.16) 0%, transparent 46%),
         var(--bg);
       color: var(--text);
       line-height: 1.58;
@@ -63,26 +62,26 @@
     button, input, select, textarea { font-family: inherit; }
 
     /* Typography & Anti-Orphan Line Break Rules */
-    h1, h2, h3, .card-title, .brand-title h1 {
+    h1, h2, h3, .card-title, .brand-title {
       word-break: keep-all;
       overflow-wrap: break-word;
       text-wrap: balance;
     }
 
-    /* Tactile Spring Press Feedback */
-    .btn, .tab, .month-chip, .source-chip, .icon-btn, .card {
+    /* Tactile Spring Press Feedback (GPU-only transform) */
+    .circle-btn, .pill-btn, .cat-pill, .month-pill, .source-pill, .card, .toggle-switch {
       transition:
         transform 0.22s var(--spring),
         box-shadow 0.2s ease,
-        background-color 0.18s ease,
-        border-color 0.18s ease;
+        background 0.18s ease,
+        opacity 0.18s ease;
     }
 
-    .btn:active:not(:disabled),
-    .tab:active,
-    .month-chip:active,
-    .source-chip:active,
-    .icon-btn:active {
+    .circle-btn:active:not(:disabled),
+    .pill-btn:active:not(:disabled),
+    .cat-pill:active,
+    .month-pill:active,
+    .source-pill:active {
       transform: scale(0.96);
     }
 
@@ -90,209 +89,371 @@
       transform: scale(0.985);
     }
 
-    /* === Saturated Frosted Glass Sticky Top Bar with Dual Specular Border === */
+    /* === Sticky Frosted Glass Header (Matches Screenshot 1) === */
     .nav-wrap {
       position: sticky;
       top: 0;
       z-index: 40;
-      padding: max(8px, env(safe-area-inset-top)) 12px 7px;
+      padding: max(10px, env(safe-area-inset-top)) 14px 10px;
       background: var(--glass-bar);
       backdrop-filter: blur(14px) saturate(155%);
       -webkit-backdrop-filter: blur(14px) saturate(155%);
       box-shadow:
-        inset 0 -1px 0 0 rgba(125, 211, 252, 0.22),
-        0 8px 24px rgba(2, 8, 23, 0.55);
+        inset 0 -1px 0 0 rgba(125, 211, 252, 0.18),
+        0 8px 24px rgba(2, 8, 23, 0.6);
     }
 
-    header.top-bar {
-      max-width: 1180px;
+    .nav-inner {
+      max-width: 1120px;
       margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .top-bar {
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 8px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+
+    .brand-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #38bdf8;
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.85);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 1.18rem;
+      font-weight: 900;
+      letter-spacing: 0.02em;
+      color: #fff;
+      white-space: nowrap;
+    }
+
+    .hz-badge {
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: #cbd5e1;
+      background: rgba(15, 31, 61, 0.82);
+      box-shadow: inset 0 1px 0 rgba(186, 230, 253, 0.18), 0 0 0 1px rgba(148, 163, 184, 0.25);
+      white-space: nowrap;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-shrink: 0;
+    }
+
+    .user-pill {
+      display: inline-flex;
+      align-items: center;
       gap: 6px;
-      flex-wrap: wrap;
-    }
-
-    .brand { display: flex; align-items: center; gap: 8px; }
-    .brand-logo {
-      width: 31px; height: 31px; border-radius: 9px;
-      background: #0d1d38;
-      box-shadow: inset 0 1px 0 rgba(186, 230, 253, 0.35), 0 0 0 1px rgba(56, 189, 248, 0.4);
-      overflow: hidden; display: grid; place-items: center;
-      font-weight: 800; font-size: 12px; color: var(--sky-light); flex-shrink: 0;
-    }
-    .brand-logo img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .brand-title h1 { font-size: 0.96rem; font-weight: 800; letter-spacing: 0.02em; color: #fff; }
-
-    .header-actions { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
-
-    .btn {
+      padding: 5px 12px 5px 7px;
+      border-radius: 999px;
       border: none;
-      background: rgba(15, 31, 61, 0.85);
-      box-shadow: inset 0 1px 0 rgba(186, 230, 253, 0.16), 0 0 0 1px rgba(148, 163, 184, 0.24);
-      color: var(--text);
-      padding: 4px 9px;
-      border-radius: 9px;
-      font-size: 0.75rem;
+      background: var(--grad-brand);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.38), 0 4px 14px rgba(79, 70, 229, 0.4);
+      color: #fff;
+      font-size: 0.8rem;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .user-avatar {
+      width: 21px;
+      height: 21px;
+      border-radius: 50%;
+      background: rgba(7, 17, 36, 0.45);
+      display: grid;
+      place-items: center;
+      font-size: 0.72rem;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .user-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+    .circle-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: none;
+      background: var(--pill-dark);
+      box-shadow: inset 0 1px 0 rgba(186, 230, 253, 0.2), 0 0 0 1px rgba(148, 163, 184, 0.24);
+      color: #e2e8f0;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      position: relative;
+      flex-shrink: 0;
+    }
+    .circle-btn:hover {
+      box-shadow: inset 0 1px 0 rgba(224, 242, 254, 0.32), 0 0 0 1px rgba(56, 189, 248, 0.52);
+      color: #fff;
+    }
+    .circle-btn.active {
+      background: var(--grad-brand);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 0 12px rgba(56, 189, 248, 0.45);
+      color: #fff;
+    }
+    .circle-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .filter-badge-dot {
+      position: absolute;
+      top: 2px;
+      right: 2px;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #38bdf8;
+      box-shadow: 0 0 6px #38bdf8;
+      display: none;
+    }
+    .filter-badge-dot.visible { display: block; }
+
+    /* Category Horizontal Pill Row */
+    .cat-strip {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding: 2px 1px;
+    }
+    .cat-strip::-webkit-scrollbar { display: none; }
+
+    .cat-pill {
+      white-space: nowrap;
+      flex-shrink: 0;
+      padding: 7px 15px;
+      border-radius: 999px;
+      border: none;
+      background: var(--pill-dark);
+      box-shadow: inset 0 1px 0 rgba(186, 230, 253, 0.16), 0 0 0 1px rgba(148, 163, 184, 0.22);
+      color: #e2e8f0;
+      font-size: 0.83rem;
       font-weight: 700;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       gap: 4px;
-      white-space: nowrap;
-      line-height: 1.35;
     }
-    .btn:hover {
-      background: rgba(23, 46, 89, 0.95);
-      box-shadow: inset 0 1px 0 rgba(224, 242, 254, 0.28), 0 0 0 1px rgba(56, 189, 248, 0.5);
-    }
-    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
-    .btn-primary {
-      background: linear-gradient(135deg, #2563eb, #0284c7);
-      box-shadow: inset 0 1px 0 rgba(224, 242, 254, 0.42), 0 4px 14px rgba(2, 132, 199, 0.35), 0 0 0 1px rgba(125, 211, 252, 0.45);
+    .cat-pill:hover {
+      box-shadow: inset 0 1px 0 rgba(224, 242, 254, 0.3), 0 0 0 1px rgba(56, 189, 248, 0.48);
       color: #fff;
     }
-    .btn-auth {
-      background: rgba(14, 165, 233, 0.18);
-      box-shadow: inset 0 1px 0 rgba(186, 230, 253, 0.25), 0 0 0 1px rgba(56, 189, 248, 0.42);
-      color: #bae6fd;
-    }
-    .btn-auth.logged-in {
-      background: rgba(16, 185, 129, 0.2);
-      box-shadow: inset 0 1px 0 rgba(167, 243, 208, 0.3), 0 0 0 1px rgba(52, 211, 153, 0.55);
-      color: #d1fae5;
-    }
-    .btn-filter.active {
-      background: #1d4ed8;
-      box-shadow: inset 0 1px 0 rgba(224, 242, 254, 0.35), 0 0 0 1px #38bdf8;
+    .cat-pill.active {
+      background: var(--grad-brand);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.38), 0 4px 14px rgba(56, 189, 248, 0.32);
       color: #fff;
-    }
-    .btn-google {
-      background: linear-gradient(135deg, #0284c7, #2563eb);
-      box-shadow: inset 0 1px 0 rgba(224, 242, 254, 0.4), 0 0 0 1px rgba(125, 211, 252, 0.45);
-      color: #fff;
-      padding: 5px 10px;
     }
 
-    /* === Main Layout === */
+    /* === Main Container === */
     .container {
-      max-width: 1180px;
+      max-width: 1120px;
       margin: 0 auto;
-      padding: 12px 12px calc(46px + env(safe-area-inset-bottom));
+      padding: 12px 14px calc(48px + env(safe-area-inset-bottom));
     }
 
-    .toolbar { display: flex; flex-direction: column; gap: 9px; margin-bottom: 12px; }
-
-    .search-row { display: flex; gap: 7px; align-items: center; flex-wrap: wrap; }
-    .search-box {
-      flex: 1; min-width: min(100%, 230px);
-      display: flex; align-items: center;
-      background: var(--glass-surface);
-      box-shadow: var(--shadow-dual);
-      border-radius: 12px; padding: 3px 5px 3px 11px; gap: 6px;
-    }
-    .search-box:focus-within {
-      box-shadow: var(--shadow-dual-hover);
-    }
-    .search-box input {
-      flex: 1; min-width: 0; width: 100%; background: transparent;
-      border: none; outline: none; color: var(--text); font-size: 0.85rem; padding: 5px 0;
-    }
-    .clear-search-btn { background: transparent; border: none; color: var(--muted); cursor: pointer; padding: 2px 5px; font-size: 0.8rem; display: none; }
-    .clear-search-btn.visible { display: inline-block; }
-
-    .status-pill {
-      font-size: 0.74rem; color: var(--muted);
-      display: inline-flex; align-items: center; gap: 6px;
-      background: var(--glass-surface);
-      box-shadow: var(--shadow-dual);
-      padding: 7px 11px; border-radius: 12px; white-space: nowrap;
-    }
-    .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); flex-shrink: 0; }
-    .dot.syncing { background: var(--amber); }
-    .dot.error { background: var(--danger); }
-
-    /* === Collapsible Filter Drawer & Month Strip === */
+    /* Collapsible Top-Right Filter Drawer */
     .filter-drawer {
-      display: none; flex-direction: column; gap: 9px;
-      padding: 11px; border-radius: 15px;
-      background: rgba(11, 24, 48, 0.82);
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+      padding: 13px;
+      margin-bottom: 12px;
+      border-radius: 18px;
+      background: rgba(11, 23, 46, 0.86);
       backdrop-filter: blur(14px) saturate(150%);
       -webkit-backdrop-filter: blur(14px) saturate(150%);
       box-shadow: var(--shadow-dual);
     }
     .filter-drawer.open { display: flex; }
 
-    .drawer-top-actions {
-      display: flex; align-items: center; justify-content: space-between;
-      flex-wrap: wrap; gap: 6px; padding-bottom: 7px;
-      border-bottom: 1px solid rgba(125, 211, 252, 0.16);
+    .drawer-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--sky-light);
     }
 
-    .filter-strip {
-      display: flex; align-items: center; gap: 6px;
-      overflow-x: auto; flex-wrap: nowrap; scrollbar-width: none;
+    .drawer-strip {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      overflow-x: auto;
+      scrollbar-width: none;
       padding: 2px 1px;
     }
-    .filter-strip::-webkit-scrollbar { display: none; }
+    .drawer-strip::-webkit-scrollbar { display: none; }
 
-    .month-strip-box {
-      background: rgba(8, 18, 38, 0.72);
-      box-shadow: inset 0 1px 0 rgba(186, 230, 253, 0.2), 0 4px 14px rgba(2, 12, 34, 0.45), 0 0 0 1px rgba(56, 189, 248, 0.24);
-      border-radius: 12px;
-      padding: 6px 8px;
-    }
-
-    .strip-label { font-size: 0.72rem; font-weight: 800; color: var(--sky-light); padding-right: 4px; white-space: nowrap; flex-shrink: 0; letter-spacing: 0.03em; }
-
-    .tab, .month-chip, .source-chip {
-      white-space: nowrap; flex-shrink: 0;
-      padding: 4px 11px; border-radius: 999px;
+    .source-pill {
+      white-space: nowrap;
+      flex-shrink: 0;
+      padding: 5px 12px;
+      border-radius: 999px;
       border: none;
-      background: rgba(15, 31, 61, 0.78);
-      box-shadow: inset 0 1px 0 rgba(186, 230, 253, 0.14), 0 0 0 1px rgba(148, 163, 184, 0.2);
+      background: rgba(15, 31, 61, 0.85);
+      box-shadow: inset 0 1px 0 rgba(186, 230, 253, 0.14), 0 0 0 1px rgba(148, 163, 184, 0.22);
       color: var(--muted);
-      font-size: 0.76rem; font-weight: 600; cursor: pointer;
+      font-size: 0.75rem;
+      font-weight: 700;
+      cursor: pointer;
     }
-    .tab:hover, .month-chip:hover, .source-chip:hover {
-      color: var(--text);
-      box-shadow: inset 0 1px 0 rgba(224, 242, 254, 0.28), 0 0 0 1px rgba(56, 189, 248, 0.45);
-    }
-    .tab.active {
-      background: linear-gradient(135deg, #2563eb, #0284c7);
-      box-shadow: inset 0 1px 0 rgba(224, 242, 254, 0.45), 0 4px 12px rgba(2, 132, 199, 0.35), 0 0 0 1px rgba(125, 211, 252, 0.55);
-      color: #fff;
-    }
-    .month-chip.active {
-      background: rgba(14, 165, 233, 0.28);
-      box-shadow: inset 0 1px 0 rgba(224, 242, 254, 0.42), 0 2px 10px rgba(14, 165, 233, 0.25), 0 0 0 1px rgba(56, 189, 248, 0.6);
-      color: #e0f2fe;
-    }
-    .source-chip { font-size: 0.73rem; }
-    .source-chip.active {
-      background: rgba(37, 99, 235, 0.3);
-      box-shadow: inset 0 1px 0 rgba(186, 230, 253, 0.35), 0 0 0 1px rgba(96, 165, 250, 0.6);
-      color: #dbeafe;
+    .source-pill.active {
+      background: var(--grad-sky);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45);
+      color: #041124;
     }
 
+    /* === MONTH Box (Matches Screenshot 1) === */
+    .month-box {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 13px;
+      margin-bottom: 12px;
+      border-radius: 18px;
+      background: var(--glass-surface);
+      box-shadow: var(--shadow-dual);
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .month-box::-webkit-scrollbar { display: none; }
+
+    .month-label {
+      font-size: 0.76rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: #7c93b8;
+      text-transform: uppercase;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .month-pill {
+      white-space: nowrap;
+      flex-shrink: 0;
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: none;
+      background: var(--pill-dark);
+      box-shadow: inset 0 1px 0 rgba(186, 230, 253, 0.14), 0 0 0 1px rgba(148, 163, 184, 0.2);
+      color: #cbd5e1;
+      font-size: 0.8rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      cursor: pointer;
+    }
+    .month-pill.active {
+      background: var(--grad-sky);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 4px 12px rgba(56, 189, 248, 0.35);
+      color: #041124;
+      font-weight: 800;
+    }
+
+    /* === Search Capsule (Matches Screenshot 1) === */
+    .search-capsule {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 8px 10px 8px 15px;
+      margin-bottom: 11px;
+      border-radius: 999px;
+      background: var(--glass-surface);
+      box-shadow: var(--shadow-dual);
+    }
+    .search-capsule:focus-within {
+      box-shadow: var(--shadow-dual-hover);
+    }
+    .search-capsule input {
+      flex: 1;
+      min-width: 0;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: var(--text);
+      font-size: 0.86rem;
+    }
+    .search-capsule input::placeholder {
+      color: #7c93b8;
+    }
+
+    .clear-search-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      cursor: pointer;
+      padding: 2px 6px;
+      font-size: 0.85rem;
+      display: none;
+    }
+    .clear-search-btn.visible { display: inline-block; }
+
+    .google-mini-btn {
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: none;
+      background: rgba(56, 189, 248, 0.18);
+      box-shadow: inset 0 1px 0 rgba(186, 230, 253, 0.28), 0 0 0 1px rgba(56, 189, 248, 0.42);
+      color: #bae6fd;
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      display: none;
+    }
+    .google-mini-btn.visible { display: inline-flex; align-items: center; gap: 4px; }
+
+    /* Online Search Active Banner */
     .online-banner {
       display: none;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 9px 14px;
+      margin-bottom: 11px;
+      border-radius: 16px;
       background: var(--glass-surface);
       box-shadow: var(--shadow-dual-hover);
-      border-radius: 12px;
-      padding: 8px 11px; align-items: center; justify-content: space-between;
-      flex-wrap: wrap; gap: 8px; font-size: 0.8rem;
+      font-size: 0.8rem;
     }
     .online-banner.active { display: flex; }
 
-    .stats-bar {
-      display: flex; justify-content: space-between; align-items: center;
-      flex-wrap: wrap; gap: 6px; margin-bottom: 10px;
-      font-size: 0.76rem; color: var(--muted);
+    /* Right-aligned Summary Line (Matches Screenshot 1) */
+    .stats-line {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      margin-bottom: 12px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      color: #7c93b8;
     }
 
-    /* === Magazine Grid, Dual-Border Glass Cards & Waterfall Cascade === */
+    /* === News Cards & Waterfall Cascade === */
     @keyframes cascadeFadeUp {
       from {
         opacity: 0;
@@ -306,7 +467,7 @@
 
     .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(min(100%, 315px), 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
       gap: 14px;
     }
 
@@ -314,15 +475,15 @@
       background: var(--glass-surface);
       box-shadow: var(--shadow-dual);
       border-radius: var(--radius);
-      overflow: hidden;
+      padding: 16px 17px;
       display: flex;
       flex-direction: column;
+      gap: 11px;
       contain: layout paint;
       animation: cascadeFadeUp 0.34s cubic-bezier(0.22, 1, 0.36, 1) backwards;
       animation-delay: calc(min(var(--i, 0), 8) * 38ms);
     }
 
-    /* Lightweight blur only on desktop pointer devices; mobile uses pure dual-border glass for zero GPU lag */
     @media (min-width: 769px) and (prefers-reduced-motion: no-preference) {
       .card {
         backdrop-filter: blur(6px) saturate(135%);
@@ -335,57 +496,125 @@
       box-shadow: var(--shadow-dual-hover);
     }
 
-    .card.is-online-hit {
-      box-shadow:
-        inset 0 1px 0 0 rgba(167, 243, 208, 0.32),
-        0 10px 26px -6px rgba(16, 185, 129, 0.2),
-        0 0 0 1px rgba(52, 211, 153, 0.52);
+    .card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
     }
 
-    .card-thumb {
-      width: 100%; height: 152px; object-fit: cover;
-      background: #081122; border-bottom: 1px solid rgba(125, 211, 252, 0.14); display: block;
+    .card-source-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
     }
 
-    .card-body { padding: 14px; display: flex; flex-direction: column; flex: 1; gap: 8px; }
-    .card-meta { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 0.72rem; color: var(--muted); }
-    .badge-group { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
-
-    .badge {
-      padding: 2px 8px; border-radius: 999px; font-weight: 700; font-size: 0.69rem;
-      background: rgba(37, 99, 235, 0.26); color: #bfdbfe;
-      box-shadow: inset 0 1px 0 rgba(191, 219, 254, 0.22), 0 0 0 1px rgba(96, 165, 250, 0.38);
+    .cat-tag {
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      background: var(--grad-sky);
+      color: #041124;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45);
+      white-space: nowrap;
+      flex-shrink: 0;
     }
-    .badge.cosplay { background: rgba(14, 165, 233, 0.24); color: #bae6fd; box-shadow: inset 0 1px 0 rgba(186, 230, 253, 0.25), 0 0 0 1px rgba(56, 189, 248, 0.42); }
-    .badge.music { background: rgba(99, 102, 241, 0.26); color: #c7d2fe; box-shadow: inset 0 1px 0 rgba(199, 210, 254, 0.25), 0 0 0 1px rgba(129, 140, 248, 0.42); }
-    .badge.voice { background: rgba(6, 182, 212, 0.24); color: #a5f3fc; box-shadow: inset 0 1px 0 rgba(165, 243, 252, 0.25), 0 0 0 1px rgba(34, 211, 238, 0.42); }
-    .badge.online { background: rgba(16, 185, 129, 0.22); color: #a7f3d0; box-shadow: inset 0 1px 0 rgba(167, 243, 208, 0.28), 0 0 0 1px rgba(52, 211, 153, 0.48); }
+    .cat-tag.music { background: linear-gradient(135deg, #818cf8, #6366f1); color: #fff; }
+    .cat-tag.cosplay { background: linear-gradient(135deg, #38bdf8, #0284c7); color: #fff; }
+    .cat-tag.voice { background: linear-gradient(135deg, #22d3ee, #0891b2); color: #041124; }
+    .cat-tag.online { background: linear-gradient(135deg, #34d399, #059669); color: #041124; }
 
-    .card-title { font-size: 0.97rem; font-weight: 700; line-height: 1.46; color: #f8fafc; }
+    .source-name {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: #8fa6c9;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .card-time {
+      font-size: 0.76rem;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      color: #7c93b8;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .card-title {
+      font-size: 1.04rem;
+      font-weight: 800;
+      line-height: 1.46;
+      color: #f8fafc;
+    }
     .card-title a:hover { color: var(--sky-light); }
 
     .card-desc {
-      font-size: 0.82rem; color: #cbd5e1; opacity: 0.9;
-      display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; flex: 1;
+      font-size: 0.85rem;
+      line-height: 1.62;
+      color: #9fb2ce;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      flex: 1;
     }
 
     .card-footer {
-      display: flex; align-items: center; justify-content: space-between;
-      gap: 8px; padding-top: 9px; border-top: 1px solid rgba(125, 211, 252, 0.14); margin-top: auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 11px;
+      border-top: 1px solid rgba(125, 211, 252, 0.12);
+      margin-top: auto;
     }
-    .card-actions { display: flex; gap: 6px; }
 
-    .icon-btn {
-      background: rgba(15, 31, 61, 0.82);
+    .card-left-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pill-btn {
+      padding: 6px 14px;
+      border-radius: 999px;
       border: none;
-      box-shadow: inset 0 1px 0 rgba(186, 230, 253, 0.16), 0 0 0 1px rgba(148, 163, 184, 0.22);
-      color: var(--muted); padding: 4px 9px; border-radius: 999px;
-      font-size: 0.74rem; font-weight: 600; cursor: pointer;
+      background: var(--pill-dark);
+      box-shadow: inset 0 1px 0 rgba(186, 230, 253, 0.18), 0 0 0 1px rgba(148, 163, 184, 0.24);
+      color: #e2e8f0;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
     }
-    .icon-btn:hover { color: var(--text); box-shadow: inset 0 1px 0 rgba(224, 242, 254, 0.28), 0 0 0 1px rgba(56, 189, 248, 0.45); }
-    .icon-btn.bookmarked { color: #fde68a; background: rgba(251, 191, 36, 0.16); box-shadow: inset 0 1px 0 rgba(253, 230, 138, 0.3), 0 0 0 1px rgba(251, 191, 36, 0.5); }
-
-    .read-link { font-size: 0.77rem; font-weight: 700; color: var(--sky-light); }
+    .pill-btn:hover {
+      box-shadow: inset 0 1px 0 rgba(224, 242, 254, 0.3), 0 0 0 1px rgba(56, 189, 248, 0.48);
+      color: #fff;
+    }
+    .pill-btn.bookmarked {
+      color: #fde68a;
+      background: rgba(251, 191, 36, 0.18);
+      box-shadow: inset 0 1px 0 rgba(253, 230, 138, 0.3), 0 0 0 1px rgba(251, 191, 36, 0.5);
+    }
+    .pill-btn.sky {
+      background: var(--grad-sky);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 4px 12px rgba(56, 189, 248, 0.28);
+      color: #041124;
+      font-weight: 800;
+    }
+    .pill-btn.indigo {
+      background: linear-gradient(135deg, #818cf8, #6366f1);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
+      color: #fff;
+      font-weight: 800;
+    }
 
     /* === GPU-Accelerated Shimmer Skeleton === */
     @keyframes shimmerSweep {
@@ -396,7 +625,7 @@
       background: var(--glass-surface);
       box-shadow: var(--shadow-dual);
       border-radius: var(--radius);
-      padding: 15px;
+      padding: 16px 17px;
       display: flex;
       flex-direction: column;
       gap: 11px;
@@ -407,7 +636,7 @@
       position: relative;
       overflow: hidden;
       background: rgba(30, 58, 110, 0.45);
-      border-radius: 8px;
+      border-radius: 999px;
     }
 
     .skel-line::after {
@@ -415,89 +644,250 @@
       position: absolute;
       inset: 0;
       transform: translateX(-100%);
-      background: linear-gradient(90deg, transparent, rgba(125, 211, 252, 0.22), transparent);
+      background: linear-gradient(90deg, transparent, rgba(125, 211, 252, 0.24), transparent);
       animation: shimmerSweep 1.35s infinite ease-in-out;
     }
 
     .empty-state {
-      grid-column: 1 / -1; text-align: center; padding: 32px 16px;
-      background: var(--glass-surface); box-shadow: var(--shadow-dual);
-      border-radius: var(--radius); color: var(--muted);
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 36px 16px;
+      background: var(--glass-surface);
+      box-shadow: var(--shadow-dual);
+      border-radius: var(--radius);
+      color: var(--muted);
     }
 
-    /* === Modals === */
+    /* === Settings & Subscription Modal (Matches Screenshot 2) === */
     .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(3, 7, 18, 0.76);
-      z-index: 60; display: none; align-items: center; justify-content: center; padding: 12px;
+      position: fixed;
+      inset: 0;
+      background: rgba(3, 7, 18, 0.78);
+      z-index: 60;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
     }
     .modal-backdrop.open { display: flex; }
 
     .modal {
-      background: rgba(10, 21, 44, 0.92);
+      background: linear-gradient(165deg, rgba(14, 28, 56, 0.96) 0%, rgba(8, 17, 36, 0.98) 100%);
       backdrop-filter: blur(16px) saturate(150%);
       -webkit-backdrop-filter: blur(16px) saturate(150%);
       box-shadow: var(--shadow-dual-hover);
-      border-radius: 18px; width: 100%; max-width: 580px;
-      max-height: 86dvh; overflow-y: auto;
-      padding: 16px 16px calc(18px + env(safe-area-inset-bottom));
+      border-radius: 24px;
+      width: 100%;
+      max-width: 520px;
+      max-height: 88dvh;
+      overflow-y: auto;
+      padding: 18px 18px calc(22px + env(safe-area-inset-bottom));
     }
 
     .modal-header {
-      display: flex; justify-content: space-between; align-items: center;
-      margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1px solid rgba(125, 211, 252, 0.16);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 14px;
     }
-    .modal-header h2 { font-size: 0.98rem; }
-    .modal-subtabs { display: flex; gap: 6px; margin-bottom: 10px; flex-wrap: wrap; }
-
-    .diag-box {
-      background: rgba(6, 13, 28, 0.85);
-      box-shadow: inset 0 1px 0 rgba(186, 230, 253, 0.14), 0 0 0 1px rgba(56, 189, 248, 0.25);
-      border-radius: 12px; padding: 10px 12px; font-size: 0.8rem;
-      display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px;
+    .modal-header h2 {
+      font-size: 1.08rem;
+      font-weight: 900;
+      color: #fff;
     }
-    .diag-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-    .diag-ok { color: #34d399; font-weight: 700; }
-    .diag-warn { color: #fbbf24; font-weight: 700; }
-    .diag-err { color: #f87171; font-weight: 700; }
 
-    .feed-item {
-      display: flex; justify-content: space-between; align-items: center; gap: 8px;
-      padding: 8px 10px; background: rgba(15, 31, 61, 0.78);
+    .modal-header-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .settings-box {
+      background: rgba(10, 21, 44, 0.72);
+      box-shadow: inset 0 1px 0 rgba(186, 230, 253, 0.16), 0 0 0 1px rgba(56, 189, 248, 0.22);
+      border-radius: 18px;
+      padding: 14px;
+      margin-bottom: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .settings-box-title {
+      font-size: 0.85rem;
+      font-weight: 800;
+      color: #fff;
+      margin-bottom: 2px;
+    }
+
+    .pref-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .pref-row label {
+      font-size: 0.83rem;
+      font-weight: 600;
+      color: #cbd5e1;
+    }
+
+    .pref-control {
+      width: 175px;
+      background: rgba(15, 29, 56, 0.92);
+      border: 1px solid rgba(148, 163, 184, 0.24);
+      color: #f8fafc;
+      padding: 7px 13px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      outline: none;
+    }
+    .pref-control:focus { border-color: #38bdf8; }
+
+    /* iOS-like Toggle Switch (Matches Screenshot 2) */
+    .toggle-switch {
+      position: relative;
+      width: 48px;
+      height: 28px;
+      border-radius: 999px;
+      border: none;
+      background: rgba(30, 48, 84, 0.9);
+      cursor: pointer;
+      padding: 3px;
+      flex-shrink: 0;
+    }
+    .toggle-switch.on {
+      background: linear-gradient(135deg, #67d4ff, #38bdf8);
+    }
+    .toggle-knob {
+      display: block;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #fff;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+      transition: transform 0.22s var(--spring);
+    }
+    .toggle-switch.on .toggle-knob {
+      transform: translateX(20px);
+    }
+
+    .section-head-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+    .section-head-row h3 {
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: #fff;
+    }
+
+    .full-pill-input {
+      width: 100%;
+      background: rgba(12, 24, 48, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.24);
+      color: #f8fafc;
+      padding: 10px 15px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      outline: none;
+      margin-bottom: 9px;
+    }
+    .full-pill-input:focus { border-color: #38bdf8; }
+
+    .cta-gradient-btn {
+      width: 100%;
+      padding: 11px 16px;
+      border-radius: 999px;
+      border: none;
+      background: linear-gradient(90deg, #5cc8ff 0%, #6366f1 100%);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.42), 0 6px 18px rgba(99, 102, 241, 0.35);
+      color: #fff;
+      font-size: 0.88rem;
+      font-weight: 800;
+      cursor: pointer;
+      margin-bottom: 12px;
+    }
+
+    .sub-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 13px;
+      border-radius: 16px;
+      background: rgba(12, 24, 48, 0.85);
       box-shadow: inset 0 1px 0 rgba(186, 230, 253, 0.14), 0 0 0 1px rgba(148, 163, 184, 0.2);
-      border-radius: 10px; margin-bottom: 7px; font-size: 0.81rem;
+      margin-bottom: 9px;
     }
-    .feed-item-info { overflow: hidden; }
-    .feed-item-info strong { display: block; color: var(--text); }
-    .feed-item-info span { display: block; color: var(--muted); font-size: 0.73rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-
-    .form-grid { display: flex; flex-direction: column; gap: 9px; margin-top: 8px; }
-    .form-row { display: flex; gap: 8px; flex-wrap: wrap; }
-
-    .form-grid input, .form-grid select, .form-grid textarea, .form-row input, .form-row select {
-      background: #060d1a; border: 1px solid rgba(56, 189, 248, 0.26);
-      color: var(--text); padding: 8px 10px; border-radius: 9px; font-size: 0.83rem; outline: none;
+    .sub-card-info {
+      min-width: 0;
+      flex: 1;
     }
-    .form-grid input:focus, .form-grid select:focus, .form-grid textarea:focus { border-color: #38bdf8; }
+    .sub-card-info strong {
+      display: block;
+      font-size: 0.85rem;
+      color: #fff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .sub-card-info span {
+      display: block;
+      font-size: 0.74rem;
+      color: #7c93b8;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-top: 2px;
+    }
+    .sub-card-btns {
+      display: flex;
+      gap: 6px;
+      flex-shrink: 0;
+    }
 
-    .summary-box {
-      background: #060d1a; border: 1px solid rgba(56, 189, 248, 0.2);
-      border-radius: 10px; padding: 12px; font-size: 0.86rem; line-height: 1.65; white-space: pre-wrap;
+    .reader-body {
+      background: rgba(7, 15, 32, 0.88);
+      border: 1px solid rgba(56, 189, 248, 0.22);
+      border-radius: 16px;
+      padding: 14px;
+      font-size: var(--reader-size);
+      line-height: 1.72;
+      color: #e2e8f0;
+      white-space: pre-wrap;
     }
 
     /* === Glassmorphic Top Pill Toast === */
     .top-toast {
-      position: fixed; top: max(12px, env(safe-area-inset-top)); left: 50%; z-index: 9999;
-      display: inline-flex; align-items: center; gap: 8px; max-width: min(92vw, 410px);
-      padding: 8px 16px; border-radius: 999px; font-size: 0.81rem; font-weight: 700;
+      position: fixed;
+      top: max(12px, env(safe-area-inset-top));
+      left: 50%;
+      z-index: 9999;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      max-width: min(92vw, 410px);
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 0.81rem;
+      font-weight: 700;
       color: #f0f9ff;
-      background: rgba(12, 29, 61, 0.88);
+      background: rgba(12, 29, 61, 0.9);
       backdrop-filter: blur(14px) saturate(160%);
       -webkit-backdrop-filter: blur(14px) saturate(160%);
       box-shadow:
         inset 0 1px 0 rgba(224, 242, 254, 0.42),
         0 10px 26px rgba(2, 12, 34, 0.65),
         0 0 0 1px rgba(56, 189, 248, 0.58);
-      opacity: 0; pointer-events: none;
+      opacity: 0;
+      pointer-events: none;
       transform: translate(-50%, -20px) scale(0.95);
       transition: opacity 0.2s ease, transform 0.26s var(--spring);
     }
@@ -505,7 +895,7 @@
     .top-toast-dot { width: 7px; height: 7px; border-radius: 50%; background: #38bdf8; flex-shrink: 0; }
 
     @media (prefers-reduced-motion: reduce) {
-      .card, .skel-line::after, .btn, .tab, .month-chip, .source-chip, .icon-btn {
+      .card, .skel-line::after, .circle-btn, .pill-btn, .cat-pill, .month-pill, .source-pill {
         animation: none !important;
         transition: none !important;
       }
@@ -513,9 +903,7 @@
 
     @media (max-width: 640px) {
       .grid { grid-template-columns: 1fr; }
-      .btn { padding: 4px 7px; font-size: 0.73rem; }
-      .search-row { flex-direction: column; align-items: stretch; }
-      .status-pill { justify-content: center; }
+      .pref-control { width: 155px; }
     }
   </style>
 </head>
@@ -526,212 +914,203 @@
     <span id="topToastText">已完成更新</span>
   </div>
 
-  <!-- Compact Saturated Frosted Glass Header -->
+  <!-- Sticky Frosted Glass Header (Matches Screenshot 1 + Top-Right Filter Button) -->
   <div class="nav-wrap">
-    <header class="top-bar">
-      <div class="brand">
-        <div class="brand-logo">
-          <img src="./icon-512.png?v=11" alt="新聞速報" onerror="this.style.display='none'; this.parentElement.textContent='速報';" />
+    <div class="nav-inner">
+      <header class="top-bar">
+        <div class="brand">
+          <span class="brand-dot" id="connDot"></span>
+          <h1 class="brand-title" id="appBrandTitle">新聞</h1>
+          <span class="hz-badge" id="fpsBadge">60 Hz</span>
         </div>
-        <div class="brand-title">
-          <h1>新聞速報</h1>
-        </div>
-      </div>
 
-      <div class="header-actions">
-        <a href="./otaku-countdown/" class="btn">⏳ 倒數</a>
-        <button id="syncBtn" class="btn btn-primary">↻ 同步</button>
-        <button id="authBtn" class="btn btn-auth">👤 Google 登入</button>
-        <button id="toggleFilterBtn" class="btn btn-filter">🎛️ 篩選條件</button>
-        <button id="settingsBtn" class="btn" title="後台與訂閱管理">⚙️</button>
-      </div>
-    </header>
+        <div class="header-actions">
+          <button id="authPillBtn" class="user-pill" title="Google 帳號與雲端狀態">
+            <span class="user-avatar" id="userAvatarEl">👤</span>
+            <span id="userLabelEl">登入</span>
+          </button>
+          <button id="topFilterBtn" class="circle-btn" title="展開進階篩選條件" aria-label="篩選條件">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="4" y1="6" x2="20" y2="6"></line>
+              <line x1="7" y1="12" x2="17" y2="12"></line>
+              <line x1="10" y1="18" x2="14" y2="18"></line>
+            </svg>
+            <span class="filter-badge-dot" id="filterBadgeDot"></span>
+          </button>
+          <button id="syncBtn" class="circle-btn" title="同步最新情報" aria-label="重新同步">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="23 4 23 10 17 10"></polyline>
+              <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+            </svg>
+          </button>
+          <button id="settingsBtn" class="circle-btn" title="設定與訂閱管理" aria-label="設定">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="3"></circle>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- Category Horizontal Pills -->
+      <nav class="cat-strip" id="categoryTabs">
+        <button class="cat-pill active" data-cat="all">全部</button>
+        <button class="cat-pill" data-cat="anime">動漫</button>
+        <button class="cat-pill" data-cat="music">J-POP</button>
+        <a href="./otaku-countdown/" class="cat-pill" id="countdownNavPill">ACG倒數</a>
+        <button class="cat-pill" data-cat="bookmarks" id="bookmarkTabPill">已收藏 (<span id="bookmarkTabCount">0</span>)</button>
+        <button class="cat-pill" data-cat="cosplay">Cosplay</button>
+        <button class="cat-pill" data-cat="voice">聲優・Vtuber</button>
+      </nav>
+    </div>
   </div>
 
   <main class="container">
-    <section class="toolbar">
-      <!-- Search Row -->
-      <div class="search-row">
-        <div class="search-box">
-          <span>🔍</span>
-          <input id="searchInput" type="search" placeholder="搜尋作品、Cosplay 場次、聲優或歌手..." />
-          <button id="clearSearchBtn" class="clear-search-btn" title="清除搜尋">✕</button>
-          <button id="onlineSearchBtn" class="btn btn-google">🌐 Google 搜尋</button>
-        </div>
-        <div class="status-pill" id="firebaseQuickPill" style="cursor:pointer;" title="點擊檢查 Firebase 連線狀態">
-          <span id="statusDot" class="dot"></span>
-          <span id="statusText">準備就緒</span>
+    <!-- Collapsible Advanced Filter Drawer (Triggered by Top-Right Filter Button) -->
+    <section id="filterDrawer" class="filter-drawer">
+      <div class="drawer-header">
+        <span>🎛️ 來源與細部篩選</span>
+        <div style="display:flex; gap:6px;">
+          <button id="resetFiltersBtn" class="pill-btn" style="padding:4px 10px; font-size:0.74rem;">重設條件</button>
+          <button id="closeDrawerBtn" class="pill-btn" style="padding:4px 10px; font-size:0.74rem;">✕ 收合</button>
         </div>
       </div>
-
-      <!-- Collapsible Filter Drawer (Category, Month, Source) -->
-      <div id="filterDrawer" class="filter-drawer">
-        <div class="drawer-top-actions">
-          <div style="display:flex; gap:6px; flex-wrap:wrap;">
-            <button id="bookmarkViewBtn" class="btn">★ 我的收藏 (<span id="bookmarkCount">0</span>)</button>
-            <button id="resetAllFiltersBtn" class="btn">重設篩選</button>
-          </div>
-          <button id="closeFilterDrawerBtn" class="btn">✕ 收合</button>
-        </div>
-
-        <div class="filter-strip" id="categoryTabs">
-          <span class="strip-label">分類</span>
-          <button class="tab active" data-cat="all">全部情報</button>
-          <button class="tab" data-cat="anime">日本動漫</button>
-          <button class="tab" data-cat="cosplay">台灣 Cosplay 場次</button>
-          <button class="tab" data-cat="voice">聲優・Vtuber</button>
-          <button class="tab" data-cat="music">J-POP・演唱會</button>
-        </div>
-
-        <div class="filter-strip month-strip-box" id="monthFilterBar"></div>
-        <div class="filter-strip" id="sourceFilterBar"></div>
-      </div>
-
-      <!-- Google News Search Banner -->
-      <div id="onlineBanner" class="online-banner">
-        <span>🌐 Google 相關新聞：「<strong id="onlineQueryLabel"></strong>」（<strong id="onlineHitCount">0</strong> 筆）</span>
-        <div style="display:flex; gap:6px; flex-wrap:wrap;">
-          <a id="directGoogleNewsLink" href="https://news.google.com" target="_blank" rel="noopener noreferrer" class="btn btn-primary">Google 新聞網頁 ↗</a>
-          <button id="subscribeOnlineQueryBtn" class="btn">＋ 存為訂閱</button>
-          <button id="exitOnlineSearchBtn" class="btn">返回全部</button>
-        </div>
-      </div>
+      <div class="drawer-strip" id="sourceFilterBar"></div>
     </section>
 
-    <div class="stats-bar">
-      <span id="resultCountText">載入情報中...</span>
-      <span id="fbConnSummary">檢查 Firebase 連線中...</span>
+    <!-- MONTH Box -->
+    <section class="month-box" id="monthFilterBar">
+      <span class="month-label">MONTH</span>
+    </section>
+
+    <!-- Search Capsule -->
+    <section class="search-capsule">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#7c93b8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;">
+        <circle cx="11" cy="11" r="8"></circle>
+        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+      </svg>
+      <input id="searchInput" type="search" placeholder="搜尋動漫、J-POP、聲優或演唱會情報..." />
+      <button id="clearSearchBtn" class="clear-search-btn" title="清除搜尋">✕</button>
+      <button id="googleSearchBtn" class="google-mini-btn">🌐 Google 搜尋</button>
+    </section>
+
+    <!-- Online Search Banner -->
+    <div id="onlineBanner" class="online-banner">
+      <span>🌐 Google 相關新聞：「<strong id="onlineQueryLabel"></strong>」（<strong id="onlineHitCount">0</strong> 筆）</span>
+      <div style="display:flex; gap:6px; flex-wrap:wrap;">
+        <a id="directGoogleNewsLink" href="https://news.google.com" target="_blank" rel="noopener noreferrer" class="pill-btn sky">Google 新聞 ↗</a>
+        <button id="subscribeOnlineQueryBtn" class="pill-btn">＋ 存為訂閱</button>
+        <button id="exitOnlineSearchBtn" class="pill-btn">返回全部</button>
+      </div>
     </div>
 
+    <!-- Right-Aligned Summary Stats -->
+    <div class="stats-line">
+      <span id="summaryStatsText">共 0 則情報 ・ 已收藏 0 則</span>
+    </div>
+
+    <!-- News Card Grid -->
     <section class="grid" id="newsGrid"></section>
   </main>
 
-  <!-- Google Account & Firebase Connection Check Modal (Embedded Config Only) -->
-  <div class="modal-backdrop" id="authModal">
-    <div class="modal">
-      <div class="modal-header">
-        <h2>👤 Google 帳號與 Firebase 連線狀態</h2>
-        <button class="btn" id="closeAuthBtn">✕ 關閉</button>
-      </div>
-
-      <div class="diag-box">
-        <div class="diag-row">
-          <span>1. 內嵌 Firebase 設定</span>
-          <span id="diagConfig" class="diag-warn">檢查中...</span>
-        </div>
-        <div class="diag-row">
-          <span>2. Firebase SDK 初始化</span>
-          <span id="diagInit" class="diag-warn">檢查中...</span>
-        </div>
-        <div class="diag-row">
-          <span>3. Google 帳號驗證 (Auth)</span>
-          <span id="diagAuth" class="diag-warn">檢查中...</span>
-        </div>
-        <div class="diag-row">
-          <span>4. Firestore 雲端資料庫讀寫</span>
-          <span id="diagDb" class="diag-warn">檢查中...</span>
-        </div>
-        <div id="diagDetailMsg" style="font-size:0.75rem; color:var(--muted); margin-top:4px; line-height:1.5;"></div>
-        <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:4px;">
-          <button type="button" id="recheckFirebaseBtn" class="btn">🔍 重新檢測 Firebase 連線</button>
-        </div>
-      </div>
-
-      <div id="googleLoggedOutArea">
-        <p style="font-size:0.81rem; color:var(--muted); margin-bottom:10px;">
-          使用同一支 Google 帳號登入後，<strong>新聞速報</strong>與<strong>ACG 倒數</strong>會自動共用帳號並即時同步雲端資料：
-        </p>
-        <button type="button" id="googleSignInBtn" class="btn btn-primary" style="width:100%; justify-content:center; padding:8px 12px; font-size:0.84rem;">
-          🔐 使用 Google 帳號登入
-        </button>
-      </div>
-
-      <div id="googleLoggedInArea" style="display:none;">
-        <div class="feed-item" style="background:rgba(16,185,129,0.12); box-shadow:inset 0 1px 0 rgba(167,243,208,0.28), 0 0 0 1px rgba(52,211,153,0.45);">
-          <div class="feed-item-info">
-            <strong id="googleUserName">Google 使用者</strong>
-            <span id="googleUserEmail">user@gmail.com</span>
-          </div>
-          <div style="display:flex; gap:6px;">
-            <button type="button" id="forceCloudSyncBtn" class="btn btn-primary">☁️ 立即雲端同步</button>
-            <button type="button" id="googleSignOutBtn" class="btn" style="color:#fda4af;">登出</button>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Admin / Publish & RSS Management Modal -->
+  <!-- Settings & Subscription Management Modal (Matches Screenshot 2) -->
   <div class="modal-backdrop" id="settingsModal">
     <div class="modal">
       <div class="modal-header">
-        <h2>⚙️ 後台發布與 RSS 來源管理</h2>
-        <button class="btn" id="closeSettingsBtn">✕ 關閉</button>
-      </div>
-
-      <div class="modal-subtabs">
-        <button class="tab active" data-modal-tab="publishPanel">✍️ 發布自訂速報</button>
-        <button class="tab" data-modal-tab="feedsPanel">📡 RSS 訂閱來源</button>
-      </div>
-
-      <div id="publishPanel">
-        <div class="form-grid">
-          <input id="pubTitle" type="text" placeholder="標題（例：FF 開拓動漫祭 場次時間與社團攤位資訊公開）" />
-          <div class="form-row">
-            <select id="pubCat" style="flex:1; min-width:140px;">
-              <option value="cosplay">台灣 Cosplay 場次</option>
-              <option value="anime">日本動漫</option>
-              <option value="music">J-POP・演唱會</option>
-              <option value="voice">聲優・Vtuber</option>
-            </select>
-            <input id="pubDate" type="month" style="flex:1; min-width:140px;" />
-          </div>
-          <input id="pubSource" type="text" placeholder="來源標籤（預設：站長速報）" />
-          <input id="pubLink" type="url" placeholder="相關網址（選填，例：https://...）" />
-          <textarea id="pubDesc" rows="3" placeholder="輸入場次地點、日期或情報重點摘要..."></textarea>
-          <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:4px;">
-            <button id="publishPostBtn" class="btn btn-primary">✨ 儲存並發布情報</button>
-          </div>
+        <h2>設定與訂閱管理</h2>
+        <div class="modal-header-right">
+          <button id="cloudSyncModalBtn" class="pill-btn sky">↻ 雲端同步</button>
+          <button id="closeSettingsBtn" class="circle-btn" aria-label="關閉">✕</button>
         </div>
       </div>
 
-      <div id="feedsPanel" style="display:none;">
-        <div id="feedListContainer"></div>
-        <div class="form-row" style="margin-top:10px;">
-          <input id="newFeedName" type="text" placeholder="顯示名稱" style="flex:1; min-width:130px;" />
-          <select id="newFeedCat">
-            <option value="cosplay">台灣 Cosplay 場次</option>
+      <!-- Google Account Status Card inside Settings -->
+      <div class="settings-box" style="margin-bottom:14px;">
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+          <div>
+            <div class="settings-box-title" id="fbAccountTitle">Google 帳號雲端同步</div>
+            <div style="font-size:0.75rem; color:#8fa6c9;" id="fbAccountSub">檢查 Firebase 連線中...</div>
+          </div>
+          <button id="modalGoogleAuthBtn" class="pill-btn sky">登入 Google</button>
+        </div>
+      </div>
+
+      <!-- App Preferences Box -->
+      <div class="settings-box">
+        <div class="settings-box-title">App 偏好設定（自動跨裝置同步）</div>
+
+        <div class="pref-row">
+          <label for="prefAppTitle">App 顯示標題</label>
+          <input id="prefAppTitle" class="pref-control" type="text" value="新聞" />
+        </div>
+
+        <div class="pref-row">
+          <label for="prefToolName">整合工具分頁名稱</label>
+          <input id="prefToolName" class="pref-control" type="text" value="ACG倒數" />
+        </div>
+
+        <div class="pref-row">
+          <label for="prefDefaultTab">預設開啟分頁</label>
+          <select id="prefDefaultTab" class="pref-control">
+            <option value="all">全部情報</option>
             <option value="anime">日本動漫</option>
-            <option value="voice">聲優・Vtuber</option>
-            <option value="music">J-POP・演唱會</option>
+            <option value="music">J-POP</option>
+            <option value="bookmarks">已收藏</option>
           </select>
-          <input id="newFeedUrl" type="text" placeholder="貼上 RSS 網址，或直接輸入 Google 新聞關鍵字" style="flex:2; min-width:190px;" />
-          <button id="addFeedBtn" class="btn btn-primary">＋ 儲存來源</button>
         </div>
 
-        <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-top:12px; padding-top:10px; border-top:1px solid rgba(125,211,252,0.16);">
-          <button id="resetFeedsBtn" class="btn" style="color:#fda4af;">還原預設來源</button>
-          <div style="display:flex; gap:6px;">
-            <button id="exportDataBtn" class="btn">匯出備份</button>
-            <button id="importDataBtn" class="btn">匯入備份</button>
-            <input id="importFileInput" type="file" accept=".json" style="display:none;" />
-          </div>
+        <div class="pref-row">
+          <label for="prefFontSize">閱讀器預設字級</label>
+          <select id="prefFontSize" class="pref-control">
+            <option value="0.96rem">標準 (0.96rem)</option>
+            <option value="1.05rem">舒適 (1.05rem)</option>
+            <option value="1.14rem">大字 (1.14rem)</option>
+          </select>
         </div>
+
+        <div class="pref-row">
+          <label>收藏時自動下載離線全文</label>
+          <button type="button" id="prefOfflineToggle" class="toggle-switch on" role="switch" aria-checked="true">
+            <span class="toggle-knob"></span>
+          </button>
+        </div>
+      </div>
+
+      <!-- RSS Subscription Management -->
+      <div>
+        <div class="section-head-row">
+          <h3>RSS 訂閱來源</h3>
+          <button id="resetFeedsBtn" class="pill-btn" style="padding:5px 12px; font-size:0.75rem;">恢復預設</button>
+        </div>
+
+        <input type="hidden" id="editingFeedId" value="" />
+        <select id="newFeedCat" class="full-pill-input">
+          <option value="anime">日本動漫</option>
+          <option value="music">J-POP・演唱會</option>
+          <option value="cosplay">台灣 Cosplay 場次</option>
+          <option value="voice">聲優・Vtuber</option>
+        </select>
+        <input id="newFeedName" class="full-pill-input" type="text" placeholder="來源名稱（例：巴哈姆特 GNN）" />
+        <input id="newFeedUrl" class="full-pill-input" type="text" placeholder="貼上 RSS 網址（https://...）或關鍵字" />
+        <button id="addFeedBtn" class="cta-gradient-btn">＋ 新增訂閱來源</button>
+
+        <div id="feedListContainer"></div>
       </div>
     </div>
   </div>
 
-  <!-- Summary Modal -->
-  <div class="modal-backdrop" id="summaryModal">
+  <!-- Reader Modal (閱讀全文) -->
+  <div class="modal-backdrop" id="readerModal">
     <div class="modal">
       <div class="modal-header">
-        <h2 id="summaryModalTitle">情報速讀與重點整理</h2>
-        <button class="btn" id="closeSummaryBtn">✕ 關閉</button>
+        <h2 id="readerTitle" style="font-size:1rem;">情報全文閱讀</h2>
+        <button id="closeReaderBtn" class="circle-btn" aria-label="關閉">✕</button>
       </div>
-      <div id="summaryModalBody" class="summary-box"></div>
-      <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:10px;">
-        <button id="copySummaryBtn" class="btn">📋 複製內容</button>
-        <a id="summaryOriginalLink" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-primary">前往原始報導 ↗</a>
+      <div style="font-size:0.76rem; color:#8fa6c9; margin-bottom:10px;" id="readerMeta"></div>
+      <div id="readerBody" class="reader-body"></div>
+      <div style="display:flex; justify-content:space-between; gap:8px; margin-top:12px;">
+        <button id="copyReaderBtn" class="pill-btn">📋 複製內文</button>
+        <a id="readerOriginalLink" href="#" target="_blank" rel="noopener noreferrer" class="pill-btn sky">前往原文網頁 ↗</a>
       </div>
     </div>
   </div>
@@ -756,7 +1135,6 @@
 
     // ============================================================
     // 【請在此直接填入你的 Firebase 專案設定】
-    // 從 Firebase Console > 專案設定 > 您的應用程式 > SDK 設定與配置 複製貼上
     // ============================================================
     const FIREBASE_CONFIG = {
       apiKey: "YOUR_API_KEY",
@@ -768,43 +1146,48 @@
     };
 
     const BASE_KEYS = {
-      FEEDS: 'news_sokuhou_feeds_v4',
-      ARTICLES: 'news_sokuhou_articles_v4',
-      BOOKMARKS: 'news_sokuhou_bookmarks_v4',
-      LAST_SYNC: 'news_sokuhou_last_sync_v4'
+      FEEDS: 'news_sokuhou_feeds_v5',
+      ARTICLES: 'news_sokuhou_articles_v5',
+      BOOKMARKS: 'news_sokuhou_bookmarks_v5',
+      PREFS: 'news_sokuhou_prefs_v5'
+    };
+
+    const DEFAULT_PREFS = {
+      appTitle: '新聞',
+      toolName: 'ACG倒數',
+      defaultTab: 'all',
+      fontSize: '0.96rem',
+      offlineBookmark: true
     };
 
     const DEFAULT_FEEDS = [
+      { id: 'gnn-acg', name: '巴哈姆特 GNN 動漫', category: 'anime', url: 'https://gnn.gamer.com.tw/rss.xml', enabled: true },
       { id: 'gn-cosplay-tw', name: '台灣 Cosplay・同人場次', category: 'cosplay', url: 'https://news.google.com/rss/search?q=Cosplay+OR+%E5%90%8C%E4%BA%BA%E8%AA%8C+OR+%E9%96%8B%E6%8B%93%E5%8B%95%E6%BC%AB%E7%A5%AD+OR+CWT&hl=zh-TW&gl=TW&ceid=TW:zh-Hant', enabled: true },
-      { id: 'gn-anime-tw', name: '日本動漫新番速報', category: 'anime', url: 'https://news.google.com/rss/search?q=%E5%8B%95%E6%BC%AB+OR+%E6%96%B0%E7%95%AA+OR+%E5%8A%87%E5%A0%B4%E7%89%88&hl=zh-TW&gl=TW&ceid=TW:zh-Hant', enabled: true },
-      { id: 'gn-jpop-tw', name: 'J-POP・日本演唱會情報', category: 'music', url: 'https://news.google.com/rss/search?q=J-POP+OR+%E6%97%A5%E6%9C%AC%E6%BC%94%E5%94%B1%E6%9C%83+OR+%E5%8B%95%E6%BC%AB%E6%AD%8C&hl=zh-TW&gl=TW&ceid=TW:zh-Hant', enabled: true },
+      { id: 'gn-jpop-tw', name: 'J-POP 演唱會與音樂情報', category: 'music', url: 'https://news.google.com/rss/search?q=J-POP+OR+%E6%97%A5%E6%9C%AC%E6%BC%94%E5%94%B1%E6%9C%83+OR+%E5%8B%95%E6%BC%AB%E6%AD%8C&hl=zh-TW&gl=TW&ceid=TW:zh-Hant', enabled: true },
       { id: 'gn-voice-tw', name: '聲優・Vtuber 動態', category: 'voice', url: 'https://news.google.com/rss/search?q=%E8%81%B2%E5%84%AA+OR+Vtuber+OR+Hololive&hl=zh-TW&gl=TW&ceid=TW:zh-Hant', enabled: true },
-      { id: 'natalie-comic', name: 'コミックナタリー', category: 'anime', url: 'https://natalie.mu/comic/feed/news', enabled: true },
-      { id: 'natalie-music', name: '音楽ナタリー', category: 'music', url: 'https://natalie.mu/music/feed/news', enabled: true }
+      { id: 'natalie-comic', name: 'コミックナタリー', category: 'anime', url: 'https://natalie.mu/comic/feed/news', enabled: true }
     ];
 
     const SEED_ARTICLES = [
       {
-        id: 'seed-cosplay-1',
-        title: '台灣 Cosplay 場次與同人誌即賣會近期日程總整理｜北中南展期與入場須知',
+        id: 'seed-1',
+        title: '經典街頭籃球遊戲《FreeStyle 2 Classic》上市 台灣原創角色「凌依」登場',
+        link: 'https://gnn.gamer.com.tw/',
+        pubDate: '2026-12-10T08:12:00.000Z',
+        sourceId: 'gnn-acg',
+        sourceName: '巴哈姆特 GNN 動漫',
+        category: 'anime',
+        description: '由樂意傳播代理的《FreeStyle 2 Classic：Street Basketball》於今（10）日起在台灣、香港、澳門地區正式推出，同步公開台灣原創角色「凌依」與開服紀念活動。'
+      },
+      {
+        id: 'seed-2',
+        title: '台灣 Cosplay 場次與同人誌即賣會近期日程總整理｜北中南展期資訊',
         link: 'https://www.f-2.com.tw/',
-        pubDate: '2026-12-10T09:00:00.000Z',
+        pubDate: '2026-12-10T07:30:00.000Z',
         sourceId: 'gn-cosplay-tw',
         sourceName: '台灣 Cosplay・同人場次',
         category: 'cosplay',
-        description: '彙整台灣近期大型動漫同人展與 Cosplay 外拍交流場次資訊，點擊頂端「篩選條件」可按月份與分類快速檢索。',
-        image: ''
-      },
-      {
-        id: 'seed-anime-1',
-        title: '冬季新番動畫與劇場版上映情報彙整｜支援 Google 新聞即時搜尋與 RSS 同步',
-        link: 'https://natalie.mu/comic',
-        pubDate: '2026-12-08T12:00:00.000Z',
-        sourceId: 'gn-anime-tw',
-        sourceName: '日本動漫新番速報',
-        category: 'anime',
-        description: '在上方搜尋框輸入關鍵字並按 Enter 或點擊「Google 搜尋」，即可直接抓取 Google 新聞相關報導。',
-        image: ''
+        description: '彙整台灣近期大型動漫同人展與 Cosplay 外拍交流場次時間與入場須知，可透過上方 MONTH 膠囊或右上角篩選按鈕快速檢索。'
       }
     ];
 
@@ -842,6 +1225,7 @@
       return `${base}_${uid}`;
     }
 
+    let prefs = { ...DEFAULT_PREFS, ...loadJSON(getScopedKey(BASE_KEYS.PREFS), {}) };
     let feeds = loadJSON(getScopedKey(BASE_KEYS.FEEDS), DEFAULT_FEEDS);
     let articles = loadJSON(getScopedKey(BASE_KEYS.ARTICLES), SEED_ARTICLES);
     let bookmarks = loadJSON(getScopedKey(BASE_KEYS.BOOKMARKS), []);
@@ -849,31 +1233,26 @@
     let activeOnlineQuery = '';
 
     let state = {
-      category: 'all',
+      category: prefs.defaultTab || 'all',
       month: 'all',
       sourceId: 'all',
       query: '',
-      onlyBookmarks: false,
       isSyncing: false,
       isOnlineSearching: false,
-      filterOpen: false
+      drawerOpen: false
     };
 
     const newsGrid = document.getElementById('newsGrid');
     const searchInput = document.getElementById('searchInput');
     const clearSearchBtn = document.getElementById('clearSearchBtn');
-    const onlineSearchBtn = document.getElementById('onlineSearchBtn');
+    const googleSearchBtn = document.getElementById('googleSearchBtn');
     const onlineBanner = document.getElementById('onlineBanner');
-    const statusDot = document.getElementById('statusDot');
-    const statusText = document.getElementById('statusText');
-    const resultCountText = document.getElementById('resultCountText');
-    const fbConnSummary = document.getElementById('fbConnSummary');
-    const bookmarkCountEl = document.getElementById('bookmarkCount');
     const monthFilterBar = document.getElementById('monthFilterBar');
     const sourceFilterBar = document.getElementById('sourceFilterBar');
     const filterDrawer = document.getElementById('filterDrawer');
-    const toggleFilterBtn = document.getElementById('toggleFilterBtn');
-    const authBtn = document.getElementById('authBtn');
+    const topFilterBtn = document.getElementById('topFilterBtn');
+    const filterBadgeDot = document.getElementById('filterBadgeDot');
+    const summaryStatsText = document.getElementById('summaryStatsText');
 
     function showToast(msg) {
       const toastEl = document.getElementById('topToast');
@@ -886,52 +1265,56 @@
       toastEl._timer = setTimeout(() => toastEl.classList.remove('show'), 2500);
     }
 
-    function renderShimmerSkeleton(count = 6) {
+    function applyPrefsToUI() {
+      document.getElementById('appBrandTitle').textContent = prefs.appTitle || '新聞';
+      document.getElementById('countdownNavPill').textContent = prefs.toolName || 'ACG倒數';
+      document.documentElement.style.setProperty('--reader-size', prefs.fontSize || '0.96rem');
+
+      document.getElementById('prefAppTitle').value = prefs.appTitle || '新聞';
+      document.getElementById('prefToolName').value = prefs.toolName || 'ACG倒數';
+      document.getElementById('prefDefaultTab').value = prefs.defaultTab || 'all';
+      document.getElementById('prefFontSize').value = prefs.fontSize || '0.96rem';
+
+      const toggleEl = document.getElementById('prefOfflineToggle');
+      toggleEl.classList.toggle('on', Boolean(prefs.offlineBookmark));
+      toggleEl.setAttribute('aria-checked', String(Boolean(prefs.offlineBookmark)));
+    }
+
+    function renderShimmerSkeleton(count = 5) {
       newsGrid.innerHTML = Array.from({ length: count }).map(() => `
         <div class="skeleton-card" aria-hidden="true">
           <div style="display:flex; justify-content:space-between; gap:8px;">
-            <div class="skel-line" style="width:92px; height:20px; border-radius:999px;"></div>
+            <div class="skel-line" style="width:135px; height:22px;"></div>
             <div class="skel-line" style="width:76px; height:16px;"></div>
           </div>
-          <div class="skel-line" style="width:94%; height:22px;"></div>
-          <div class="skel-line" style="width:72%; height:22px;"></div>
+          <div class="skel-line" style="width:92%; height:22px;"></div>
+          <div class="skel-line" style="width:70%; height:22px;"></div>
           <div class="skel-line" style="width:100%; height:14px;"></div>
-          <div class="skel-line" style="width:85%; height:14px;"></div>
-          <div style="display:flex; justify-content:space-between; margin-top:6px; padding-top:8px; border-top:1px solid rgba(125,211,252,0.12);">
-            <div class="skel-line" style="width:120px; height:24px; border-radius:999px;"></div>
-            <div class="skel-line" style="width:64px; height:20px;"></div>
+          <div class="skel-line" style="width:84%; height:14px;"></div>
+          <div style="display:flex; justify-content:space-between; margin-top:6px; padding-top:10px; border-top:1px solid rgba(125,211,252,0.12);">
+            <div class="skel-line" style="width:155px; height:28px;"></div>
+            <div class="skel-line" style="width:66px; height:28px;"></div>
           </div>
         </div>
       `).join('');
     }
 
-    /* === Firebase Initialization & Connection Diagnostic === */
-    async function initAndCheckFirebase() {
-      const diagConfig = document.getElementById('diagConfig');
-      const diagInit = document.getElementById('diagInit');
-      const diagAuth = document.getElementById('diagAuth');
-      const diagDb = document.getElementById('diagDb');
-      const diagDetail = document.getElementById('diagDetailMsg');
-
+    /* === Firebase Initialization & Cloud Sync === */
+    async function initFirebase() {
       const cfg = getActiveFirebaseConfig();
-      if (!cfg) {
-        diagConfig.textContent = '❌ 尚未填入'; diagConfig.className = 'diag-err';
-        diagInit.textContent = '⏸ 等待設定'; diagInit.className = 'diag-warn';
-        diagAuth.textContent = '⏸ 未連線'; diagAuth.className = 'diag-warn';
-        diagDb.textContent = '⏸ 未連線'; diagDb.className = 'diag-warn';
-        diagDetail.textContent = '尚未填入內嵌的 FIREBASE_CONFIG。請直接開啟 index.html 檔案，搜尋「FIREBASE_CONFIG」並填入 Firebase Console 的金鑰。';
-        fbConnSummary.textContent = '⚠️ 尚未填入內嵌 FIREBASE_CONFIG';
-        return false;
-      }
+      const subEl = document.getElementById('fbAccountSub');
+      const authModalBtn = document.getElementById('modalGoogleAuthBtn');
 
-      diagConfig.textContent = `✅ 已內嵌 (${cfg.projectId})`; diagConfig.className = 'diag-ok';
+      if (!cfg) {
+        subEl.textContent = '尚未填入內嵌 FIREBASE_CONFIG（目前使用本機模式）';
+        authModalBtn.textContent = '未設定金鑰';
+        return;
+      }
 
       try {
         fbApp = getApps().length ? getApps()[0] : initializeApp(cfg);
         fbAuth = getAuth(fbApp);
         fbDb = getFirestore(fbApp);
-
-        diagInit.textContent = '✅ 初始化成功'; diagInit.className = 'diag-ok';
 
         try {
           const redir = await getRedirectResult(fbAuth);
@@ -943,70 +1326,55 @@
           updateAuthUI();
           await reloadAndSyncUserData();
         });
-
-        try {
-          const pingRef = doc(fbDb, 'connection_checks', currentGoogleUser ? currentGoogleUser.uid : 'public_ping');
-          await getDoc(pingRef);
-          diagDb.textContent = '✅ Firestore 連線正常'; diagDb.className = 'diag-ok';
-          diagDetail.textContent = `已成功連接 Firebase 專案「${cfg.projectId}」，主頁與倒數頁共用同一支 Google 帳號。`;
-          fbConnSummary.textContent = currentGoogleUser
-            ? `🟢 Firebase 已連線 · Google 帳號：${currentGoogleUser.email}`
-            : '🟢 Firebase 已連線 · 點擊右上「👤 Google 登入」同步資料';
-        } catch (dbErr) {
-          if (dbErr.code === 'permission-denied') {
-            diagDb.textContent = '⚠️ 需登入或調整規則'; diagDb.className = 'diag-warn';
-            diagDetail.textContent = 'Firebase SDK 已成功連線，登入 Google 帳號後即可讀寫 users/{uid} 雲端資料。';
-            fbConnSummary.textContent = '🟢 Firebase 已連線（請登入 Google 帳號存取雲端）';
-          } else {
-            diagDb.textContent = `❌ ${dbErr.code || '連線失敗'}`; diagDb.className = 'diag-err';
-            diagDetail.textContent = `Firestore 錯誤：${dbErr.message}`;
-            fbConnSummary.textContent = `🔴 Firebase 資料庫錯誤：${dbErr.code || '連線異常'}`;
-          }
-        }
-        return true;
       } catch (err) {
-        diagInit.textContent = '❌ 初始化失敗'; diagInit.className = 'diag-err';
-        diagDetail.textContent = `Firebase 初始化失敗：${err.message}`;
-        fbConnSummary.textContent = '🔴 Firebase 初始化失敗';
-        return false;
+        subEl.textContent = `Firebase 初始化失敗：${err.message}`;
       }
     }
 
     function updateAuthUI() {
-      const diagAuth = document.getElementById('diagAuth');
-      const outArea = document.getElementById('googleLoggedOutArea');
-      const inArea = document.getElementById('googleLoggedInArea');
+      const avatarEl = document.getElementById('userAvatarEl');
+      const labelEl = document.getElementById('userLabelEl');
+      const titleEl = document.getElementById('fbAccountTitle');
+      const subEl = document.getElementById('fbAccountSub');
+      const modalBtn = document.getElementById('modalGoogleAuthBtn');
 
       if (currentGoogleUser) {
-        const label = currentGoogleUser.displayName || currentGoogleUser.email || '已登入';
-        authBtn.textContent = `👤 ${label.slice(0, 12)}`;
-        authBtn.classList.add('logged-in');
-        diagAuth.textContent = `✅ 已登入 (${currentGoogleUser.email})`;
-        diagAuth.className = 'diag-ok';
-        outArea.style.display = 'none';
-        inArea.style.display = 'block';
-        document.getElementById('googleUserName').textContent = currentGoogleUser.displayName || 'Google 帳號';
-        document.getElementById('googleUserEmail').textContent = `${currentGoogleUser.email}（與倒數頁共用）`;
+        const displayName = currentGoogleUser.displayName || currentGoogleUser.email?.split('@')[0] || '已登入';
+        labelEl.textContent = displayName.slice(0, 8);
+        if (currentGoogleUser.photoURL) {
+          avatarEl.innerHTML = `<img src="${escapeHTML(currentGoogleUser.photoURL)}" alt="" />`;
+        } else {
+          avatarEl.textContent = displayName.slice(0, 1);
+        }
+        titleEl.textContent = `${displayName}（已連線雲端）`;
+        subEl.textContent = `${currentGoogleUser.email} · 與 ACG 倒數共用帳號`;
+        modalBtn.textContent = '登出 Google';
+        modalBtn.className = 'pill-btn indigo';
       } else {
-        authBtn.textContent = '👤 Google 登入';
-        authBtn.classList.remove('logged-in');
-        if (fbAuth) { diagAuth.textContent = '🟡 Auth 就緒（尚未登入）'; diagAuth.className = 'diag-warn'; }
-        outArea.style.display = 'block';
-        inArea.style.display = 'none';
+        labelEl.textContent = '登入';
+        avatarEl.textContent = '👤';
+        titleEl.textContent = 'Google 帳號雲端同步';
+        subEl.textContent = fbAuth ? '登入後自動跨裝置同步偏好、訂閱與收藏' : '請先在 index.html 填入 FIREBASE_CONFIG';
+        modalBtn.textContent = '登入 Google';
+        modalBtn.className = 'pill-btn sky';
       }
     }
 
     async function reloadAndSyncUserData() {
+      prefs = { ...DEFAULT_PREFS, ...loadJSON(getScopedKey(BASE_KEYS.PREFS), {}) };
       feeds = loadJSON(getScopedKey(BASE_KEYS.FEEDS), JSON.parse(JSON.stringify(DEFAULT_FEEDS)));
       articles = loadJSON(getScopedKey(BASE_KEYS.ARTICLES), JSON.parse(JSON.stringify(SEED_ARTICLES)));
       bookmarks = loadJSON(getScopedKey(BASE_KEYS.BOOKMARKS), []);
 
       if (currentGoogleUser && fbDb) {
         try {
-          const userDocRef = doc(fbDb, 'users', currentGoogleUser.uid);
-          const snap = await getDoc(userDocRef);
+          const snap = await getDoc(doc(fbDb, 'users', currentGoogleUser.uid));
           if (snap.exists()) {
             const cloud = snap.data();
+            if (cloud.prefs) {
+              prefs = { ...prefs, ...cloud.prefs };
+              saveJSON(getScopedKey(BASE_KEYS.PREFS), prefs);
+            }
             if (Array.isArray(cloud.bookmarks)) {
               bookmarks = Array.from(new Set([...bookmarks, ...cloud.bookmarks]));
               saveJSON(getScopedKey(BASE_KEYS.BOOKMARKS), bookmarks);
@@ -1015,15 +1383,13 @@
               feeds = cloud.feeds;
               saveJSON(getScopedKey(BASE_KEYS.FEEDS), feeds);
             }
-            if (Array.isArray(cloud.customArticles)) {
-              const ids = new Set(articles.map(a => a.id));
-              cloud.customArticles.forEach(item => { if (!ids.has(item.id)) articles.unshift(item); });
-              saveJSON(getScopedKey(BASE_KEYS.ARTICLES), articles);
-            }
           }
           await pushCloudUserData();
-        } catch (e) { console.warn('Firestore sync error:', e); }
+        } catch (e) { console.warn('Cloud sync error:', e); }
       }
+
+      applyPrefsToUI();
+      syncCategoryPillActive();
       renderAll();
     }
 
@@ -1033,30 +1399,15 @@
         await setDoc(doc(fbDb, 'users', currentGoogleUser.uid), {
           email: currentGoogleUser.email || '',
           displayName: currentGoogleUser.displayName || '',
+          prefs,
           bookmarks,
           feeds,
-          customArticles: articles.filter(a => a.isCustom),
           updatedAt: new Date().toISOString()
         }, { merge: true });
-      } catch (e) { console.warn('Firestore save failed:', e); }
+      } catch (e) { console.warn('Cloud save failed:', e); }
     }
 
-    /* === Search, Filter & RSS Logic === */
-    function updateFilterButtonBadge() {
-      let count = 0;
-      if (state.category !== 'all') count++;
-      if (state.month !== 'all') count++;
-      if (state.sourceId !== 'all') count++;
-      if (state.onlyBookmarks) count++;
-      toggleFilterBtn.classList.toggle('active', state.filterOpen || count > 0);
-      toggleFilterBtn.textContent = count > 0 ? `🎛️ 篩選條件 (${count})` : '🎛️ 篩選條件';
-    }
-
-    function setSyncStatus(mode, text) {
-      statusDot.className = 'dot' + (mode === 'syncing' ? ' syncing' : mode === 'error' ? ' error' : '');
-      statusText.textContent = text;
-    }
-
+    /* === Helpers & RSS Fetch === */
     function escapeHTML(str) {
       return (str || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     }
@@ -1081,39 +1432,43 @@
       return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
     }
 
-    function formatMonthLabel(ym) {
-      const [y, m] = ym.split('-');
-      return `${y}年${Number(m)}月`;
+    function formatMonthShort(ym) {
+      const m = Number(ym.split('-')[1]);
+      return `${m}月`;
     }
 
-    function formatRelativeTime(iso) {
+    function formatCardDateTime(iso) {
       const d = new Date(iso);
-      if (isNaN(d.getTime())) return '近期更新';
-      const diffMin = Math.floor((Date.now() - d.getTime()) / 60000);
-      if (diffMin >= 0 && diffMin < 1) return '剛剛';
-      if (diffMin >= 1 && diffMin < 60) return `${diffMin} 分鐘前`;
-      const diffHr = Math.floor(diffMin / 60);
-      if (diffHr >= 1 && diffHr < 24) return `${diffHr} 小時前`;
-      return `${d.getFullYear()}/${d.getMonth() + 1}/${d.getDate()}`;
+      if (isNaN(d.getTime())) return '--/-- --:--';
+      const pad = n => String(n).padStart(2, '0');
+      return `${pad(d.getMonth() + 1)}/${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    }
+
+    function getCatBadgeInfo(cat) {
+      if (cat === 'music') return { label: 'J-POP', cls: 'music' };
+      if (cat === 'cosplay') return { label: 'Cosplay', cls: 'cosplay' };
+      if (cat === 'voice') return { label: '聲優', cls: 'voice' };
+      return { label: '動漫', cls: '' };
     }
 
     function parseXMLFeed(xmlText, feed, isOnline = false) {
       const doc = new DOMParser().parseFromString(xmlText, 'text/xml');
       if (doc.querySelector('parsererror')) return [];
-      return Array.from(doc.querySelectorAll('item, entry')).slice(0, 20).map((el, idx) => {
+      return Array.from(doc.querySelectorAll('item, entry')).slice(0, 25).map((el, idx) => {
         const title = stripHTML(el.querySelector('title')?.textContent || '無標題情報');
         let link = el.querySelector('link')?.textContent?.trim() || el.querySelector('link[href]')?.getAttribute('href') || '';
         const rawDesc = el.querySelector('description, summary, content')?.textContent || '';
         const pubRaw = el.querySelector('pubDate, published, updated')?.textContent || '';
         const pubDate = pubRaw ? new Date(pubRaw).toISOString() : new Date(Date.now() - idx * 60000).toISOString();
-        const imgMatch = rawDesc.match(/<img[^>]+src=["']([^"']+)["']/i);
         return {
           id: link || `${feed.id}-${title.slice(0, 24)}`,
-          title, link, pubDate,
-          sourceId: feed.id, sourceName: feed.name,
+          title,
+          link,
+          pubDate,
+          sourceId: feed.id,
+          sourceName: feed.name,
           category: inferCategory(title, feed.category),
-          description: stripHTML(rawDesc) || '點擊「閱讀全文」查看完整報導。',
-          image: imgMatch ? imgMatch[1] : '',
+          description: stripHTML(rawDesc) || '點擊「閱讀全文」查看完整報導內容。',
           isOnline
         };
       }).filter(item => item.link);
@@ -1140,15 +1495,15 @@
           const res = await fetchWithTimeout(`https://api.rss2json.com/v1/api.json?rss_url=${encoded}`, 6500);
           const data = await res.json();
           if (data.status !== 'ok' || !Array.isArray(data.items) || !data.items.length) throw new Error('empty');
-          return data.items.slice(0, 20).map(it => ({
+          return data.items.slice(0, 25).map(it => ({
             id: it.link || it.guid,
             title: stripHTML(it.title),
             link: it.link,
             pubDate: it.pubDate ? new Date(it.pubDate.replace(' ', 'T') + 'Z').toISOString() : new Date().toISOString(),
-            sourceId: feed.id, sourceName: feed.name,
+            sourceId: feed.id,
+            sourceName: feed.name,
             category: inferCategory(it.title, feed.category),
-            description: stripHTML(it.description || it.content) || '點擊「閱讀全文」查看完整報導。',
-            image: it.thumbnail || '',
+            description: stripHTML(it.description || it.content) || '點擊「閱讀全文」查看完整報導內容。',
             isOnline
           }));
         })(),
@@ -1168,32 +1523,24 @@
 
       state.isSyncing = true;
       document.getElementById('syncBtn').disabled = true;
-      setSyncStatus('syncing', `同步中 (${activeFeeds.length})...`);
-      if (manual) renderShimmerSkeleton(6);
+      if (manual) renderShimmerSkeleton(5);
 
       const results = await Promise.allSettled(activeFeeds.map(f => fetchSingleFeed(f, false)));
-      let fetched = [], okCount = 0;
+      let fetched = [];
       results.forEach(r => {
-        if (r.status === 'fulfilled' && Array.isArray(r.value)) {
-          fetched.push(...r.value);
-          okCount++;
-        }
+        if (r.status === 'fulfilled' && Array.isArray(r.value)) fetched.push(...r.value);
       });
 
       if (fetched.length > 0) {
         const map = new Map();
-        const customPinned = articles.filter(a => a.isCustom);
-        [...customPinned, ...fetched, ...articles.filter(a => !a.id.startsWith('seed-'))].forEach(it => {
+        [...fetched, ...articles.filter(a => !a.id.startsWith('seed-'))].forEach(it => {
           if (it.link && !map.has(it.link)) map.set(it.link, it);
         });
-        articles = Array.from(map.values()).sort((a, b) => new Date(b.pubDate) - new Date(a.pubDate)).slice(0, 220);
+        articles = Array.from(map.values()).sort((a, b) => new Date(b.pubDate) - new Date(a.pubDate)).slice(0, 240);
         saveJSON(getScopedKey(BASE_KEYS.ARTICLES), articles);
-        const nowStr = new Date().toLocaleTimeString('zh-TW', { hour: '2-digit', minute: '2-digit' });
-        localStorage.setItem(getScopedKey(BASE_KEYS.LAST_SYNC), nowStr);
-        setSyncStatus('ok', `已同步 (${okCount}/${activeFeeds.length} · ${nowStr})`);
         if (manual) showToast(`已同步 ${fetched.length} 則最新情報`);
-      } else {
-        setSyncStatus('error', '離線快取模式');
+      } else if (manual) {
+        showToast('目前使用離線快取情報');
       }
 
       if (currentGoogleUser) await pushCloudUserData();
@@ -1202,22 +1549,15 @@
       renderAll();
     }
 
-    /* Direct Google News Search */
     async function runGoogleNewsSearch(rawKeyword) {
       const kw = (rawKeyword || searchInput.value || '').trim();
-      if (!kw) {
-        showToast('請輸入想用 Google 搜尋的新聞關鍵字');
-        searchInput.focus();
-        return;
-      }
+      if (!kw) { searchInput.focus(); return; }
       if (state.isOnlineSearching) return;
 
       state.isOnlineSearching = true;
-      state.onlyBookmarks = false;
-      onlineSearchBtn.disabled = true;
-      onlineSearchBtn.textContent = '⏳ 搜尋中';
-      setSyncStatus('syncing', `Google 新聞搜尋「${kw}」...`);
-      renderShimmerSkeleton(6);
+      state.category = 'all';
+      syncCategoryPillActive();
+      renderShimmerSkeleton(5);
 
       const qEncoded = encodeURIComponent(kw);
       document.getElementById('directGoogleNewsLink').href = `https://www.google.com/search?q=${qEncoded}&tbm=nws`;
@@ -1235,7 +1575,6 @@
         document.getElementById('onlineQueryLabel').textContent = kw;
         document.getElementById('onlineHitCount').textContent = onlineResults.length;
         onlineBanner.classList.add('active');
-        setSyncStatus('ok', `Google 新聞找到 ${onlineResults.length} 筆`);
         showToast(`已抓取 ${onlineResults.length} 則 Google 相關新聞`);
       } catch (e) {
         activeOnlineQuery = kw;
@@ -1243,16 +1582,11 @@
         document.getElementById('onlineQueryLabel').textContent = kw;
         document.getElementById('onlineHitCount').textContent = '0';
         onlineBanner.classList.add('active');
-        setSyncStatus('ok', '請點擊「Google 新聞網頁 ↗」查看');
       }
 
       state.isOnlineSearching = false;
-      onlineSearchBtn.disabled = false;
-      onlineSearchBtn.textContent = '🌐 Google 搜尋';
       renderAll();
     }
-
-    window.runGoogleNewsSearch = runGoogleNewsSearch;
 
     function exitOnlineSearchMode(clearInput = false) {
       activeOnlineQuery = '';
@@ -1262,43 +1596,58 @@
         state.query = '';
         searchInput.value = '';
         clearSearchBtn.classList.remove('visible');
+        googleSearchBtn.classList.remove('visible');
       }
       renderAll();
     }
 
-    function getCategoryMeta(cat) {
-      if (cat === 'cosplay') return { label: '台灣 Cosplay 場次', cls: 'cosplay' };
-      if (cat === 'music') return { label: 'J-POP・演唱會', cls: 'music' };
-      if (cat === 'voice') return { label: '聲優・Vtuber', cls: 'voice' };
-      return { label: '日本動漫', cls: '' };
+    function syncCategoryPillActive() {
+      document.querySelectorAll('#categoryTabs .cat-pill[data-cat]').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.cat === state.category);
+      });
+    }
+
+    function updateTopFilterIndicator() {
+      const hasExtraFilter = state.sourceId !== 'all' || state.month !== 'all';
+      filterBadgeDot.classList.toggle('visible', hasExtraFilter);
+      topFilterBtn.classList.toggle('active', state.drawerOpen || hasExtraFilter);
     }
 
     function renderAll() {
-      bookmarkCountEl.textContent = bookmarks.length;
-      updateFilterButtonBadge();
+      document.getElementById('bookmarkTabCount').textContent = bookmarks.length;
+      updateTopFilterIndicator();
 
-      const basePool = state.onlyBookmarks
+      const basePool = state.category === 'bookmarks'
         ? articles.filter(a => bookmarks.includes(a.id))
         : (activeOnlineQuery ? onlineResults : articles);
 
-      const monthSet = new Set(['2026-12', '2027-01', '2027-02']);
-      basePool.forEach(item => { const mk = getMonthKey(item.pubDate); if (mk) monthSet.add(mk); });
-      const sortedMonths = Array.from(monthSet).sort((a, b) => b.localeCompare(a)).slice(0, 8);
+      // Compute Month Counts (Matches Screenshot 1: 全部月份 180 / 12月 180)
+      const monthCounts = new Map();
+      basePool.forEach(item => {
+        if (!activeOnlineQuery && state.category !== 'all' && state.category !== 'bookmarks' && item.category !== state.category) return;
+        const mk = getMonthKey(item.pubDate);
+        if (mk) monthCounts.set(mk, (monthCounts.get(mk) || 0) + 1);
+      });
+
+      const totalForMonthBar = Array.from(monthCounts.values()).reduce((acc, n) => acc + n, 0);
+      const sortedMonths = Array.from(monthCounts.keys()).sort((a, b) => b.localeCompare(a));
+
       monthFilterBar.innerHTML = [
-        `<span class="strip-label">月份</span>`,
-        `<button class="month-chip ${state.month === 'all' ? 'active' : ''}" data-month="all">全部月份</button>`,
-        ...sortedMonths.map(ym => `<button class="month-chip ${state.month === ym ? 'active' : ''}" data-month="${ym}">${formatMonthLabel(ym)}</button>`)
+        `<span class="month-label">MONTH</span>`,
+        `<button class="month-pill ${state.month === 'all' ? 'active' : ''}" data-month="all">全部月份 ${totalForMonthBar}</button>`,
+        ...sortedMonths.map(ym => `<button class="month-pill ${state.month === ym ? 'active' : ''}" data-month="${ym}">${formatMonthShort(ym)} ${monthCounts.get(ym)}</button>`)
       ].join('');
 
+      // Render Source Filter Pills inside Top-Right Drawer
       const enabledFeeds = feeds.filter(f => f.enabled);
       sourceFilterBar.innerHTML = [
-        `<span class="strip-label">來源</span>`,
-        `<button class="source-chip ${state.sourceId === 'all' ? 'active' : ''}" data-src="all">全部來源 (${enabledFeeds.length})</button>`,
-        ...enabledFeeds.map(f => `<button class="source-chip ${state.sourceId === f.id ? 'active' : ''}" data-src="${f.id}">${escapeHTML(f.name)}</button>`)
+        `<button class="source-pill ${state.sourceId === 'all' ? 'active' : ''}" data-src="all">全部來源 (${enabledFeeds.length})</button>`,
+        ...enabledFeeds.map(f => `<button class="source-pill ${state.sourceId === f.id ? 'active' : ''}" data-src="${f.id}">${escapeHTML(f.name)}</button>`)
       ].join('');
 
+      // Filter Articles
       const filtered = basePool.filter(item => {
-        if (!activeOnlineQuery && state.category !== 'all' && item.category !== state.category) return false;
+        if (!activeOnlineQuery && state.category !== 'all' && state.category !== 'bookmarks' && item.category !== state.category) return false;
         if (!activeOnlineQuery && state.month !== 'all' && getMonthKey(item.pubDate) !== state.month) return false;
         if (!activeOnlineQuery && state.sourceId !== 'all' && item.sourceId !== state.sourceId) return false;
         if (!activeOnlineQuery && state.query) {
@@ -1308,162 +1657,120 @@
         return true;
       });
 
-      resultCountText.textContent = `顯示 ${filtered.length} 則情報（快取 ${articles.length} 則）`;
+      summaryStatsText.textContent = `共 ${filtered.length} 則情報 ・ 已收藏 ${bookmarks.length} 則`;
 
       if (!filtered.length) {
-        const kw = activeOnlineQuery || state.query || '台灣 Cosplay 場次 動漫';
+        const kw = activeOnlineQuery || state.query || '動漫 J-POP Cosplay';
         newsGrid.innerHTML = `
           <div class="empty-state">
-            <h3 style="margin-bottom:8px; color:var(--text);">目前條件下尚無情報</h3>
-            <p style="margin-bottom:12px;">點擊下方按鈕直接使用 Google 搜尋「${escapeHTML(kw)}」相關新聞：</p>
+            <h3 style="margin-bottom:8px; color:#fff;">目前篩選條件下尚無情報</h3>
+            <p style="margin-bottom:14px; font-size:0.84rem;">可切換上方分類或使用 Google 即時搜尋相關報導：</p>
             <div style="display:flex; justify-content:center; gap:8px; flex-wrap:wrap;">
-              <button class="btn btn-google" onclick="runGoogleNewsSearch('${escapeHTML(kw)}')">🌐 站內抓取 Google 新聞</button>
-              <a href="https://www.google.com/search?q=${encodeURIComponent(kw)}&tbm=nws" target="_blank" rel="noopener noreferrer" class="btn btn-primary">前往 Google 新聞 ↗</a>
+              <button class="pill-btn sky" id="emptyGoogleBtn">🌐 站內抓取 Google 新聞</button>
+              <button class="pill-btn" id="emptyResetBtn">重設篩選條件</button>
             </div>
           </div>`;
+        document.getElementById('emptyGoogleBtn')?.addEventListener('click', () => runGoogleNewsSearch(kw));
+        document.getElementById('emptyResetBtn')?.addEventListener('click', () => {
+          state.category = 'all'; state.month = 'all'; state.sourceId = 'all';
+          syncCategoryPillActive(); renderAll();
+        });
         return;
       }
 
-      newsGrid.innerHTML = filtered.map((item, index) => {
+      newsGrid.innerHTML = filtered.map((item, idx) => {
         const isSaved = bookmarks.includes(item.id);
-        const catMeta = getCategoryMeta(item.category);
-        const thumbHTML = item.image
-          ? `<img class="card-thumb" src="${escapeHTML(item.image)}" alt="" loading="lazy" decoding="async" onerror="this.style.display='none'" />`
-          : '';
+        const badge = item.isOnline ? { label: 'Google', cls: 'online' } : getCatBadgeInfo(item.category);
         return `
-          <article class="card ${item.isOnline ? 'is-online-hit' : ''}" style="--i:${index}">
-            ${thumbHTML}
-            <div class="card-body">
-              <div class="card-meta">
-                <div class="badge-group">
-                  ${item.isOnline ? '<span class="badge online">🌐 Google 新聞</span>' : ''}
-                  <span class="badge ${catMeta.cls}">${catMeta.label}</span>
-                </div>
-                <span>${escapeHTML(item.sourceName)} · ${formatRelativeTime(item.pubDate)}</span>
+          <article class="card" style="--i:${idx}">
+            <div class="card-top">
+              <div class="card-source-wrap">
+                <span class="cat-tag ${badge.cls}">${badge.label}</span>
+                <span class="source-name">${escapeHTML(item.sourceName)}</span>
               </div>
-              <h3 class="card-title"><a href="${escapeHTML(item.link)}" target="_blank" rel="noopener noreferrer">${escapeHTML(item.title)}</a></h3>
-              <p class="card-desc">${escapeHTML(item.description)}</p>
-              <div class="card-footer">
-                <div class="card-actions">
-                  <button class="icon-btn ${isSaved ? 'bookmarked' : ''}" data-action="bookmark" data-id="${escapeHTML(item.id)}">${isSaved ? '★ 已收藏' : '☆ 收藏'}</button>
-                  <button class="icon-btn" data-action="summary" data-id="${escapeHTML(item.id)}">✨ 摘要</button>
-                </div>
-                <a class="read-link" href="${escapeHTML(item.link)}" target="_blank" rel="noopener noreferrer">閱讀全文 ↗</a>
+              <span class="card-time">${formatCardDateTime(item.pubDate)}</span>
+            </div>
+            <h3 class="card-title"><a href="${escapeHTML(item.link)}" target="_blank" rel="noopener noreferrer">${escapeHTML(item.title)}</a></h3>
+            <p class="card-desc">${escapeHTML(item.description)}</p>
+            <div class="card-footer">
+              <div class="card-left-actions">
+                <button class="pill-btn ${isSaved ? 'bookmarked' : ''}" data-action="bookmark" data-id="${escapeHTML(item.id)}">${isSaved ? '★ 已收藏' : '☆ 收藏'}</button>
+                <button class="pill-btn sky" data-action="read" data-id="${escapeHTML(item.id)}">閱讀全文</button>
               </div>
+              <a class="pill-btn" href="${escapeHTML(item.link)}" target="_blank" rel="noopener noreferrer">原文 ↗</a>
             </div>
           </article>`;
       }).join('');
     }
 
-    function renderFeedManager() {
+    function renderFeedList() {
+      const catTagMap = { anime: 'ANIME', music: 'JPOP', cosplay: 'COSPLAY', voice: 'VOICE' };
       document.getElementById('feedListContainer').innerHTML = feeds.map(f => `
-        <div class="feed-item">
-          <div class="feed-item-info">
-            <strong>${escapeHTML(f.name)}</strong>
+        <div class="sub-card">
+          <div class="sub-card-info">
+            <strong>[${catTagMap[f.category] || 'NEWS'}] ${escapeHTML(f.name)}</strong>
             <span>${escapeHTML(f.url)}</span>
           </div>
-          <div style="display:flex; gap:5px; flex-shrink:0;">
-            <button class="btn" data-feed-toggle="${f.id}">${f.enabled ? '✅ 啟用' : '⏸ 停用'}</button>
-            <button class="btn" data-feed-del="${f.id}" style="color:#fda4af;">刪除</button>
+          <div class="sub-card-btns">
+            <button class="pill-btn sky" style="padding:5px 12px; font-size:0.76rem;" data-edit-feed="${f.id}">編輯</button>
+            <button class="pill-btn indigo" style="padding:5px 12px; font-size:0.76rem;" data-del-feed="${f.id}">刪除</button>
           </div>
         </div>
       `).join('');
     }
 
-    /* === UI Event Bindings === */
-    toggleFilterBtn.addEventListener('click', () => {
-      state.filterOpen = !state.filterOpen;
-      filterDrawer.classList.toggle('open', state.filterOpen);
-      updateFilterButtonBadge();
+    /* === Event Listeners === */
+    topFilterBtn.addEventListener('click', () => {
+      state.drawerOpen = !state.drawerOpen;
+      filterDrawer.classList.toggle('open', state.drawerOpen);
+      updateTopFilterIndicator();
     });
 
-    document.getElementById('closeFilterDrawerBtn').addEventListener('click', () => {
-      state.filterOpen = false;
+    document.getElementById('closeDrawerBtn').addEventListener('click', () => {
+      state.drawerOpen = false;
       filterDrawer.classList.remove('open');
-      updateFilterButtonBadge();
+      updateTopFilterIndicator();
     });
 
-    document.getElementById('resetAllFiltersBtn').addEventListener('click', () => {
-      state.category = 'all'; state.month = 'all'; state.sourceId = 'all'; state.onlyBookmarks = false;
-      document.getElementById('bookmarkViewBtn').classList.remove('btn-primary');
-      document.querySelectorAll('#categoryTabs .tab').forEach(t => t.classList.toggle('active', t.dataset.cat === 'all'));
+    document.getElementById('resetFiltersBtn').addEventListener('click', () => {
+      state.category = 'all';
+      state.month = 'all';
+      state.sourceId = 'all';
+      syncCategoryPillActive();
       renderAll();
-      showToast('已重設全部篩選條件');
-    });
-
-    const authModal = document.getElementById('authModal');
-    authBtn.addEventListener('click', () => { authModal.classList.add('open'); initAndCheckFirebase(); });
-    document.getElementById('firebaseQuickPill').addEventListener('click', () => { authModal.classList.add('open'); initAndCheckFirebase(); });
-    document.getElementById('closeAuthBtn').addEventListener('click', () => authModal.classList.remove('open'));
-    authModal.addEventListener('click', e => { if (e.target === authModal) authModal.classList.remove('open'); });
-
-    document.getElementById('recheckFirebaseBtn').addEventListener('click', () => {
-      showToast('正在重新檢測 Firebase 連線...');
-      initAndCheckFirebase();
-    });
-
-    document.getElementById('googleSignInBtn').addEventListener('click', async () => {
-      if (!fbAuth) {
-        showToast('請先在 index.html 中填入 FIREBASE_CONFIG');
-        return;
-      }
-      const provider = new GoogleAuthProvider();
-      try {
-        await signInWithPopup(fbAuth, provider);
-        showToast('✨ Google 帳號登入成功');
-      } catch (err) {
-        if (err.code === 'auth/popup-blocked' || err.code === 'auth/operation-not-supported-in-this-environment') {
-          await signInWithRedirect(fbAuth, provider);
-        } else {
-          document.getElementById('diagDetailMsg').textContent = `Google 登入失敗 (${err.code})：請確認 Firebase Console 的 Authentication 已開啟 Google 登入，且網域已加入授權網域。`;
-          showToast(`登入失敗：${err.code}`);
-        }
-      }
-    });
-
-    document.getElementById('googleSignOutBtn').addEventListener('click', async () => {
-      if (!fbAuth) return;
-      await signOut(fbAuth);
-      showToast('已登出 Google 帳號');
-    });
-
-    document.getElementById('forceCloudSyncBtn').addEventListener('click', async () => {
-      renderShimmerSkeleton(6);
-      await reloadAndSyncUserData();
-      showToast('☁️ 已與 Firebase 雲端完成雙向同步');
+      showToast('已重設所有篩選條件');
     });
 
     document.getElementById('categoryTabs').addEventListener('click', e => {
-      const btn = e.target.closest('.tab');
+      const btn = e.target.closest('.cat-pill[data-cat]');
       if (!btn) return;
       if (activeOnlineQuery) exitOnlineSearchMode(false);
-      document.querySelectorAll('#categoryTabs .tab').forEach(t => t.classList.remove('active'));
-      btn.classList.add('active');
       state.category = btn.dataset.cat;
-      state.onlyBookmarks = false;
-      document.getElementById('bookmarkViewBtn').classList.remove('btn-primary');
+      syncCategoryPillActive();
       renderAll();
     });
 
     monthFilterBar.addEventListener('click', e => {
-      const chip = e.target.closest('.month-chip');
-      if (!chip) return;
+      const pill = e.target.closest('.month-pill');
+      if (!pill) return;
       if (activeOnlineQuery) exitOnlineSearchMode(false);
-      state.month = chip.dataset.month;
+      state.month = pill.dataset.month;
       renderAll();
     });
 
     sourceFilterBar.addEventListener('click', e => {
-      const chip = e.target.closest('.source-chip');
-      if (!chip) return;
+      const pill = e.target.closest('.source-pill');
+      if (!pill) return;
       if (activeOnlineQuery) exitOnlineSearchMode(false);
-      state.sourceId = chip.dataset.src;
+      state.sourceId = pill.dataset.src;
       renderAll();
     });
 
     searchInput.addEventListener('input', e => {
       state.query = e.target.value.trim();
-      clearSearchBtn.classList.toggle('visible', state.query.length > 0);
+      const hasText = state.query.length > 0;
+      clearSearchBtn.classList.toggle('visible', hasText);
+      googleSearchBtn.classList.toggle('visible', hasText);
       if (activeOnlineQuery && state.query !== activeOnlineQuery) exitOnlineSearchMode(false);
       else renderAll();
     });
@@ -1472,30 +1779,24 @@
       if (e.key === 'Enter') { e.preventDefault(); runGoogleNewsSearch(searchInput.value); }
     });
 
-    onlineSearchBtn.addEventListener('click', () => runGoogleNewsSearch(searchInput.value));
+    googleSearchBtn.addEventListener('click', () => runGoogleNewsSearch(searchInput.value));
     clearSearchBtn.addEventListener('click', () => { exitOnlineSearchMode(true); searchInput.focus(); });
     document.getElementById('exitOnlineSearchBtn').addEventListener('click', () => exitOnlineSearchMode(true));
 
     document.getElementById('subscribeOnlineQueryBtn').addEventListener('click', async () => {
       if (!activeOnlineQuery) return;
       const rssUrl = `https://news.google.com/rss/search?q=${encodeURIComponent(activeOnlineQuery)}&hl=zh-TW&gl=TW&ceid=TW:zh-Hant`;
-      if (feeds.some(f => f.url === rssUrl)) { showToast('已在長期訂閱中'); return; }
-      feeds.unshift({ id: 'custom-' + Date.now(), name: `Google：${activeOnlineQuery}`, category: inferCategory(activeOnlineQuery, 'anime'), url: rssUrl, enabled: true });
+      if (feeds.some(f => f.url === rssUrl)) { showToast('已在訂閱來源中'); return; }
+      feeds.unshift({ id: 'custom-' + Date.now(), name: activeOnlineQuery, category: inferCategory(activeOnlineQuery, 'anime'), url: rssUrl, enabled: true });
       saveJSON(getScopedKey(BASE_KEYS.FEEDS), feeds);
       await pushCloudUserData();
       renderAll();
-      showToast(`已儲存「${activeOnlineQuery}」至長期訂閱`);
-    });
-
-    document.getElementById('bookmarkViewBtn').addEventListener('click', e => {
-      if (activeOnlineQuery) exitOnlineSearchMode(false);
-      state.onlyBookmarks = !state.onlyBookmarks;
-      e.currentTarget.classList.toggle('btn-primary', state.onlyBookmarks);
-      renderAll();
+      showToast(`已新增「${activeOnlineQuery}」至訂閱來源`);
     });
 
     document.getElementById('syncBtn').addEventListener('click', () => syncAllFeeds(true));
 
+    // Card Actions (Bookmark & Reader Modal)
     newsGrid.addEventListener('click', async e => {
       const btn = e.target.closest('[data-action]');
       if (!btn) return;
@@ -1506,146 +1807,168 @@
 
       if (btn.dataset.action === 'bookmark') {
         const idx = bookmarks.indexOf(id);
-        if (idx >= 0) { bookmarks.splice(idx, 1); showToast('已從收藏移除'); }
-        else { bookmarks.push(id); showToast('★ 已加入我的收藏'); }
+        if (idx >= 0) {
+          bookmarks.splice(idx, 1);
+          showToast('已從收藏移除');
+        } else {
+          bookmarks.push(id);
+          showToast(prefs.offlineBookmark ? '★ 已收藏並離線快取' : '★ 已加入收藏');
+        }
         saveJSON(getScopedKey(BASE_KEYS.BOOKMARKS), bookmarks);
         await pushCloudUserData();
         renderAll();
-      } else if (btn.dataset.action === 'summary') {
-        document.getElementById('summaryModalTitle').textContent = art.title;
-        document.getElementById('summaryModalBody').textContent = `【情報分類】${getCategoryMeta(art.category).label}（${art.sourceName}）\n【發布時間】${new Date(art.pubDate).toLocaleString('zh-TW')}\n────────────────────\n${art.description}`;
-        document.getElementById('summaryOriginalLink').href = art.link;
-        document.getElementById('summaryModal').classList.add('open');
+      } else if (btn.dataset.action === 'read') {
+        document.getElementById('readerTitle').textContent = art.title;
+        document.getElementById('readerMeta').textContent = `${art.sourceName} ・ ${formatCardDateTime(art.pubDate)}`;
+        document.getElementById('readerBody').textContent = art.description;
+        document.getElementById('readerOriginalLink').href = art.link;
+        document.getElementById('readerModal').classList.add('open');
       }
     });
 
-    const settingsModal = document.getElementById('settingsModal');
-    document.getElementById('settingsBtn').addEventListener('click', () => {
-      document.getElementById('pubDate').value = new Date().toISOString().slice(0, 7);
-      renderFeedManager();
-      settingsModal.classList.add('open');
+    const readerModal = document.getElementById('readerModal');
+    document.getElementById('closeReaderBtn').addEventListener('click', () => readerModal.classList.remove('open'));
+    readerModal.addEventListener('click', e => { if (e.target === readerModal) readerModal.classList.remove('open'); });
+    document.getElementById('copyReaderBtn').addEventListener('click', () => {
+      navigator.clipboard?.writeText(document.getElementById('readerBody').textContent);
+      showToast('📋 已複製內文');
     });
+
+    // Settings & Subscription Modal
+    const settingsModal = document.getElementById('settingsModal');
+    function openSettingsModal() {
+      renderFeedList();
+      settingsModal.classList.add('open');
+    }
+    document.getElementById('settingsBtn').addEventListener('click', openSettingsModal);
+    document.getElementById('authPillBtn').addEventListener('click', openSettingsModal);
     document.getElementById('closeSettingsBtn').addEventListener('click', () => settingsModal.classList.remove('open'));
     settingsModal.addEventListener('click', e => { if (e.target === settingsModal) settingsModal.classList.remove('open'); });
 
-    document.querySelectorAll('[data-modal-tab]').forEach(tabBtn => {
-      tabBtn.addEventListener('click', () => {
-        document.querySelectorAll('[data-modal-tab]').forEach(b => b.classList.remove('active'));
-        tabBtn.classList.add('active');
-        const target = tabBtn.dataset.modalTab;
-        document.getElementById('publishPanel').style.display = target === 'publishPanel' ? 'block' : 'none';
-        document.getElementById('feedsPanel').style.display = target === 'feedsPanel' ? 'block' : 'none';
-      });
+    document.getElementById('cloudSyncModalBtn').addEventListener('click', async () => {
+      await reloadAndSyncUserData();
+      await syncAllFeeds(true);
+      showToast('☁️ 雲端設定與情報已同步');
     });
 
-    document.getElementById('publishPostBtn').addEventListener('click', async () => {
-      const title = document.getElementById('pubTitle').value.trim();
-      if (!title) { showToast('請輸入要發布的情報標題'); return; }
-      const category = document.getElementById('pubCat').value;
-      const ym = document.getElementById('pubDate').value || new Date().toISOString().slice(0, 7);
-      const sourceName = document.getElementById('pubSource').value.trim() || '站長速報';
-      const link = document.getElementById('pubLink').value.trim() || window.location.href;
-      const description = document.getElementById('pubDesc').value.trim() || '點擊查看詳細場次與活動情報。';
+    document.getElementById('modalGoogleAuthBtn').addEventListener('click', async () => {
+      if (!fbAuth) {
+        showToast('請先在 index.html 內嵌 FIREBASE_CONFIG');
+        return;
+      }
+      if (currentGoogleUser) {
+        await signOut(fbAuth);
+        showToast('已登出 Google 帳號');
+        return;
+      }
+      const provider = new GoogleAuthProvider();
+      try {
+        await signInWithPopup(fbAuth, provider);
+        showToast('✨ Google 帳號登入成功');
+      } catch (err) {
+        if (err.code === 'auth/popup-blocked' || err.code === 'auth/operation-not-supported-in-this-environment') {
+          await signInWithRedirect(fbAuth, provider);
+        } else {
+          showToast(`登入失敗：${err.code}`);
+        }
+      }
+    });
 
-      articles.unshift({ id: 'custom-post-' + Date.now(), title, link, pubDate: `${ym}-15T10:00:00.000Z`, sourceId: 'custom-admin', sourceName, category, description, image: '', isCustom: true });
-      saveJSON(getScopedKey(BASE_KEYS.ARTICLES), articles);
+    // App Preferences Auto-Save & Sync
+    async function savePrefsAndSync() {
+      prefs.appTitle = document.getElementById('prefAppTitle').value.trim() || '新聞';
+      prefs.toolName = document.getElementById('prefToolName').value.trim() || 'ACG倒數';
+      prefs.defaultTab = document.getElementById('prefDefaultTab').value;
+      prefs.fontSize = document.getElementById('prefFontSize').value;
+      saveJSON(getScopedKey(BASE_KEYS.PREFS), prefs);
+      applyPrefsToUI();
       await pushCloudUserData();
-      document.getElementById('pubTitle').value = '';
-      document.getElementById('pubLink').value = '';
-      document.getElementById('pubDesc').value = '';
-      settingsModal.classList.remove('open');
+      showToast('✨ 已儲存 App 偏好設定');
+    }
+
+    ['prefAppTitle', 'prefToolName', 'prefDefaultTab', 'prefFontSize'].forEach(id => {
+      document.getElementById(id).addEventListener('change', savePrefsAndSync);
+    });
+
+    document.getElementById('prefOfflineToggle').addEventListener('click', async () => {
+      prefs.offlineBookmark = !prefs.offlineBookmark;
+      saveJSON(getScopedKey(BASE_KEYS.PREFS), prefs);
+      applyPrefsToUI();
+      await pushCloudUserData();
+      showToast(prefs.offlineBookmark ? '已開啟收藏自動離線下載' : '已關閉收藏自動離線下載');
+    });
+
+    // Add / Edit / Delete RSS Subscriptions
+    document.getElementById('addFeedBtn').addEventListener('click', async () => {
+      const editId = document.getElementById('editingFeedId').value;
+      const category = document.getElementById('newFeedCat').value;
+      const name = document.getElementById('newFeedName').value.trim();
+      const rawUrl = document.getElementById('newFeedUrl').value.trim();
+      if (!rawUrl) { showToast('請輸入 RSS 網址或關鍵字'); return; }
+
+      const isUrl = /^https?:\/\//i.test(rawUrl);
+      const finalUrl = isUrl ? rawUrl : `https://news.google.com/rss/search?q=${encodeURIComponent(rawUrl)}&hl=zh-TW&gl=TW&ceid=TW:zh-Hant`;
+      const finalName = name || (isUrl ? '自訂訂閱' : rawUrl);
+
+      if (editId) {
+        const target = feeds.find(x => x.id === editId);
+        if (target) { target.category = category; target.name = finalName; target.url = finalUrl; }
+        document.getElementById('editingFeedId').value = '';
+        document.getElementById('addFeedBtn').textContent = '＋ 新增訂閱來源';
+        showToast('✨ 已更新訂閱來源');
+      } else {
+        feeds.unshift({ id: 'custom-' + Date.now(), name: finalName, category, url: finalUrl, enabled: true });
+        showToast('✨ 已新增訂閱來源');
+      }
+
+      document.getElementById('newFeedName').value = '';
+      document.getElementById('newFeedUrl').value = '';
+      saveJSON(getScopedKey(BASE_KEYS.FEEDS), feeds);
+      await pushCloudUserData();
+      renderFeedList();
       renderAll();
-      showToast('✨ 已儲存並發布至速報列表');
+      syncAllFeeds(false);
     });
 
     document.getElementById('feedListContainer').addEventListener('click', async e => {
-      const toggleId = e.target.dataset.feedToggle;
-      const delId = e.target.dataset.feedDel;
-      if (toggleId) {
-        const f = feeds.find(x => x.id === toggleId);
-        if (f) f.enabled = !f.enabled;
-        saveJSON(getScopedKey(BASE_KEYS.FEEDS), feeds);
-        await pushCloudUserData();
-        renderFeedManager(); renderAll();
-        showToast('已儲存來源狀態設定');
+      const editId = e.target.dataset.editFeed;
+      const delId = e.target.dataset.delFeed;
+      if (editId) {
+        const f = feeds.find(x => x.id === editId);
+        if (!f) return;
+        document.getElementById('editingFeedId').value = f.id;
+        document.getElementById('newFeedCat').value = f.category;
+        document.getElementById('newFeedName').value = f.name;
+        document.getElementById('newFeedUrl').value = f.url;
+        document.getElementById('addFeedBtn').textContent = '💾 儲存編輯內容';
+        document.getElementById('newFeedName').focus();
       }
       if (delId) {
         feeds = feeds.filter(x => x.id !== delId);
         saveJSON(getScopedKey(BASE_KEYS.FEEDS), feeds);
         await pushCloudUserData();
-        renderFeedManager(); renderAll();
-        showToast('已刪除該訂閱來源');
+        renderFeedList();
+        renderAll();
+        showToast('已刪除訂閱來源');
       }
-    });
-
-    document.getElementById('addFeedBtn').addEventListener('click', async () => {
-      const nameInput = document.getElementById('newFeedName').value.trim();
-      const rawUrlOrKw = document.getElementById('newFeedUrl').value.trim();
-      const category = document.getElementById('newFeedCat').value;
-      if (!rawUrlOrKw) { showToast('請輸入 RSS 網址或關鍵字'); return; }
-      const isUrl = /^https?:\/\//i.test(rawUrlOrKw);
-      const finalUrl = isUrl ? rawUrlOrKw : `https://news.google.com/rss/search?q=${encodeURIComponent(rawUrlOrKw)}&hl=zh-TW&gl=TW&ceid=TW:zh-Hant`;
-      feeds.push({ id: 'custom-' + Date.now(), name: nameInput || (isUrl ? '自訂 RSS' : `Google：${rawUrlOrKw}`), category, url: finalUrl, enabled: true });
-      saveJSON(getScopedKey(BASE_KEYS.FEEDS), feeds);
-      await pushCloudUserData();
-      document.getElementById('newFeedName').value = '';
-      document.getElementById('newFeedUrl').value = '';
-      renderFeedManager();
-      showToast('✨ 已儲存新來源並開始同步');
-      syncAllFeeds(false);
     });
 
     document.getElementById('resetFeedsBtn').addEventListener('click', async () => {
       feeds = JSON.parse(JSON.stringify(DEFAULT_FEEDS));
       saveJSON(getScopedKey(BASE_KEYS.FEEDS), feeds);
       await pushCloudUserData();
-      renderFeedManager();
-      showToast('已還原預設情報來源');
+      renderFeedList();
+      showToast('已恢復預設訂閱來源');
       syncAllFeeds(true);
     });
 
-    document.getElementById('exportDataBtn').addEventListener('click', () => {
-      const blob = new Blob([JSON.stringify({ feeds, bookmarks, articles: articles.filter(a => a.isCustom) }, null, 2)], { type: 'application/json' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = `news-sokuhou-backup-${new Date().toISOString().slice(0, 10)}.json`;
-      a.click();
-      showToast('已匯出本機備份檔');
-    });
-
-    document.getElementById('importDataBtn').addEventListener('click', () => document.getElementById('importFileInput').click());
-    document.getElementById('importFileInput').addEventListener('change', e => {
-      const file = e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = async ev => {
-        try {
-          const data = JSON.parse(ev.target.result);
-          if (Array.isArray(data.feeds)) feeds = data.feeds;
-          if (Array.isArray(data.bookmarks)) bookmarks = data.bookmarks;
-          saveJSON(getScopedKey(BASE_KEYS.FEEDS), feeds);
-          saveJSON(getScopedKey(BASE_KEYS.BOOKMARKS), bookmarks);
-          await pushCloudUserData();
-          renderFeedManager(); renderAll();
-          showToast('✨ 已匯入並儲存備份');
-        } catch (err) { showToast('檔案格式錯誤'); }
-      };
-      reader.readAsText(file);
-    });
-
-    const summaryModal = document.getElementById('summaryModal');
-    document.getElementById('closeSummaryBtn').addEventListener('click', () => summaryModal.classList.remove('open'));
-    summaryModal.addEventListener('click', e => { if (e.target === summaryModal) summaryModal.classList.remove('open'); });
-    document.getElementById('copySummaryBtn').addEventListener('click', () => {
-      navigator.clipboard?.writeText(document.getElementById('summaryModalBody').textContent);
-      showToast('📋 已複製內容');
-    });
-
-    // Boot with brief Shimmer Skeleton then render
-    renderShimmerSkeleton(6);
+    // Boot
+    applyPrefsToUI();
+    syncCategoryPillActive();
+    renderShimmerSkeleton(5);
     requestAnimationFrame(() => {
       renderAll();
-      initAndCheckFirebase();
+      initFirebase();
       syncAllFeeds(false);
     });
     setInterval(() => { if (!document.hidden) syncAllFeeds(false); }, 15 * 60 * 1000);
