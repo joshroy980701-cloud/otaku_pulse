@@ -8,9 +8,9 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="新聞速報" />
-  <link rel="manifest" href="./manifest.json?v=6" />
-  <link rel="icon" href="./icon-512.png?v=6" type="image/png" />
-  <link rel="apple-touch-icon" href="./icon-512.png?v=6" />
+  <link rel="manifest" href="./manifest.json?v=7" />
+  <link rel="icon" href="./icon-512.png?v=7" type="image/png" />
+  <link rel="apple-touch-icon" href="./icon-512.png?v=7" />
 
   <!-- Google Fonts: Plus Jakarta Sans + Noto Sans TC -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -21,19 +21,19 @@
     :root {
       --bg: #07090e;
       --bg-deep: #0b0e16;
-      --glass-bg: linear-gradient(145deg, rgba(28, 34, 54, 0.72), rgba(15, 19, 32, 0.62));
-      --glass-bg-strong: linear-gradient(145deg, rgba(32, 39, 62, 0.84), rgba(16, 20, 35, 0.78));
+      --glass-bg: linear-gradient(145deg, rgba(28, 34, 54, 0.74), rgba(15, 19, 32, 0.64));
+      --glass-bg-strong: linear-gradient(145deg, rgba(32, 39, 62, 0.86), rgba(16, 20, 35, 0.8));
       --glass-border: rgba(244, 114, 182, 0.24);
-      --glass-border-hover: rgba(244, 114, 182, 0.48);
+      --glass-border-hover: rgba(244, 114, 182, 0.5);
       --glass-shadow:
         inset 0 1px 0 0 rgba(255, 255, 255, 0.24),
         inset 0 0 0 1px rgba(255, 255, 255, 0.06),
         0 12px 32px -8px rgba(236, 72, 153, 0.2),
         0 4px 16px -2px rgba(139, 92, 246, 0.14);
       --glass-shadow-hover:
-        inset 0 1px 0 0 rgba(255, 255, 255, 0.32),
+        inset 0 1px 0 0 rgba(255, 255, 255, 0.34),
         inset 0 0 0 1px rgba(255, 255, 255, 0.1),
-        0 18px 40px -6px rgba(236, 72, 153, 0.3),
+        0 18px 40px -6px rgba(236, 72, 153, 0.32),
         0 6px 22px -2px rgba(99, 102, 241, 0.22);
       --text: #f1f5f9;
       --muted: #94a3b8;
@@ -46,6 +46,7 @@
       --danger: #ef4444;
       --radius: 18px;
       --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+      --ease-120hz: cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     * {
@@ -55,10 +56,17 @@
       -webkit-tap-highlight-color: transparent;
     }
 
+    html {
+      scroll-behavior: smooth;
+      overflow-x: hidden;
+      width: 100%;
+    }
+
     body {
       font-family: "Plus Jakarta Sans", "Noto Sans TC", -apple-system, BlinkMacSystemFont, "PingFang TC", "Microsoft JhengHei", sans-serif;
       font-feature-settings: "palt" 1;
       -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeSpeed;
       background-color: var(--bg);
       background-image:
         radial-gradient(circle at 12% -5%, rgba(99, 102, 241, 0.22) 0%, transparent 45%),
@@ -67,7 +75,9 @@
       background-attachment: fixed;
       color: var(--text);
       line-height: 1.62;
-      min-height: 100vh;
+      min-height: 100dvh;
+      width: 100%;
+      overflow-x: hidden;
     }
 
     a { color: inherit; text-decoration: none; }
@@ -82,8 +92,7 @@
       text-wrap: balance;
     }
 
-    /* === Spring Tactile Feedback === */
-    .spring-press,
+    /* === 90Hz / 120Hz GPU Compositing & Spring Tactile Feedback === */
     button,
     .btn,
     .tab,
@@ -91,12 +100,13 @@
     .source-chip,
     .icon-btn,
     .card {
+      transform: translate3d(0, 0, 0);
+      backface-visibility: hidden;
       transition:
-        transform 0.4s var(--spring),
-        box-shadow 0.28s ease,
-        border-color 0.28s ease,
-        background 0.28s ease,
-        filter 0.25s ease;
+        transform 0.36s var(--spring),
+        box-shadow 0.24s var(--ease-120hz),
+        border-color 0.24s var(--ease-120hz),
+        background 0.24s var(--ease-120hz);
     }
 
     button:active:not(:disabled),
@@ -106,8 +116,8 @@
     .source-chip:active,
     .icon-btn:active,
     .card:active {
-      transform: scale(0.96) !important;
-      transition-duration: 0.1s;
+      transform: translate3d(0, 0, 0) scale(0.96) !important;
+      transition-duration: 0.08s;
     }
 
     /* === Floating Frosted Glass Header === */
@@ -116,10 +126,11 @@
       top: 0;
       z-index: 40;
       padding: max(10px, env(safe-area-inset-top)) 14px 6px;
+      will-change: transform;
     }
 
     header.floating-nav {
-      max-width: 1200px;
+      max-width: 1220px;
       margin: 0 auto;
       padding: 12px 16px;
       border-radius: 20px;
@@ -139,6 +150,7 @@
       display: flex;
       align-items: center;
       gap: 11px;
+      min-width: 0;
     }
 
     .brand-logo {
@@ -222,6 +234,18 @@
       box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 6px 18px -4px rgba(236, 72, 153, 0.48);
     }
 
+    .btn-auth {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.22), rgba(6, 182, 212, 0.22));
+      border-color: rgba(52, 211, 153, 0.45);
+      color: #d1fae5;
+    }
+
+    .btn-auth.logged-in {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.32), rgba(99, 102, 241, 0.28));
+      border-color: rgba(110, 231, 183, 0.65);
+      color: #ffffff;
+    }
+
     .btn-online {
       background: linear-gradient(135deg, #06b6d4, #3b82f6);
       border-color: rgba(255, 255, 255, 0.25);
@@ -232,9 +256,9 @@
 
     /* === Main Container === */
     .container {
-      max-width: 1200px;
+      max-width: 1220px;
       margin: 0 auto;
-      padding: 10px 14px 36px;
+      padding: 10px 14px calc(44px + env(safe-area-inset-bottom));
     }
 
     /* === Toolbar & Double-Layer Glass Filter Bars === */
@@ -254,7 +278,7 @@
 
     .search-box {
       flex: 1;
-      min-width: 240px;
+      min-width: min(100%, 240px);
       display: flex;
       align-items: center;
       background: var(--glass-bg);
@@ -326,7 +350,7 @@
       50% { opacity: 0.45; transform: scale(0.82); }
     }
 
-    /* Glass Filter Strips (Category Tabs, Month Filter Bar, Source Chips) */
+    /* Glass Filter Strips */
     .glass-strip {
       display: flex;
       align-items: center;
@@ -429,10 +453,10 @@
       color: var(--muted);
     }
 
-    /* === News Grid & Double-Layer Frosted Glass Cards === */
+    /* === News Grid & 120Hz GPU-Accelerated Glass Cards === */
     .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(335px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
       gap: 16px;
     }
 
@@ -447,10 +471,12 @@
       display: flex;
       flex-direction: column;
       position: relative;
+      contain: layout style paint;
+      will-change: transform, opacity;
     }
 
     .card:hover {
-      transform: translateY(-3px);
+      transform: translate3d(0, -3px, 0);
       border-color: var(--glass-border-hover);
       box-shadow: var(--glass-shadow-hover);
     }
@@ -459,24 +485,22 @@
       border-color: rgba(34, 211, 238, 0.5);
     }
 
-    /* Waterfall Staggered Entrance */
-    @keyframes magCascadeIn {
+    /* 120Hz Pure GPU Waterfall Staggered Entrance (No expensive filter blur) */
+    @keyframes magCascadeIn120 {
       0% {
         opacity: 0;
-        transform: translateY(20px) scale(0.97);
-        filter: blur(4px);
+        transform: translate3d(0, 18px, 0) scale(0.975);
       }
       100% {
         opacity: 1;
-        transform: translateY(0) scale(1);
-        filter: blur(0);
+        transform: translate3d(0, 0, 0) scale(1);
       }
     }
 
     .card.mag-cascade {
       opacity: 0;
-      animation: magCascadeIn 0.52s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-      animation-delay: calc(var(--stagger, 0) * 55ms);
+      animation: magCascadeIn120 0.44s var(--ease-120hz) forwards;
+      animation-delay: calc(var(--stagger, 0) * 42ms);
     }
 
     .card-thumb {
@@ -615,21 +639,23 @@
 
     /* === Shimmer Skeleton Screen === */
     @keyframes shimmerWave {
-      0% { background-position: -200% 0; }
-      100% { background-position: 200% 0; }
+      0% { transform: translate3d(-100%, 0, 0); }
+      100% { transform: translate3d(100%, 0, 0); }
     }
 
     .skeleton-shimmer {
-      background: linear-gradient(
-        110deg,
-        rgba(255, 255, 255, 0.04) 25%,
-        rgba(244, 114, 182, 0.16) 37%,
-        rgba(255, 255, 255, 0.2) 45%,
-        rgba(255, 255, 255, 0.04) 63%
-      );
-      background-size: 200% 100%;
-      animation: shimmerWave 1.5s ease-in-out infinite;
+      position: relative;
+      overflow: hidden;
+      background: rgba(255, 255, 255, 0.05);
       border-radius: 10px;
+    }
+    .skeleton-shimmer::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, transparent, rgba(244, 114, 182, 0.18), rgba(255, 255, 255, 0.2), transparent);
+      animation: shimmerWave 1.25s var(--ease-120hz) infinite;
+      will-change: transform;
     }
 
     .skeleton-card {
@@ -671,6 +697,7 @@
       align-items: center;
       justify-content: center;
       padding: 16px;
+      overscroll-behavior: contain;
     }
     .modal-backdrop.open { display: flex; }
 
@@ -683,9 +710,9 @@
       border-radius: 22px;
       width: 100%;
       max-width: 640px;
-      max-height: 86vh;
+      max-height: 86dvh;
       overflow-y: auto;
-      padding: 20px;
+      padding: 20px 20px calc(20px + env(safe-area-inset-bottom));
     }
 
     .modal-header {
@@ -702,6 +729,7 @@
       display: flex;
       gap: 8px;
       margin-bottom: 14px;
+      flex-wrap: wrap;
     }
 
     .feed-item {
@@ -762,6 +790,18 @@
       border-color: var(--berry-soft);
     }
 
+    .sync-code-box {
+      width: 100%;
+      background: rgba(7, 9, 14, 0.8);
+      border: 1px solid rgba(244, 114, 182, 0.35);
+      color: #fbcfe8;
+      padding: 10px;
+      border-radius: 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.78rem;
+      word-break: break-all;
+    }
+
     .summary-box {
       background: rgba(11, 14, 22, 0.55);
       border: 1px solid rgba(255, 255, 255, 0.1);
@@ -787,25 +827,26 @@
       font-size: 0.84rem;
       font-weight: 700;
       color: #fff;
-      background: linear-gradient(135deg, rgba(34, 38, 62, 0.88), rgba(20, 23, 38, 0.85));
+      background: linear-gradient(135deg, rgba(34, 38, 62, 0.9), rgba(20, 23, 38, 0.86));
       backdrop-filter: blur(22px) saturate(200%);
       -webkit-backdrop-filter: blur(22px) saturate(200%);
-      border: 1px solid rgba(244, 114, 182, 0.45);
+      border: 1px solid rgba(244, 114, 182, 0.48);
       box-shadow:
         inset 0 1px 0 0 rgba(255, 255, 255, 0.3),
         0 14px 32px -4px rgba(236, 72, 153, 0.36),
         0 4px 16px rgba(0, 0, 0, 0.48);
       opacity: 0;
       pointer-events: none;
-      transform: translateX(-50%) translateY(-28px) scale(0.92);
+      will-change: transform, opacity;
+      transform: translate3d(-50%, -28px, 0) scale(0.92);
       transition:
-        opacity 0.28s ease,
-        transform 0.46s var(--spring);
+        opacity 0.24s ease,
+        transform 0.42s var(--spring);
     }
 
     .top-toast.show {
       opacity: 1;
-      transform: translateX(-50%) translateY(0) scale(1);
+      transform: translate3d(-50%, 0, 0) scale(1);
     }
 
     .top-toast-dot {
@@ -817,7 +858,7 @@
       flex-shrink: 0;
     }
 
-    @media (max-width: 640px) {
+    @media (max-width: 680px) {
       .grid { grid-template-columns: 1fr; }
       .nav-wrap { padding: max(8px, env(safe-area-inset-top)) 10px 4px; }
       header.floating-nav { padding: 11px 13px; border-radius: 18px; }
@@ -828,6 +869,7 @@
         gap: 7px;
       }
       .header-actions .btn { width: 100%; padding: 7px 8px; font-size: 0.79rem; }
+      .header-actions .btn-auth { grid-column: 1 / -1; }
       .search-row { flex-direction: column; align-items: stretch; }
       .search-box, .sync-status { width: 100%; }
     }
@@ -846,7 +888,7 @@
     <header class="floating-nav">
       <div class="brand">
         <div class="brand-logo">
-          <img src="./icon-512.png?v=6" alt="新聞速報" onerror="this.style.display='none'; this.parentElement.textContent='速報';" />
+          <img src="./icon-512.png?v=7" alt="新聞速報" onerror="this.style.display='none'; this.parentElement.textContent='速報';" />
         </div>
         <div class="brand-title">
           <h1>新聞速報</h1>
@@ -859,6 +901,7 @@
         <button id="bookmarkViewBtn" class="btn">★ 我的收藏 (<span id="bookmarkCount">0</span>)</button>
         <button id="syncBtn" class="btn btn-primary">↻ 立即同步</button>
         <button id="settingsBtn" class="btn">⚙️ 後台／來源管理</button>
+        <button id="authBtn" class="btn btn-auth">👤 登入帳號</button>
       </div>
     </header>
   </div>
@@ -906,11 +949,58 @@
 
     <div class="stats-bar">
       <span id="resultCountText">載入情報中...</span>
-      <span>💡 按 <strong>Enter</strong> 或點 <strong>🌐 線上搜尋</strong> 可全網檢索</span>
+      <span>💡 支援 <strong>90/120Hz</strong> 高更新率顯示 · 登入帳號可跨裝置同步收藏與設定</span>
     </div>
 
     <section class="grid" id="newsGrid"></section>
   </main>
+
+  <!-- Account Login & Cross-Device Sync Modal -->
+  <div class="modal-backdrop" id="authModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>👤 帳號登入與跨裝置資料同步</h2>
+        <button class="btn" id="closeAuthBtn">✕ 關閉</button>
+      </div>
+
+      <!-- Logged Out View -->
+      <div id="authLoggedOutView">
+        <p style="font-size:0.84rem; color:var(--muted); margin-bottom:12px;">
+          登入帳號後，系統會自動為你的帳號獨立保存「我的收藏」、「自訂 RSS 訂閱」、「發布速報」與「倒數活動」，並可透過同步代碼在電腦與手機間一鍵同步：
+        </p>
+        <form id="loginForm" class="form-grid">
+          <input id="loginUsername" type="text" required placeholder="輸入帳號名稱或 Email（例：user@example.com）" />
+          <input id="loginPassword" type="password" required placeholder="輸入登入密碼（至少 4 碼）" />
+          <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:4px;">
+            <button type="submit" class="btn btn-berry">✨ 登入 / 建立帳號</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Logged In View -->
+      <div id="authLoggedInView" style="display:none;">
+        <div class="feed-item" style="border-color:rgba(52,211,153,0.45); background:rgba(16,185,129,0.1);">
+          <div class="feed-item-info">
+            <strong id="loggedUserDisplay">已登入帳號</strong>
+            <span id="loggedUserStats">已綁定本機雲端空間</span>
+          </div>
+          <button id="logoutBtn" class="btn" style="color:#fda4af;">登出帳號</button>
+        </div>
+
+        <div class="form-grid" style="margin-top:14px;">
+          <p style="font-size:0.82rem; color:#fbcfe8; font-weight:700;">📲 電腦 ⇄ 手機 跨裝置一鍵同步代碼</p>
+          <p style="font-size:0.78rem; color:var(--muted);">
+            點擊下方「產生同步代碼」並複製，貼到另一台裝置（電腦或手機）的同步框中即可完整同步帳號設定與收藏：
+          </p>
+          <textarea id="syncCodeArea" class="sync-code-box" rows="3" placeholder="點擊「產生最新同步代碼」或在此貼上另一台裝置的代碼..."></textarea>
+          <div class="form-row">
+            <button type="button" id="genSyncCodeBtn" class="btn btn-primary">📤 產生並複製同步代碼</button>
+            <button type="button" id="applySyncCodeBtn" class="btn btn-berry">📥 匯入同步代碼合併</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <!-- Admin / Publish & RSS Management Modal -->
   <div class="modal-backdrop" id="settingsModal">
@@ -953,7 +1043,7 @@
       <!-- Panel 2: RSS Feeds -->
       <div id="feedsPanel" style="display:none;">
         <p style="font-size:0.82rem; color:var(--muted); margin-bottom:10px;">
-          管理自動同步的 RSS 情報源，變更會即時儲存於本機：
+          管理自動同步的 RSS 情報源，變更會即時儲存於目前帳號：
         </p>
         <div id="feedListContainer"></div>
 
@@ -997,7 +1087,17 @@
   </div>
 
   <script>
-    const STORAGE_KEYS = {
+    const AUTH_KEY = 'news_sokuhou_current_user_v1';
+    const USERS_DB_KEY = 'news_sokuhou_users_db_v1';
+
+    let currentUser = loadJSON(AUTH_KEY, null);
+
+    function getScopedKey(base) {
+      const uid = currentUser && currentUser.username ? currentUser.username.toLowerCase() : 'guest';
+      return `${base}_${uid}`;
+    }
+
+    const BASE_KEYS = {
       FEEDS: 'news_sokuhou_feeds_v4',
       ARTICLES: 'news_sokuhou_articles_v4',
       BOOKMARKS: 'news_sokuhou_bookmarks_v4',
@@ -1085,9 +1185,9 @@
       }
     ];
 
-    let feeds = loadJSON(STORAGE_KEYS.FEEDS, DEFAULT_FEEDS);
-    let articles = loadJSON(STORAGE_KEYS.ARTICLES, SEED_ARTICLES);
-    let bookmarks = loadJSON(STORAGE_KEYS.BOOKMARKS, []);
+    let feeds = loadJSON(getScopedKey(BASE_KEYS.FEEDS), DEFAULT_FEEDS);
+    let articles = loadJSON(getScopedKey(BASE_KEYS.ARTICLES), SEED_ARTICLES);
+    let bookmarks = loadJSON(getScopedKey(BASE_KEYS.BOOKMARKS), []);
     let onlineResults = [];
     let activeOnlineQuery = '';
 
@@ -1114,6 +1214,7 @@
     const bookmarkCountEl = document.getElementById('bookmarkCount');
     const monthFilterBar = document.getElementById('monthFilterBar');
     const sourceFilterBar = document.getElementById('sourceFilterBar');
+    const authBtn = document.getElementById('authBtn');
 
     function loadJSON(key, fallback) {
       try {
@@ -1132,6 +1233,30 @@
       }
     }
 
+    function reloadScopedData() {
+      feeds = loadJSON(getScopedKey(BASE_KEYS.FEEDS), JSON.parse(JSON.stringify(DEFAULT_FEEDS)));
+      articles = loadJSON(getScopedKey(BASE_KEYS.ARTICLES), JSON.parse(JSON.stringify(SEED_ARTICLES)));
+      bookmarks = loadJSON(getScopedKey(BASE_KEYS.BOOKMARKS), []);
+    }
+
+    function updateAuthUI() {
+      const outView = document.getElementById('authLoggedOutView');
+      const inView = document.getElementById('authLoggedInView');
+      if (currentUser && currentUser.username) {
+        authBtn.textContent = `👤 ${currentUser.username}`;
+        authBtn.classList.add('logged-in');
+        outView.style.display = 'none';
+        inView.style.display = 'block';
+        document.getElementById('loggedUserDisplay').textContent = `已登入帳號：${currentUser.username}`;
+        document.getElementById('loggedUserStats').textContent = `收藏 ${bookmarks.length} 則 · 訂閱 ${feeds.length} 個來源`;
+      } else {
+        authBtn.textContent = '👤 登入帳號';
+        authBtn.classList.remove('logged-in');
+        outView.style.display = 'block';
+        inView.style.display = 'none';
+      }
+    }
+
     /* Top Floating Pill Toast */
     function showToast(msg) {
       const toastEl = document.getElementById('topToast');
@@ -1145,7 +1270,7 @@
       toastEl._timer = setTimeout(() => toastEl.classList.remove('show'), 2800);
     }
 
-    /* Shimmer Skeleton Renderer */
+    /* 120Hz Shimmer Skeleton Renderer */
     function renderSkeletons(count = 6) {
       newsGrid.innerHTML = Array.from({ length: count }).map(() => `
         <div class="card skeleton-card" aria-hidden="true">
@@ -1302,9 +1427,7 @@
         try {
           const items = await run();
           if (items && items.length > 0) return items;
-        } catch (e) {
-          // fallback to next proxy
-        }
+        } catch (e) {}
       }
       throw new Error(`無法取得來源: ${feed.name}`);
     }
@@ -1346,13 +1469,13 @@
           .sort((a, b) => new Date(b.pubDate) - new Date(a.pubDate))
           .slice(0, 260);
 
-        saveJSON(STORAGE_KEYS.ARTICLES, articles);
+        saveJSON(getScopedKey(BASE_KEYS.ARTICLES), articles);
         const nowStr = new Date().toLocaleTimeString('zh-TW', { hour: '2-digit', minute: '2-digit' });
-        localStorage.setItem(STORAGE_KEYS.LAST_SYNC, nowStr);
+        localStorage.setItem(getScopedKey(BASE_KEYS.LAST_SYNC), nowStr);
         setSyncStatus('ok', `已同步 (${successFeeds}/${activeFeeds.length} 源 · ${nowStr})`);
         if (manual) showToast(`已同步 ${fetchedItems.length} 則最新情報`);
       } else {
-        const last = localStorage.getItem(STORAGE_KEYS.LAST_SYNC);
+        const last = localStorage.getItem(getScopedKey(BASE_KEYS.LAST_SYNC));
         setSyncStatus('error', last ? `離線快取模式 (上次 ${last})` : '離線快取模式');
         if (manual) showToast('目前顯示本機快取情報');
       }
@@ -1414,7 +1537,7 @@
         const cacheMap = new Map(articles.map(a => [a.link, a]));
         hits.forEach(h => { if (!cacheMap.has(h.link)) cacheMap.set(h.link, h); });
         articles = Array.from(cacheMap.values()).slice(0, 300);
-        saveJSON(STORAGE_KEYS.ARTICLES, articles);
+        saveJSON(getScopedKey(BASE_KEYS.ARTICLES), articles);
 
         onlineQueryLabel.textContent = kw;
         onlineHitCount.textContent = hits.length;
@@ -1443,7 +1566,7 @@
         searchInput.value = '';
         clearSearchBtn.classList.remove('visible');
       }
-      const last = localStorage.getItem(STORAGE_KEYS.LAST_SYNC);
+      const last = localStorage.getItem(getScopedKey(BASE_KEYS.LAST_SYNC));
       setSyncStatus('ok', last ? `已同步 (上次 ${last})` : '準備就緒');
       renderAll();
     }
@@ -1457,7 +1580,7 @@
         bookmarks.push(articleId);
         showToast('★ 已加入我的收藏');
       }
-      saveJSON(STORAGE_KEYS.BOOKMARKS, bookmarks);
+      saveJSON(getScopedKey(BASE_KEYS.BOOKMARKS), bookmarks);
       renderAll();
     }
 
@@ -1517,6 +1640,7 @@
 
     function renderAll() {
       bookmarkCountEl.textContent = bookmarks.length;
+      updateAuthUI();
 
       let basePool;
       if (state.onlyBookmarks) {
@@ -1560,7 +1684,7 @@
         const isSaved = bookmarks.includes(item.id);
         const catMeta = getCategoryMeta(item.category);
         const onlineBadge = item.isOnline ? `<span class="badge online">🌐 線上搜尋</span>` : '';
-        const staggerIdx = Math.min(idx, 14);
+        const staggerIdx = Math.min(idx, 12);
         const thumbHTML = item.image
           ? `<img class="card-thumb" src="${escapeHTML(item.image)}" alt="" loading="lazy" onerror="this.style.display='none'" />`
           : '';
@@ -1611,7 +1735,95 @@
       `).join('');
     }
 
-    /* === Event Listeners === */
+    /* === Auth & Cross-Device Sync Events === */
+    const authModal = document.getElementById('authModal');
+    authBtn.addEventListener('click', () => {
+      updateAuthUI();
+      authModal.classList.add('open');
+    });
+    document.getElementById('closeAuthBtn').addEventListener('click', () => authModal.classList.remove('open'));
+    authModal.addEventListener('click', e => { if (e.target === authModal) authModal.classList.remove('open'); });
+
+    document.getElementById('loginForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const username = document.getElementById('loginUsername').value.trim();
+      const password = document.getElementById('loginPassword').value.trim();
+      if (!username || password.length < 4) {
+        showToast('請輸入帳號與至少 4 碼密碼');
+        return;
+      }
+      const usersDB = loadJSON(USERS_DB_KEY, {});
+      const key = username.toLowerCase();
+      if (usersDB[key] && usersDB[key].password !== password) {
+        showToast('密碼錯誤，請重新確認');
+        return;
+      }
+      usersDB[key] = { username, password, updatedAt: new Date().toISOString() };
+      saveJSON(USERS_DB_KEY, usersDB);
+
+      currentUser = { username };
+      saveJSON(AUTH_KEY, currentUser);
+      reloadScopedData();
+      document.getElementById('loginPassword').value = '';
+      renderAll();
+      showToast(`✨ 歡迎回來，${username}`);
+    });
+
+    document.getElementById('logoutBtn').addEventListener('click', () => {
+      currentUser = null;
+      localStorage.removeItem(AUTH_KEY);
+      reloadScopedData();
+      renderAll();
+      showToast('已登出帳號，切換回訪客模式');
+    });
+
+    document.getElementById('genSyncCodeBtn').addEventListener('click', () => {
+      const payload = {
+        u: currentUser ? currentUser.username : 'guest',
+        b: bookmarks,
+        f: feeds,
+        c: articles.filter(a => a.isCustom),
+        e: loadJSON(`acg_countdown_events_v4_${currentUser ? currentUser.username.toLowerCase() : 'guest'}`, [])
+      };
+      const code = btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
+      const box = document.getElementById('syncCodeArea');
+      box.value = code;
+      navigator.clipboard?.writeText(code);
+      showToast('📤 已產生並複製跨裝置同步代碼');
+    });
+
+    document.getElementById('applySyncCodeBtn').addEventListener('click', () => {
+      const code = document.getElementById('syncCodeArea').value.trim();
+      if (!code) {
+        showToast('請先貼上另一台裝置的同步代碼');
+        return;
+      }
+      try {
+        const payload = JSON.parse(decodeURIComponent(escape(atob(code))));
+        if (Array.isArray(payload.b)) {
+          bookmarks = Array.from(new Set([...bookmarks, ...payload.b]));
+          saveJSON(getScopedKey(BASE_KEYS.BOOKMARKS), bookmarks);
+        }
+        if (Array.isArray(payload.f) && payload.f.length) {
+          feeds = payload.f;
+          saveJSON(getScopedKey(BASE_KEYS.FEEDS), feeds);
+        }
+        if (Array.isArray(payload.c)) {
+          const existing = new Set(articles.map(a => a.id));
+          payload.c.forEach(item => { if (!existing.has(item.id)) articles.unshift(item); });
+          saveJSON(getScopedKey(BASE_KEYS.ARTICLES), articles);
+        }
+        if (Array.isArray(payload.e) && payload.e.length) {
+          saveJSON(`acg_countdown_events_v4_${currentUser ? currentUser.username.toLowerCase() : 'guest'}`, payload.e);
+        }
+        renderAll();
+        showToast('📥 跨裝置帳號資料合併同步完成');
+      } catch (err) {
+        showToast('同步代碼格式無效，請確認是否完整複製');
+      }
+    });
+
+    /* === Filter & General Events === */
     document.getElementById('categoryTabs').addEventListener('click', e => {
       const btn = e.target.closest('.tab');
       if (!btn) return;
@@ -1680,7 +1892,7 @@
         url: rssUrl,
         enabled: true
       });
-      saveJSON(STORAGE_KEYS.FEEDS, feeds);
+      saveJSON(getScopedKey(BASE_KEYS.FEEDS), feeds);
       renderSourceChips();
       showToast(`已儲存「${activeOnlineQuery}」至長期訂閱`);
     });
@@ -1727,7 +1939,6 @@
       });
     });
 
-    // Publish Custom Post
     document.getElementById('publishPostBtn').addEventListener('click', () => {
       const title = document.getElementById('pubTitle').value.trim();
       const category = document.getElementById('pubCat').value;
@@ -1755,7 +1966,7 @@
       };
 
       articles.unshift(newPost);
-      saveJSON(STORAGE_KEYS.ARTICLES, articles);
+      saveJSON(getScopedKey(BASE_KEYS.ARTICLES), articles);
 
       document.getElementById('pubTitle').value = '';
       document.getElementById('pubLink').value = '';
@@ -1775,14 +1986,14 @@
       if (toggleId) {
         const f = feeds.find(x => x.id === toggleId);
         if (f) f.enabled = !f.enabled;
-        saveJSON(STORAGE_KEYS.FEEDS, feeds);
+        saveJSON(getScopedKey(BASE_KEYS.FEEDS), feeds);
         renderFeedManager();
         renderAll();
         showToast('已儲存來源狀態設定');
       }
       if (delId) {
         feeds = feeds.filter(x => x.id !== delId);
-        saveJSON(STORAGE_KEYS.FEEDS, feeds);
+        saveJSON(getScopedKey(BASE_KEYS.FEEDS), feeds);
         renderFeedManager();
         renderAll();
         showToast('已刪除該訂閱來源');
@@ -1810,7 +2021,7 @@
         url: finalUrl,
         enabled: true
       });
-      saveJSON(STORAGE_KEYS.FEEDS, feeds);
+      saveJSON(getScopedKey(BASE_KEYS.FEEDS), feeds);
       document.getElementById('newFeedName').value = '';
       document.getElementById('newFeedUrl').value = '';
       renderFeedManager();
@@ -1820,7 +2031,7 @@
 
     document.getElementById('resetFeedsBtn').addEventListener('click', () => {
       feeds = JSON.parse(JSON.stringify(DEFAULT_FEEDS));
-      saveJSON(STORAGE_KEYS.FEEDS, feeds);
+      saveJSON(getScopedKey(BASE_KEYS.FEEDS), feeds);
       renderFeedManager();
       showToast('已還原預設情報來源');
       syncAllFeeds(true);
@@ -1852,9 +2063,9 @@
             const customIds = new Set(articles.map(a => a.id));
             data.articles.forEach(a => { if (!customIds.has(a.id)) articles.unshift(a); });
           }
-          saveJSON(STORAGE_KEYS.FEEDS, feeds);
-          saveJSON(STORAGE_KEYS.BOOKMARKS, bookmarks);
-          saveJSON(STORAGE_KEYS.ARTICLES, articles);
+          saveJSON(getScopedKey(BASE_KEYS.FEEDS), feeds);
+          saveJSON(getScopedKey(BASE_KEYS.BOOKMARKS), bookmarks);
+          saveJSON(getScopedKey(BASE_KEYS.ARTICLES), articles);
           renderFeedManager();
           renderAll();
           showToast('✨ 已匯入並儲存備份資料');
@@ -1875,12 +2086,12 @@
       showToast('📋 已複製情報摘要');
     });
 
-    // Initial Skeleton -> Render -> Sync
+    // Initial Skeleton -> 120Hz Smooth Render -> Sync
     renderSkeletons(6);
-    setTimeout(() => {
+    requestAnimationFrame(() => {
       renderAll();
       syncAllFeeds(false);
-    }, 260);
+    });
     setInterval(() => syncAllFeeds(false), 15 * 60 * 1000);
   </script>
 </body>
