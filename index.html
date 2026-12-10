@@ -8,9 +8,9 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="新聞速報" />
-  <link rel="manifest" href="./manifest.json?v=10" />
-  <link rel="icon" href="./icon-512.png?v=10" type="image/png" />
-  <link rel="apple-touch-icon" href="./icon-512.png?v=10" />
+  <link rel="manifest" href="./manifest.json?v=11" />
+  <link rel="icon" href="./icon-512.png?v=11" type="image/png" />
+  <link rel="apple-touch-icon" href="./icon-512.png?v=11" />
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -69,7 +69,7 @@
       text-wrap: balance;
     }
 
-    /* Tactile Spring Press Feedback (GPU-only transform) */
+    /* Tactile Spring Press Feedback */
     .btn, .tab, .month-chip, .source-chip, .icon-btn, .card {
       transition:
         transform 0.22s var(--spring),
@@ -213,7 +213,7 @@
     .dot.syncing { background: var(--amber); }
     .dot.error { background: var(--danger); }
 
-    /* === Collapsible Filter Drawer & Month Strip with Magazine Glass Layering === */
+    /* === Collapsible Filter Drawer & Month Strip === */
     .filter-drawer {
       display: none; flex-direction: column; gap: 9px;
       padding: 11px; border-radius: 15px;
@@ -237,7 +237,6 @@
     }
     .filter-strip::-webkit-scrollbar { display: none; }
 
-    /* Highlighted Month Filter Strip */
     .month-strip-box {
       background: rgba(8, 18, 38, 0.72);
       box-shadow: inset 0 1px 0 rgba(186, 230, 253, 0.2), 0 4px 14px rgba(2, 12, 34, 0.45), 0 0 0 1px rgba(56, 189, 248, 0.24);
@@ -532,7 +531,7 @@
     <header class="top-bar">
       <div class="brand">
         <div class="brand-logo">
-          <img src="./icon-512.png?v=10" alt="新聞速報" onerror="this.style.display='none'; this.parentElement.textContent='速報';" />
+          <img src="./icon-512.png?v=11" alt="新聞速報" onerror="this.style.display='none'; this.parentElement.textContent='速報';" />
         </div>
         <div class="brand-title">
           <h1>新聞速報</h1>
@@ -607,7 +606,7 @@
     <section class="grid" id="newsGrid"></section>
   </main>
 
-  <!-- Google Account & Firebase Connection Check Modal -->
+  <!-- Google Account & Firebase Connection Check Modal (Embedded Config Only) -->
   <div class="modal-backdrop" id="authModal">
     <div class="modal">
       <div class="modal-header">
@@ -617,7 +616,7 @@
 
       <div class="diag-box">
         <div class="diag-row">
-          <span>1. Firebase 設定檔 (Config)</span>
+          <span>1. 內嵌 Firebase 設定</span>
           <span id="diagConfig" class="diag-warn">檢查中...</span>
         </div>
         <div class="diag-row">
@@ -635,17 +634,6 @@
         <div id="diagDetailMsg" style="font-size:0.75rem; color:var(--muted); margin-top:4px; line-height:1.5;"></div>
         <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:4px;">
           <button type="button" id="recheckFirebaseBtn" class="btn">🔍 重新檢測 Firebase 連線</button>
-          <button type="button" id="toggleConfigEditorBtn" class="btn">⚙️ 設定 firebaseConfig</button>
-        </div>
-      </div>
-
-      <div id="firebaseConfigEditor" style="display:none; margin-bottom:12px;">
-        <p style="font-size:0.78rem; color:var(--sky-light); margin-bottom:6px;">
-          貼上 Firebase 專案的 <code>firebaseConfig</code>（JSON 或 JS 物件內容皆可），儲存後主頁與倒數頁會自動共用：
-        </p>
-        <textarea id="firebaseConfigInput" rows="5" style="width:100%; background:#060d1a; border:1px solid rgba(56,189,248,0.35); color:#e0f2fe; padding:8px; border-radius:9px; font-family:monospace; font-size:0.75rem;" placeholder='{"apiKey": "...", "authDomain": "...", "projectId": "...", "appId": "..."}'></textarea>
-        <div style="display:flex; justify-content:flex-end; gap:6px; margin-top:6px;">
-          <button type="button" id="saveFirebaseConfigBtn" class="btn btn-primary">💾 儲存並連線 Firebase</button>
         </div>
       </div>
 
@@ -766,16 +754,19 @@
       setDoc
     } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-firestore.js";
 
-    const DEFAULT_FIREBASE_CONFIG = {
-      apiKey: "",
-      authDomain: "",
-      projectId: "",
-      storageBucket: "",
-      messagingSenderId: "",
-      appId: ""
+    // ============================================================
+    // 【請在此直接填入你的 Firebase 專案設定】
+    // 從 Firebase Console > 專案設定 > 您的應用程式 > SDK 設定與配置 複製貼上
+    // ============================================================
+    const FIREBASE_CONFIG = {
+      apiKey: "YOUR_API_KEY",
+      authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
+      projectId: "YOUR_PROJECT_ID",
+      storageBucket: "YOUR_PROJECT_ID.firebasestorage.app",
+      messagingSenderId: "YOUR_MESSAGING_SENDER_ID",
+      appId: "YOUR_APP_ID"
     };
 
-    const FB_CONFIG_STORAGE_KEY = 'acg_shared_firebase_config_v1';
     const BASE_KEYS = {
       FEEDS: 'news_sokuhou_feeds_v4',
       ARTICLES: 'news_sokuhou_articles_v4',
@@ -834,9 +825,15 @@
     }
 
     function getActiveFirebaseConfig() {
-      const saved = loadJSON(FB_CONFIG_STORAGE_KEY, null);
-      if (saved && saved.apiKey && saved.projectId) return saved;
-      if (DEFAULT_FIREBASE_CONFIG.apiKey && DEFAULT_FIREBASE_CONFIG.projectId) return DEFAULT_FIREBASE_CONFIG;
+      if (
+        FIREBASE_CONFIG &&
+        FIREBASE_CONFIG.apiKey &&
+        FIREBASE_CONFIG.projectId &&
+        !FIREBASE_CONFIG.apiKey.startsWith('YOUR_') &&
+        !FIREBASE_CONFIG.projectId.startsWith('YOUR_')
+      ) {
+        return FIREBASE_CONFIG;
+      }
       return null;
     }
 
@@ -918,18 +915,16 @@
 
       const cfg = getActiveFirebaseConfig();
       if (!cfg) {
-        diagConfig.textContent = '❌ 尚未設定'; diagConfig.className = 'diag-err';
+        diagConfig.textContent = '❌ 尚未填入'; diagConfig.className = 'diag-err';
         diagInit.textContent = '⏸ 等待設定'; diagInit.className = 'diag-warn';
         diagAuth.textContent = '⏸ 未連線'; diagAuth.className = 'diag-warn';
         diagDb.textContent = '⏸ 未連線'; diagDb.className = 'diag-warn';
-        diagDetail.textContent = '尚未偵測到 Firebase 設定檔。請點擊下方「⚙️ 設定 firebaseConfig」貼上金鑰，即可啟用 Google 帳號登入與雲端同步。';
-        fbConnSummary.textContent = '⚠️ Firebase 尚未設定（點擊右上「👤 Google 登入」設定）';
-        document.getElementById('firebaseConfigEditor').style.display = 'block';
+        diagDetail.textContent = '尚未填入內嵌的 FIREBASE_CONFIG。請直接開啟 index.html 檔案，搜尋「FIREBASE_CONFIG」並填入 Firebase Console 的金鑰。';
+        fbConnSummary.textContent = '⚠️ 尚未填入內嵌 FIREBASE_CONFIG';
         return false;
       }
 
-      diagConfig.textContent = `✅ 已載入 (${cfg.projectId})`; diagConfig.className = 'diag-ok';
-      document.getElementById('firebaseConfigInput').value = JSON.stringify(cfg, null, 2);
+      diagConfig.textContent = `✅ 已內嵌 (${cfg.projectId})`; diagConfig.className = 'diag-ok';
 
       try {
         fbApp = getApps().length ? getApps()[0] : initializeApp(cfg);
@@ -1407,32 +1402,9 @@
       initAndCheckFirebase();
     });
 
-    document.getElementById('toggleConfigEditorBtn').addEventListener('click', () => {
-      const ed = document.getElementById('firebaseConfigEditor');
-      ed.style.display = ed.style.display === 'none' ? 'block' : 'none';
-    });
-
-    document.getElementById('saveFirebaseConfigBtn').addEventListener('click', () => {
-      const raw = document.getElementById('firebaseConfigInput').value.trim();
-      try {
-        const normalized = raw
-          .replace(/^[^{]*({[\s\S]*})[^}]*$/, '$1')
-          .replace(/([{,]\s*)([a-zA-Z0-9_]+)\s*:/g, '$1"$2":')
-          .replace(/'/g, '"');
-        const parsed = JSON.parse(normalized);
-        if (!parsed.apiKey || !parsed.projectId) throw new Error('缺少 apiKey 或 projectId');
-        saveJSON(FB_CONFIG_STORAGE_KEY, parsed);
-        showToast('✅ 已儲存 Firebase 設定，正在重新連線...');
-        setTimeout(() => location.reload(), 600);
-      } catch (e) {
-        showToast('設定格式錯誤，請確認包含 apiKey 與 projectId');
-      }
-    });
-
     document.getElementById('googleSignInBtn').addEventListener('click', async () => {
       if (!fbAuth) {
-        showToast('請先設定並連接 Firebase');
-        document.getElementById('firebaseConfigEditor').style.display = 'block';
+        showToast('請先在 index.html 中填入 FIREBASE_CONFIG');
         return;
       }
       const provider = new GoogleAuthProvider();
