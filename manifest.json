@@ -1,26 +1,16 @@
 {
-  "id": "./",
-  "name": "新聞速報",
+  "name": "ACG × J-POP 速報",
   "short_name": "新聞速報",
-  "description": "日本動漫、台灣 Cosplay 場次與 J-POP 演唱會即時情報整合平台",
   "start_url": "./",
-  "scope": "./",
   "display": "standalone",
-  "orientation": "portrait",
-  "background_color": "#07090e",
-  "theme_color": "#0b0e16",
+  "background_color": "#090d16",
+  "theme_color": "#090d16",
   "icons": [
     {
-      "src": "./Screenshot_2026-12-02-10-21-19-667_com.miui.gallery.png",
-      "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "./Screenshot_2026-12-02-10-21-19-667_com.miui.gallery.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any"
+      "src": "icon.jpg?v=4",
+      "sizes": "1024x1024",
+      "type": "image/jpeg",
+      "purpose": "any maskable"
     }
   ]
 }
