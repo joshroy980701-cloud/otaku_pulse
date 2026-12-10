@@ -37,6 +37,7 @@
       --sky-light: #7dd3fc;
       --radius: 20px;
       --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+      --reader-size: 0.96rem;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
@@ -63,17 +64,19 @@
       text-wrap: balance;
     }
 
-    .circle-btn, .pill-btn, .cat-pill, .month-pill, .card {
+    .circle-btn, .pill-btn, .cat-pill, .month-pill, .source-pill, .card {
       transition:
         transform 0.22s var(--spring),
         box-shadow 0.2s ease,
-        background 0.18s ease;
+        background 0.18s ease,
+        opacity 0.18s ease;
     }
 
-    .circle-btn:active,
-    .pill-btn:active,
+    .circle-btn:active:not(:disabled),
+    .pill-btn:active:not(:disabled),
     .cat-pill:active,
-    .month-pill:active {
+    .month-pill:active,
+    .source-pill:active {
       transform: scale(0.96);
     }
 
@@ -81,6 +84,7 @@
       transform: scale(0.985);
     }
 
+    /* === Sticky Frosted Glass Header === */
     .nav-wrap {
       position: sticky;
       top: 0;
@@ -114,34 +118,34 @@
       width: 9px; height: 9px; border-radius: 50%;
       background: #38bdf8; box-shadow: 0 0 10px rgba(56, 189, 248, 0.85); flex-shrink: 0;
     }
-    .brand-title { font-size: 1.18rem; font-weight: 900; letter-spacing: 0.02em; color: #fff; white-space: nowrap; }
+    .brand-title { font-size: 1.15rem; font-weight: 900; letter-spacing: 0.02em; color: #fff; white-space: nowrap; }
     .clock-badge {
-      padding: 3px 10px; border-radius: 999px;
-      font-size: 0.72rem; font-weight: 700; font-variant-numeric: tabular-nums;
+      padding: 3px 9px; border-radius: 999px;
+      font-size: 0.71rem; font-weight: 700; font-variant-numeric: tabular-nums;
       color: #cbd5e1; background: rgba(15, 31, 61, 0.82);
       box-shadow: inset 0 1px 0 rgba(186, 230, 253, 0.18), 0 0 0 1px rgba(148, 163, 184, 0.25);
       white-space: nowrap;
     }
 
-    .header-actions { display: flex; align-items: center; gap: 7px; flex-shrink: 0; }
+    .header-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
 
     .user-pill {
-      display: inline-flex; align-items: center; gap: 6px;
-      padding: 5px 12px 5px 7px; border-radius: 999px; border: none;
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 5px 11px 5px 6px; border-radius: 999px; border: none;
       background: var(--grad-brand);
       box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.38), 0 4px 14px rgba(79, 70, 229, 0.4);
-      color: #fff; font-size: 0.8rem; font-weight: 800; cursor: pointer; white-space: nowrap;
+      color: #fff; font-size: 0.78rem; font-weight: 800; cursor: pointer; white-space: nowrap;
     }
 
     .user-avatar {
-      width: 21px; height: 21px; border-radius: 50%;
+      width: 20px; height: 20px; border-radius: 50%;
       background: rgba(7, 17, 36, 0.45); display: grid; place-items: center;
-      font-size: 0.72rem; overflow: hidden; flex-shrink: 0;
+      font-size: 0.7rem; overflow: hidden; flex-shrink: 0;
     }
     .user-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
 
     .circle-btn {
-      width: 34px; height: 34px; border-radius: 50%; border: none;
+      width: 33px; height: 33px; border-radius: 50%; border: none;
       background: var(--pill-dark);
       box-shadow: inset 0 1px 0 rgba(186, 230, 253, 0.2), 0 0 0 1px rgba(148, 163, 184, 0.24);
       color: #e2e8f0; display: grid; place-items: center; cursor: pointer; position: relative; flex-shrink: 0;
@@ -149,6 +153,7 @@
     .circle-btn:hover { box-shadow: inset 0 1px 0 rgba(224, 242, 254, 0.32), 0 0 0 1px rgba(56, 189, 248, 0.52); color: #fff; }
     .circle-btn.active { background: var(--grad-brand); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 0 12px rgba(56, 189, 248, 0.45); color: #fff; }
     .circle-btn.sky { background: var(--grad-sky); color: #041124; font-weight: 900; }
+    .circle-btn:disabled { opacity: 0.55; cursor: not-allowed; }
 
     .filter-badge-dot {
       position: absolute; top: 2px; right: 2px; width: 8px; height: 8px;
@@ -175,6 +180,7 @@
       color: #fff;
     }
 
+    /* === Main Container === */
     .container {
       max-width: 1120px; width: 100%; margin: 0 auto;
       padding: 12px 14px calc(48px + env(safe-area-inset-bottom));
@@ -189,6 +195,25 @@
       box-shadow: var(--shadow-dual);
     }
     .filter-drawer.open { display: flex; }
+
+    .drawer-strip {
+      display: flex; align-items: center; gap: 7px;
+      overflow-x: auto; scrollbar-width: none; padding: 2px 1px;
+    }
+    .drawer-strip::-webkit-scrollbar { display: none; }
+
+    .source-pill {
+      white-space: nowrap; flex-shrink: 0;
+      padding: 5px 12px; border-radius: 999px; border: none;
+      background: rgba(15, 31, 61, 0.85);
+      box-shadow: inset 0 1px 0 rgba(186, 230, 253, 0.14), 0 0 0 1px rgba(148, 163, 184, 0.22);
+      color: var(--muted); font-size: 0.75rem; font-weight: 700; cursor: pointer;
+    }
+    .source-pill.active {
+      background: var(--grad-sky);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45);
+      color: #041124;
+    }
 
     .month-box {
       display: flex; align-items: center; gap: 10px;
@@ -231,6 +256,7 @@
       font-variant-numeric: tabular-nums; color: #7c93b8;
     }
 
+    /* === Countdown Cards & Waterfall Cascade === */
     @keyframes cascadeFadeUp {
       from { opacity: 0; transform: translateY(12px) scale(0.985); }
       to { opacity: 1; transform: translateY(0) scale(1); }
@@ -238,7 +264,7 @@
 
     .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr));
       gap: 14px;
     }
 
@@ -264,14 +290,24 @@
     .card.ended { opacity: 0.72; }
 
     .card-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .card-badge-group { display: flex; align-items: center; gap: 7px; min-width: 0; }
+
     .cat-tag {
       padding: 3px 10px; border-radius: 999px; font-size: 0.72rem; font-weight: 800;
-      background: var(--grad-sky); color: #041124; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45); white-space: nowrap;
+      background: var(--grad-sky); color: #041124; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45);
+      white-space: nowrap; flex-shrink: 0;
     }
     .cat-tag.music { background: linear-gradient(135deg, #818cf8, #6366f1); color: #fff; }
+    .cat-tag.cosplay { background: linear-gradient(135deg, #38bdf8, #0284c7); color: #fff; }
     .cat-tag.ticket { background: linear-gradient(135deg, #fbbf24, #d97706); color: #041124; }
+    .cat-tag.voice { background: linear-gradient(135deg, #22d3ee, #0891b2); color: #041124; }
 
-    .card-time { font-size: 0.76rem; font-weight: 600; font-variant-numeric: tabular-nums; color: #7c93b8; white-space: nowrap; }
+    .source-label {
+      font-size: 0.76rem; font-weight: 600; color: #8fa6c9;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+
+    .card-time { font-size: 0.76rem; font-weight: 600; font-variant-numeric: tabular-nums; color: #7c93b8; white-space: nowrap; flex-shrink: 0; }
     .event-title { font-size: 1.04rem; font-weight: 800; line-height: 1.46; color: #f8fafc; }
     .event-venue { font-size: 0.82rem; color: #9fb2ce; }
 
@@ -300,12 +336,25 @@
       gap: 8px; padding-top: 11px; border-top: 1px solid rgba(125, 211, 252, 0.12); margin-top: auto;
     }
 
+    .card-left-actions {
+      display: flex; align-items: center; gap: 7px; flex-wrap: wrap;
+    }
+
     .pill-btn {
-      padding: 6px 13px; border-radius: 999px; border: none;
+      padding: 6px 12px; border-radius: 999px; border: none;
       background: var(--pill-dark);
       box-shadow: inset 0 1px 0 rgba(186, 230, 253, 0.18), 0 0 0 1px rgba(148, 163, 184, 0.24);
       color: #e2e8f0; font-size: 0.77rem; font-weight: 700; cursor: pointer;
       display: inline-flex; align-items: center; gap: 4px; white-space: nowrap;
+    }
+    .pill-btn:hover {
+      box-shadow: inset 0 1px 0 rgba(224, 242, 254, 0.3), 0 0 0 1px rgba(56, 189, 248, 0.48);
+      color: #fff;
+    }
+    .pill-btn.bookmarked {
+      color: #fde68a;
+      background: rgba(251, 191, 36, 0.18);
+      box-shadow: inset 0 1px 0 rgba(253, 230, 138, 0.3), 0 0 0 1px rgba(251, 191, 36, 0.5);
     }
     .pill-btn.sky {
       background: var(--grad-sky);
@@ -318,6 +367,49 @@
       color: #fff; font-weight: 800;
     }
 
+    /* === Shimmer Skeleton === */
+    @keyframes shimmerSweep {
+      100% { transform: translateX(100%); }
+    }
+
+    .skeleton-card {
+      background: var(--glass-surface);
+      box-shadow: var(--shadow-dual);
+      border-radius: var(--radius);
+      padding: 16px 17px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      overflow: hidden;
+    }
+
+    .skel-line {
+      position: relative;
+      overflow: hidden;
+      background: rgba(30, 58, 110, 0.45);
+      border-radius: 999px;
+    }
+
+    .skel-line::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      transform: translateX(-100%);
+      background: linear-gradient(90deg, transparent, rgba(125, 211, 252, 0.24), transparent);
+      animation: shimmerSweep 1.35s infinite ease-in-out;
+    }
+
+    .empty-state {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 36px 16px;
+      background: var(--glass-surface);
+      box-shadow: var(--shadow-dual);
+      border-radius: var(--radius);
+      color: var(--muted);
+    }
+
+    /* === Modal === */
     .modal-backdrop {
       position: fixed; inset: 0; background: rgba(3, 7, 18, 0.78);
       z-index: 60; display: none; align-items: center; justify-content: center; padding: 12px;
@@ -329,13 +421,21 @@
       backdrop-filter: blur(16px) saturate(150%);
       -webkit-backdrop-filter: blur(16px) saturate(150%);
       box-shadow: var(--shadow-dual-hover);
-      border-radius: 24px; width: 100%; max-width: 500px;
+      border-radius: 24px; width: 100%; max-width: 510px;
       max-height: 88dvh; overflow-y: auto;
       padding: 18px 18px calc(22px + env(safe-area-inset-bottom));
     }
 
-    .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+    .modal-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 14px; }
     .modal-header h2 { font-size: 1.06rem; font-weight: 900; color: #fff; }
+
+    .settings-box {
+      background: rgba(10, 21, 44, 0.72);
+      box-shadow: inset 0 1px 0 rgba(186, 230, 253, 0.16), 0 0 0 1px rgba(56, 189, 248, 0.22);
+      border-radius: 18px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
 
     .full-pill-input {
       width: 100%; background: rgba(12, 24, 48, 0.9);
@@ -352,6 +452,34 @@
       color: #fff; font-size: 0.88rem; font-weight: 800; cursor: pointer;
     }
 
+    .sub-card {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 11px 13px; border-radius: 16px;
+      background: rgba(12, 24, 48, 0.85);
+      box-shadow: inset 0 1px 0 rgba(186, 230, 253, 0.14), 0 0 0 1px rgba(148, 163, 184, 0.2);
+      margin-bottom: 9px;
+    }
+    .sub-card-info { min-width: 0; flex: 1; }
+    .sub-card-info strong {
+      display: block; font-size: 0.85rem; color: #fff;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .sub-card-info span {
+      display: block; font-size: 0.74rem; color: #7c93b8;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px;
+    }
+
+    .reader-body {
+      background: rgba(7, 15, 32, 0.88);
+      border: 1px solid rgba(56, 189, 248, 0.22);
+      border-radius: 16px;
+      padding: 14px;
+      font-size: var(--reader-size);
+      line-height: 1.72;
+      color: #e2e8f0;
+      white-space: pre-wrap;
+    }
+
     .top-toast {
       position: fixed; top: max(12px, env(safe-area-inset-top)); left: 50%; z-index: 9999;
       display: inline-flex; align-items: center; gap: 8px; max-width: min(92vw, 410px);
@@ -366,7 +494,9 @@
     .top-toast-dot { width: 7px; height: 7px; border-radius: 50%; background: #38bdf8; flex-shrink: 0; }
 
     @media (prefers-reduced-motion: reduce) {
-      .card, .circle-btn, .pill-btn, .cat-pill, .month-pill { animation: none !important; transition: none !important; }
+      .card, .skel-line::after, .circle-btn, .pill-btn, .cat-pill, .month-pill, .source-pill {
+        animation: none !important; transition: none !important;
+      }
     }
     @media (max-width: 640px) { .grid { grid-template-columns: 1fr; } }
   </style>
@@ -384,7 +514,7 @@
       <header class="top-bar">
         <div class="brand">
           <span class="brand-dot"></span>
-          <h1 class="brand-title">ACG倒數</h1>
+          <h1 class="brand-title" id="appBrandTitle">ACG倒數</h1>
           <span class="clock-badge" id="nowClockBadge">--:--:--</span>
         </div>
 
@@ -393,7 +523,7 @@
             <span class="user-avatar" id="userAvatarEl">👤</span>
             <span id="userLabelEl">登入</span>
           </button>
-          <button id="topFilterBtn" class="circle-btn" title="篩選與快速操作" aria-label="篩選">
+          <button id="topFilterBtn" class="circle-btn" title="篩選來源與條件" aria-label="篩選">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
               <line x1="4" y1="6" x2="20" y2="6"></line>
               <line x1="7" y1="12" x2="17" y2="12"></line>
@@ -401,7 +531,19 @@
             </svg>
             <span class="filter-badge-dot" id="filterBadgeDot"></span>
           </button>
+          <button id="syncBtn" class="circle-btn" title="同步共享 RSS 情報與雲端帳號" aria-label="同步">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="23 4 23 10 17 10"></polyline>
+              <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+            </svg>
+          </button>
           <button id="openAddBtn" class="circle-btn sky" title="新增倒數活動" aria-label="新增">＋</button>
+          <button id="settingsBtn" class="circle-btn" title="帳號與共享 RSS 訂閱管理" aria-label="設定">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="3"></circle>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+            </svg>
+          </button>
         </div>
       </header>
 
@@ -411,7 +553,8 @@
         <button class="cat-pill" data-cat="cosplay">Cosplay 場次</button>
         <button class="cat-pill" data-cat="anime">動漫新番</button>
         <button class="cat-pill" data-cat="ticket">搶票日</button>
-        <a href="../" class="cat-pill">← 返回新聞</a>
+        <button class="cat-pill" data-cat="bookmarks">已收藏 (<span id="bookmarkTabCount">0</span>)</button>
+        <a href="../" class="cat-pill" id="backNewsPill">← 返回新聞</a>
       </nav>
     </div>
   </div>
@@ -420,13 +563,15 @@
     <!-- Collapsible Top-Right Filter Drawer -->
     <section id="filterDrawer" class="filter-drawer">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-        <span style="font-size:0.78rem; font-weight:800; color:var(--sky-light);">🎛️ 篩選與資料管理</span>
+        <span style="font-size:0.78rem; font-weight:800; color:var(--sky-light);">🎛️ 來源與細部篩選</span>
         <div style="display:flex; gap:6px; flex-wrap:wrap;">
           <button id="onlyPinnedBtn" class="pill-btn" style="padding:4px 11px; font-size:0.74rem;">📌 僅看置頂</button>
+          <button id="onlyRssBtn" class="pill-btn" style="padding:4px 11px; font-size:0.74rem;">📡 僅看 RSS 擷取</button>
           <button id="resetFiltersBtn" class="pill-btn" style="padding:4px 11px; font-size:0.74rem;">重設條件</button>
           <button id="closeDrawerBtn" class="pill-btn" style="padding:4px 11px; font-size:0.74rem;">✕ 收合</button>
         </div>
       </div>
+      <div class="drawer-strip" id="sourceFilterBar"></div>
     </section>
 
     <!-- MONTH Box -->
@@ -440,12 +585,12 @@
         <circle cx="11" cy="11" r="8"></circle>
         <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
       </svg>
-      <input id="searchInput" type="search" placeholder="搜尋演唱會、Cosplay 場次、動畫或地點..." />
+      <input id="searchInput" type="search" placeholder="搜尋演唱會、Cosplay 場次、RSS 情報或地點..." />
       <button id="clearSearchBtn" class="clear-search-btn" title="清除搜尋">✕</button>
     </section>
 
     <div class="stats-line">
-      <span id="summaryStatsText">共 0 項倒數 ・ 進行中 0 項</span>
+      <span id="summaryStatsText">共 0 項倒數 ・ 已收藏 0 項</span>
     </div>
 
     <section class="grid" id="countdownGrid"></section>
@@ -474,8 +619,67 @@
           <input id="evPinned" type="checkbox" style="accent-color:#38bdf8;" />
           <span>置頂此倒數卡片</span>
         </label>
-        <button type="submit" class="cta-gradient-btn">✨ 儲存並發布倒數</button>
+        <button type="submit" class="cta-gradient-btn">✨ 儲存並同步至帳號</button>
       </form>
+    </div>
+  </div>
+
+  <!-- Shared RSS Subscription & Account Modal -->
+  <div class="modal-backdrop" id="settingsModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>雲端帳號與共享 RSS 來源</h2>
+        <div style="display:flex; gap:8px;">
+          <button id="cloudSyncModalBtn" class="pill-btn sky">↻ 雲端同步</button>
+          <button id="closeSettingsBtn" class="circle-btn" aria-label="關閉">✕</button>
+        </div>
+      </div>
+
+      <div class="settings-box">
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+          <div>
+            <div style="font-size:0.86rem; font-weight:800; color:#fff;" id="fbAccountTitle">Google 帳號雲端同步</div>
+            <div style="font-size:0.75rem; color:#8fa6c9; margin-top:2px;" id="fbAccountSub">與新聞主頁共用 otaku-pulse 帳號與離線收藏</div>
+          </div>
+          <button id="modalGoogleAuthBtn" class="pill-btn sky">登入 Google</button>
+        </div>
+      </div>
+
+      <div>
+        <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:10px;">
+          <h3 style="font-size:0.92rem; font-weight:800; color:#fff;">共享 RSS 訂閱來源（同步新聞與倒數）</h3>
+          <button id="resetFeedsBtn" class="pill-btn" style="padding:5px 12px; font-size:0.75rem;">恢復預設</button>
+        </div>
+
+        <input type="hidden" id="editingFeedId" value="" />
+        <select id="newFeedCat" class="full-pill-input">
+          <option value="anime">日本動漫</option>
+          <option value="music">J-POP・演唱會</option>
+          <option value="cosplay">台灣 Cosplay 場次</option>
+          <option value="voice">聲優・Vtuber</option>
+        </select>
+        <input id="newFeedName" class="full-pill-input" type="text" placeholder="來源名稱（例：巴哈姆特 GNN）" />
+        <input id="newFeedUrl" class="full-pill-input" type="text" placeholder="貼上 RSS 網址（https://...）或關鍵字" />
+        <button id="addFeedBtn" class="cta-gradient-btn" style="margin-bottom:12px;">＋ 新增共享訂閱來源</button>
+
+        <div id="feedListContainer"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Reader Modal (查看完整情報摘要) -->
+  <div class="modal-backdrop" id="readerModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="readerTitle" style="font-size:1rem;">活動詳情與情報摘要</h2>
+        <button id="closeReaderBtn" class="circle-btn" aria-label="關閉">✕</button>
+      </div>
+      <div style="font-size:0.76rem; color:#8fa6c9; margin-bottom:10px;" id="readerMeta"></div>
+      <div id="readerBody" class="reader-body"></div>
+      <div style="display:flex; justify-content:space-between; gap:8px; margin-top:12px;">
+        <button id="copyReaderBtn" class="pill-btn">📋 複製內容</button>
+        <a id="readerOriginalLink" href="#" target="_blank" rel="noopener noreferrer" class="pill-btn sky" style="display:none;">前往官網 / 原文 ↗</a>
+      </div>
     </div>
   </div>
 
@@ -507,13 +711,29 @@
       measurementId: "G-TWE8V2DN2Y"
     };
 
-    const BASE_STORAGE_KEY = 'acg_countdown_events_v5';
+    // 與新聞主頁完全一致的共用儲存鍵值
+    const BASE_KEYS = {
+      FEEDS: 'news_sokuhou_feeds_v5',
+      PREFS: 'news_sokuhou_prefs_v5',
+      CUSTOM_EVENTS: 'acg_countdown_events_v5',
+      RSS_EVENTS: 'acg_countdown_rss_events_v5',
+      BOOKMARKS: 'acg_countdown_bookmarks_v5',
+      BOOKMARK_CACHE: 'acg_countdown_bookmark_cache_v5'
+    };
+
+    const DEFAULT_FEEDS = [
+      { id: 'gnn-acg', name: '巴哈姆特 GNN 動漫', category: 'anime', url: 'https://gnn.gamer.com.tw/rss.xml', enabled: true },
+      { id: 'gn-cosplay-tw', name: '台灣 Cosplay・同人場次', category: 'cosplay', url: 'https://news.google.com/rss/search?q=Cosplay+OR+%E5%90%8C%E4%BA%BA%E8%AA%8C+OR+%E9%96%8B%E6%8B%93%E5%8B%95%E6%BC%AB%E7%A5%AD+OR+CWT&hl=zh-TW&gl=TW&ceid=TW:zh-Hant', enabled: true },
+      { id: 'gn-jpop-tw', name: 'J-POP 演唱會與音樂情報', category: 'music', url: 'https://news.google.com/rss/search?q=J-POP+OR+%E6%97%A5%E6%9C%AC%E6%BC%94%E5%94%B1%E6%9C%83+OR+%E5%8B%95%E6%BC%AB%E6%AD%8C&hl=zh-TW&gl=TW&ceid=TW:zh-Hant', enabled: true },
+      { id: 'gn-voice-tw', name: '聲優・Vtuber 動態', category: 'voice', url: 'https://news.google.com/rss/search?q=%E8%81%B2%E5%84%AA+OR+Vtuber+OR+Hololive&hl=zh-TW&gl=TW&ceid=TW:zh-Hant', enabled: true },
+      { id: 'natalie-comic', name: 'コミックナタリー', category: 'anime', url: 'https://natalie.mu/comic/feed/news', enabled: true }
+    ];
 
     const DEFAULT_EVENTS = [
-      { id: 'ev-2026-12-cwt', title: '台灣同人誌販售會 CWT 冬季場次｜開場入場倒數', category: 'cosplay', targetISO: '2026-12-19T10:30:00+08:00', venue: '台大綜合體育館（台北場）', link: 'https://www.comicworld.com.tw/', pinned: true },
-      { id: 'ev-2026-12-live', title: '年底 J-POP × 動漫歌跨年特別演唱會｜正式開演', category: 'music', targetISO: '2026-12-31T19:30:00+08:00', venue: '台北流行音樂中心', link: '', pinned: true },
-      { id: 'ev-2027-01-anime', title: '2027 冬季新番首波重點動畫聯播開播日', category: 'anime', targetISO: '2027-01-09T23:00:00+08:00', venue: '各大動畫串流平台同步首播', link: 'https://natalie.mu/comic', pinned: false },
-      { id: 'ev-2027-02-ff', title: 'FF 開拓動漫祭｜台灣 Cosplay 與社團大型場次', category: 'cosplay', targetISO: '2027-02-06T10:30:00+08:00', venue: '台北花博公園爭艷館', link: 'https://www.f-2.com.tw/', pinned: false }
+      { id: 'ev-2026-12-cwt', title: '台灣同人誌販售會 CWT 冬季場次｜開場入場倒數', category: 'cosplay', targetISO: '2026-12-19T10:30:00+08:00', venue: '台大綜合體育館（台北場）', description: '台灣大型同人誌與 Cosplay 交流場次，建議提前確認入場動線與社團攤位配置。', link: 'https://www.comicworld.com.tw/', pinned: true, isRss: false },
+      { id: 'ev-2026-12-live', title: '年底 J-POP × 動漫歌跨年特別演唱會｜正式開演', category: 'music', targetISO: '2026-12-31T19:30:00+08:00', venue: '台北流行音樂中心', description: '集結多組動漫主題曲歌手與日系樂團的跨年特別場次。', link: '', pinned: true, isRss: false },
+      { id: 'ev-2027-01-anime', title: '2027 冬季新番首波重點動畫聯播開播日', category: 'anime', targetISO: '2027-01-09T23:00:00+08:00', venue: '各大動畫串流平台同步首播', description: '2027 年 1 月冬季動畫新番首波開播時間點。', link: 'https://natalie.mu/comic', pinned: false, isRss: false },
+      { id: 'ev-2027-02-ff', title: 'FF 開拓動漫祭｜台灣 Cosplay 與社團大型場次', category: 'cosplay', targetISO: '2027-02-06T10:30:00+08:00', venue: '台北花博公園爭艷館', description: '開拓動漫祭（Fancy Frontier）花博大型場次，包含原創同人、海外嘉賓與 Cosplay 攝影區。', link: 'https://www.f-2.com.tw/', pinned: false, isRss: false }
     ];
 
     let fbApp = null;
@@ -528,22 +748,31 @@
       try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {}
     }
 
-    function getActiveFirebaseConfig() {
-      if (FIREBASE_CONFIG && FIREBASE_CONFIG.apiKey && FIREBASE_CONFIG.projectId && !FIREBASE_CONFIG.apiKey.startsWith('YOUR_')) {
-        return FIREBASE_CONFIG;
-      }
-      return null;
+    function getScopedKey(base) {
+      return `${base}_${currentGoogleUser ? currentGoogleUser.uid : 'guest'}`;
     }
 
-    function getScopedKey() {
-      return `${BASE_STORAGE_KEY}_${currentGoogleUser ? currentGoogleUser.uid : 'guest'}`;
-    }
+    let prefs = loadJSON(getScopedKey(BASE_KEYS.PREFS), {});
+    let feeds = loadJSON(getScopedKey(BASE_KEYS.FEEDS), DEFAULT_FEEDS);
+    let customEvents = loadJSON(getScopedKey(BASE_KEYS.CUSTOM_EVENTS), DEFAULT_EVENTS);
+    let rssEvents = loadJSON(getScopedKey(BASE_KEYS.RSS_EVENTS), []);
+    let bookmarks = loadJSON(getScopedKey(BASE_KEYS.BOOKMARKS), []);
+    let bookmarkCache = loadJSON(getScopedKey(BASE_KEYS.BOOKMARK_CACHE), {});
 
-    let events = loadJSON(getScopedKey(), DEFAULT_EVENTS);
-    let state = { category: 'all', month: 'all', query: '', onlyPinned: false, drawerOpen: false };
+    let state = {
+      category: 'all',
+      month: 'all',
+      sourceId: 'all',
+      query: '',
+      onlyPinned: false,
+      onlyRss: false,
+      isSyncing: false,
+      drawerOpen: false
+    };
 
     const countdownGrid = document.getElementById('countdownGrid');
     const monthFilterBar = document.getElementById('monthFilterBar');
+    const sourceFilterBar = document.getElementById('sourceFilterBar');
     const searchInput = document.getElementById('searchInput');
     const clearSearchBtn = document.getElementById('clearSearchBtn');
     const filterDrawer = document.getElementById('filterDrawer');
@@ -564,57 +793,330 @@
       return (str || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     }
 
-    async function initFirebase() {
-      const cfg = getActiveFirebaseConfig();
-      if (!cfg) return;
-      try {
-        fbApp = getApps().length ? getApps()[0] : initializeApp(cfg);
-        fbAuth = getAuth(fbApp);
-        fbDb = getFirestore(fbApp);
-        try { await getRedirectResult(fbAuth); } catch (e) {}
-        onAuthStateChanged(fbAuth, async (user) => {
-          currentGoogleUser = user || null;
-          const avatarEl = document.getElementById('userAvatarEl');
-          const labelEl = document.getElementById('userLabelEl');
-          if (currentGoogleUser) {
-            const name = currentGoogleUser.displayName || currentGoogleUser.email?.split('@')[0] || '已登入';
-            labelEl.textContent = name.slice(0, 8);
-            avatarEl.innerHTML = currentGoogleUser.photoURL ? `<img src="${escapeHTML(currentGoogleUser.photoURL)}" alt="" />` : name.slice(0, 1);
-          } else {
-            labelEl.textContent = '登入';
-            avatarEl.textContent = '👤';
-          }
-          await reloadAndSyncEvents();
-        });
-      } catch (e) {}
+    function stripHTML(html) {
+      const div = document.createElement('div');
+      div.innerHTML = html || '';
+      return (div.textContent || div.innerText || '').replace(/\s+/g, ' ').trim();
     }
 
-    async function reloadAndSyncEvents() {
-      events = loadJSON(getScopedKey(), JSON.parse(JSON.stringify(DEFAULT_EVENTS)));
+    function applySharedPrefs() {
+      if (prefs.toolName) document.getElementById('appBrandTitle').textContent = prefs.toolName;
+      if (prefs.appTitle) document.getElementById('backNewsPill').textContent = `← 返回${prefs.appTitle}`;
+      if (prefs.fontSize) document.documentElement.style.setProperty('--reader-size', prefs.fontSize);
+    }
+
+    function renderShimmerSkeleton(count = 4) {
+      countdownGrid.innerHTML = Array.from({ length: count }).map(() => `
+        <div class="skeleton-card" aria-hidden="true">
+          <div style="display:flex; justify-content:space-between; gap:8px;">
+            <div class="skel-line" style="width:130px; height:22px;"></div>
+            <div class="skel-line" style="width:76px; height:16px;"></div>
+          </div>
+          <div class="skel-line" style="width:88%; height:22px;"></div>
+          <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:7px;">
+            <div class="skel-line" style="height:52px; border-radius:14px;"></div>
+            <div class="skel-line" style="height:52px; border-radius:14px;"></div>
+            <div class="skel-line" style="height:52px; border-radius:14px;"></div>
+            <div class="skel-line" style="height:52px; border-radius:14px;"></div>
+          </div>
+          <div style="display:flex; justify-content:space-between; margin-top:4px; padding-top:10px; border-top:1px solid rgba(125,211,252,0.12);">
+            <div class="skel-line" style="width:155px; height:28px;"></div>
+            <div class="skel-line" style="width:66px; height:28px;"></div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    /* === Firebase Initialization & Unified Account Sync === */
+    async function initFirebase() {
+      try {
+        fbApp = getApps().length ? getApps()[0] : initializeApp(FIREBASE_CONFIG);
+        fbAuth = getAuth(fbApp);
+        fbDb = getFirestore(fbApp);
+
+        try {
+          const redir = await getRedirectResult(fbAuth);
+          if (redir && redir.user) showToast(`✨ 已登入 Google：${redir.user.displayName || redir.user.email}`);
+        } catch (e) {}
+
+        onAuthStateChanged(fbAuth, async (user) => {
+          currentGoogleUser = user || null;
+          updateAuthUI();
+          await reloadAndSyncUserData();
+        });
+      } catch (err) {
+        console.warn('Firebase init error:', err);
+      }
+    }
+
+    function updateAuthUI() {
+      const avatarEl = document.getElementById('userAvatarEl');
+      const labelEl = document.getElementById('userLabelEl');
+      const titleEl = document.getElementById('fbAccountTitle');
+      const subEl = document.getElementById('fbAccountSub');
+      const modalBtn = document.getElementById('modalGoogleAuthBtn');
+
+      if (currentGoogleUser) {
+        const displayName = currentGoogleUser.displayName || currentGoogleUser.email?.split('@')[0] || '已登入';
+        labelEl.textContent = displayName.slice(0, 8);
+        avatarEl.innerHTML = currentGoogleUser.photoURL
+          ? `<img src="${escapeHTML(currentGoogleUser.photoURL)}" alt="" />`
+          : displayName.slice(0, 1);
+        titleEl.textContent = `${displayName}（已連線雲端）`;
+        subEl.textContent = `${currentGoogleUser.email} · 與新聞主頁共用訂閱與離線收藏`;
+        modalBtn.textContent = '登出 Google';
+        modalBtn.className = 'pill-btn indigo';
+      } else {
+        labelEl.textContent = '登入';
+        avatarEl.textContent = '👤';
+        titleEl.textContent = 'Google 帳號雲端同步';
+        subEl.textContent = '已連接 otaku-pulse · 登入後同步共享訂閱與離線收藏';
+        modalBtn.textContent = '登入 Google';
+        modalBtn.className = 'pill-btn sky';
+      }
+    }
+
+    async function reloadAndSyncUserData() {
+      prefs = loadJSON(getScopedKey(BASE_KEYS.PREFS), {});
+      feeds = loadJSON(getScopedKey(BASE_KEYS.FEEDS), JSON.parse(JSON.stringify(DEFAULT_FEEDS)));
+      customEvents = loadJSON(getScopedKey(BASE_KEYS.CUSTOM_EVENTS), JSON.parse(JSON.stringify(DEFAULT_EVENTS)));
+      rssEvents = loadJSON(getScopedKey(BASE_KEYS.RSS_EVENTS), []);
+      bookmarks = loadJSON(getScopedKey(BASE_KEYS.BOOKMARKS), []);
+      bookmarkCache = loadJSON(getScopedKey(BASE_KEYS.BOOKMARK_CACHE), {});
+
       if (currentGoogleUser && fbDb) {
         try {
           const snap = await getDoc(doc(fbDb, 'users', currentGoogleUser.uid));
-          if (snap.exists() && Array.isArray(snap.data().countdownEvents) && snap.data().countdownEvents.length) {
-            events = snap.data().countdownEvents;
-            saveJSON(getScopedKey(), events);
-          } else {
-            await saveEvents();
+          if (snap.exists()) {
+            const cloud = snap.data();
+            if (cloud.prefs) {
+              prefs = { ...prefs, ...cloud.prefs };
+              saveJSON(getScopedKey(BASE_KEYS.PREFS), prefs);
+            }
+            if (Array.isArray(cloud.feeds) && cloud.feeds.length) {
+              feeds = cloud.feeds;
+              saveJSON(getScopedKey(BASE_KEYS.FEEDS), feeds);
+            }
+            if (Array.isArray(cloud.countdownEvents) && cloud.countdownEvents.length) {
+              customEvents = cloud.countdownEvents;
+              saveJSON(getScopedKey(BASE_KEYS.CUSTOM_EVENTS), customEvents);
+            }
+            if (Array.isArray(cloud.countdownBookmarks)) {
+              bookmarks = Array.from(new Set([...bookmarks, ...cloud.countdownBookmarks]));
+              saveJSON(getScopedKey(BASE_KEYS.BOOKMARKS), bookmarks);
+            }
+            if (cloud.bookmarkedCountdowns && typeof cloud.bookmarkedCountdowns === 'object') {
+              bookmarkCache = { ...cloud.bookmarkedCountdowns, ...bookmarkCache };
+              saveJSON(getScopedKey(BASE_KEYS.BOOKMARK_CACHE), bookmarkCache);
+            }
           }
-        } catch (e) {}
+          await pushCloudUserData();
+        } catch (e) { console.warn('Cloud sync error:', e); }
       }
+
+      applySharedPrefs();
       renderAll();
     }
 
-    async function saveEvents() {
-      saveJSON(getScopedKey(), events);
-      if (currentGoogleUser && fbDb) {
-        try {
-          await setDoc(doc(fbDb, 'users', currentGoogleUser.uid), {
-            countdownEvents: events,
-            updatedAt: new Date().toISOString()
-          }, { merge: true });
-        } catch (e) {}
+    async function pushCloudUserData() {
+      if (!currentGoogleUser || !fbDb) return;
+      try {
+        await setDoc(doc(fbDb, 'users', currentGoogleUser.uid), {
+          email: currentGoogleUser.email || '',
+          displayName: currentGoogleUser.displayName || '',
+          feeds,
+          countdownEvents: customEvents,
+          countdownBookmarks: bookmarks,
+          bookmarkedCountdowns: bookmarkCache,
+          updatedAt: new Date().toISOString()
+        }, { merge: true });
+      } catch (e) { console.warn('Cloud save failed:', e); }
+    }
+
+    /* === Smart RSS Event Extraction (Uses Same RSS Sources as News) === */
+    function inferCountdownCategory(text, fallbackCat) {
+      const t = (text || '').toLowerCase();
+      if (/售票|搶票|開賣|抽選|登記|門票|票價/.test(t)) return 'ticket';
+      if (/cosplay|同人|ff|cwt|pf|漫博|場次|外拍|動漫節/.test(t)) return 'cosplay';
+      if (/演唱會|live|巡演|開演|單曲|專輯|j-pop|yoasobi|ado|米津|lisa|aimyon|king gnu|主題曲/.test(t)) return 'music';
+      return fallbackCat === 'voice' ? 'anime' : (fallbackCat || 'anime');
+    }
+
+    function extractTargetISOFromText(title, desc) {
+      const combined = `${title} ${desc}`;
+      const now = new Date();
+      const curYear = now.getFullYear();
+
+      // 1. 完整年月日：2026年12月20日 或 2027/1/15 或 2027-02-06
+      const fullMatch = combined.match(/(202[6-9])\s*[年\/\-]\s*(1[0-2]|0?[1-9])\s*[月\/\-]\s*(3[01]|[12]\d|0?[1-9])\s*日?(?:\s*(?:（[^）]*）|\([^)]*\))?\s*([01]?\d|2[0-3])\s*[:：]\s*([0-5]\d))?/);
+      if (fullMatch) {
+        const y = Number(fullMatch[1]);
+        const m = Number(fullMatch[2]);
+        const d = Number(fullMatch[3]);
+        const hr = fullMatch[4] ? Number(fullMatch[4]) : 10;
+        const min = fullMatch[5] ? Number(fullMatch[5]) : 0;
+        const dt = new Date(y, m - 1, d, hr, min, 0);
+        if (!isNaN(dt.getTime())) return dt.toISOString();
       }
+
+      // 2. 月日（含「日」字或括號星期，避免誤抓 1/7 比例模型）：12月20日、1月15日、12/20（日）
+      const mdMatch = combined.match(/(1[0-2]|0?[1-9])\s*月\s*(3[01]|[12]\d|0?[1-9])\s*日(?:\s*(?:（[^）]*）|\([^)]*\))?\s*([01]?\d|2[0-3])\s*[:：]\s*([0-5]\d))?/)
+        || combined.match(/(1[0-2]|0?[1-9])\/(3[01]|[12]\d|0?[1-9])\s*(?:（[日一二三四五六週]|\([日一二三四五六週]|舉辦|開演|開播|上映|發售|售票)/);
+
+      if (mdMatch) {
+        const m = Number(mdMatch[1]);
+        const d = Number(mdMatch[2]);
+        const hr = mdMatch[3] ? Number(mdMatch[3]) : 10;
+        const min = mdMatch[4] ? Number(mdMatch[4]) : 0;
+        let y = curYear;
+        let dt = new Date(y, m - 1, d, hr, min, 0);
+        // 若該月日已過去超過 5 天（例如目前 12 月，新聞寫 1 月或 2 月），自動推算為明年
+        if (dt.getTime() < now.getTime() - 5 * 86400000) {
+          y = curYear + 1;
+          dt = new Date(y, m - 1, d, hr, min, 0);
+        }
+        if (!isNaN(dt.getTime())) return dt.toISOString();
+      }
+
+      return null;
+    }
+
+    function parseXMLFeedForCountdown(xmlText, feed) {
+      const doc = new DOMParser().parseFromString(xmlText, 'text/xml');
+      if (doc.querySelector('parsererror')) return [];
+      const out = [];
+      Array.from(doc.querySelectorAll('item, entry')).slice(0, 30).forEach(el => {
+        const title = stripHTML(el.querySelector('title')?.textContent || '');
+        const link = el.querySelector('link')?.textContent?.trim() || el.querySelector('link[href]')?.getAttribute('href') || '';
+        const desc = stripHTML(el.querySelector('description, summary, content')?.textContent || '');
+        if (!title || !link) return;
+        const targetISO = extractTargetISOFromText(title, desc);
+        if (!targetISO) return;
+        // 僅保留未來或近 2 天內的活動倒數
+        if (new Date(targetISO).getTime() < Date.now() - 2 * 86400000) return;
+
+        out.push({
+          id: 'rss-' + link,
+          title,
+          category: inferCountdownCategory(`${title} ${desc}`, feed.category),
+          targetISO,
+          venue: `${feed.name}（RSS 情報）`,
+          sourceId: feed.id,
+          sourceName: feed.name,
+          description: desc || '來自共享 RSS 訂閱的活動日期情報，點擊「前往官網 / 原文」查看完整公告。',
+          link,
+          pinned: false,
+          isRss: true
+        });
+      });
+      return out;
+    }
+
+    async function fetchWithTimeout(url, ms = 6500) {
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), ms);
+      try {
+        const res = await fetch(url, { signal: ctrl.signal });
+        clearTimeout(timer);
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return res;
+      } catch (e) {
+        clearTimeout(timer);
+        throw e;
+      }
+    }
+
+    async function fetchSingleFeedCountdowns(feed) {
+      const encoded = encodeURIComponent(feed.url);
+      return Promise.any([
+        (async () => {
+          const res = await fetchWithTimeout(`https://api.rss2json.com/v1/api.json?rss_url=${encoded}`, 6500);
+          const data = await res.json();
+          if (data.status !== 'ok' || !Array.isArray(data.items) || !data.items.length) throw new Error('empty');
+          const out = [];
+          data.items.slice(0, 30).forEach(it => {
+            const title = stripHTML(it.title);
+            const desc = stripHTML(it.description || it.content || '');
+            const link = it.link || it.guid;
+            if (!title || !link) return;
+            const targetISO = extractTargetISOFromText(title, desc);
+            if (!targetISO || new Date(targetISO).getTime() < Date.now() - 2 * 86400000) return;
+            out.push({
+              id: 'rss-' + link,
+              title,
+              category: inferCountdownCategory(`${title} ${desc}`, feed.category),
+              targetISO,
+              venue: `${feed.name}（RSS 情報）`,
+              sourceId: feed.id,
+              sourceName: feed.name,
+              description: desc || '來自共享 RSS 訂閱的活動日期情報，點擊「前往官網 / 原文」查看完整公告。',
+              link,
+              pinned: false,
+              isRss: true
+            });
+          });
+          return out;
+        })(),
+        (async () => {
+          const res = await fetchWithTimeout(`https://api.allorigins.win/raw?url=${encoded}`, 7000);
+          return parseXMLFeedForCountdown(await res.text(), feed);
+        })()
+      ]);
+    }
+
+    async function syncSharedRssAndCloud(manual = false) {
+      if (state.isSyncing) return;
+      state.isSyncing = true;
+      document.getElementById('syncBtn').disabled = true;
+      if (manual) renderShimmerSkeleton(4);
+
+      if (currentGoogleUser) {
+        await reloadAndSyncUserData();
+      }
+
+      const activeFeeds = feeds.filter(f => f.enabled);
+      const results = await Promise.allSettled(activeFeeds.map(f => fetchSingleFeedCountdowns(f)));
+      let fetched = [];
+      results.forEach(r => {
+        if (r.status === 'fulfilled' && Array.isArray(r.value)) fetched.push(...r.value);
+      });
+
+      if (fetched.length > 0) {
+        const map = new Map();
+        [...fetched, ...rssEvents].forEach(ev => {
+          if (!map.has(ev.id)) map.set(ev.id, ev);
+        });
+        rssEvents = Array.from(map.values())
+          .filter(ev => new Date(ev.targetISO).getTime() >= Date.now() - 2 * 86400000)
+          .slice(0, 80);
+        saveJSON(getScopedKey(BASE_KEYS.RSS_EVENTS), rssEvents);
+        if (manual) showToast(`已同步 ${fetched.length} 筆 RSS 活動倒數`);
+      } else if (manual) {
+        showToast('已完成雲端同步（目前無新增日期情報）');
+      }
+
+      if (currentGoogleUser) await pushCloudUserData();
+      state.isSyncing = false;
+      document.getElementById('syncBtn').disabled = false;
+      renderAll();
+    }
+
+    /* === Unified Event Pool (Custom + RSS + Offline Bookmarked Snapshots) === */
+    function getAllMergedEvents() {
+      const map = new Map();
+      // 1. 先放入離線收藏快取，確保離線或 RSS 過期後已收藏項目永遠存在
+      Object.values(bookmarkCache).forEach(ev => {
+        if (ev && ev.id) map.set(ev.id, ev);
+      });
+      // 2. 放入 RSS 擷取的倒數
+      rssEvents.forEach(ev => {
+        if (ev && ev.id) map.set(ev.id, ev);
+      });
+      // 3. 放入使用者自訂倒數（優先權最高）
+      customEvents.forEach(ev => {
+        if (ev && ev.id) map.set(ev.id, ev);
+      });
+      return Array.from(map.values());
     }
 
     function getMonthKey(iso) {
@@ -647,17 +1149,35 @@
     function getCatBadgeInfo(cat) {
       if (cat === 'music') return { label: 'J-POP', cls: 'music' };
       if (cat === 'ticket') return { label: '搶票', cls: 'ticket' };
-      return { label: cat === 'cosplay' ? 'Cosplay' : '動漫', cls: '' };
+      if (cat === 'cosplay') return { label: 'Cosplay', cls: 'cosplay' };
+      return { label: '動漫', cls: '' };
     }
 
     function renderAll() {
-      const hasExtra = state.onlyPinned || state.month !== 'all';
+      document.getElementById('bookmarkTabCount').textContent = bookmarks.length;
+
+      const hasExtra = state.onlyPinned || state.onlyRss || state.sourceId !== 'all' || state.month !== 'all';
       filterBadgeDot.classList.toggle('visible', hasExtra);
       topFilterBtn.classList.toggle('active', state.drawerOpen || hasExtra);
 
+      const allEvents = getAllMergedEvents();
+
+      // Render Source Pills in Filter Drawer
+      const enabledFeeds = feeds.filter(f => f.enabled);
+      sourceFilterBar.innerHTML = [
+        `<button class="source-pill ${state.sourceId === 'all' ? 'active' : ''}" data-src="all">全部來源</button>`,
+        `<button class="source-pill ${state.sourceId === 'custom' ? 'active' : ''}" data-src="custom">手動自訂 (${customEvents.length})</button>`,
+        ...enabledFeeds.map(f => `<button class="source-pill ${state.sourceId === f.id ? 'active' : ''}" data-src="${f.id}">${escapeHTML(f.name)}</button>`)
+      ].join('');
+
+      // Base pool for month counts
+      const basePool = state.category === 'bookmarks'
+        ? allEvents.filter(ev => bookmarks.includes(ev.id))
+        : allEvents;
+
       const monthCounts = new Map();
-      events.forEach(ev => {
-        if (state.category !== 'all' && ev.category !== state.category) return;
+      basePool.forEach(ev => {
+        if (state.category !== 'all' && state.category !== 'bookmarks' && ev.category !== state.category) return;
         const mk = getMonthKey(ev.targetISO);
         if (mk) monthCounts.set(mk, (monthCounts.get(mk) || 0) + 1);
       });
@@ -670,30 +1190,59 @@
         ...sortedMonths.map(ym => `<button class="month-pill ${state.month === ym ? 'active' : ''}" data-month="${ym}">${Number(ym.split('-')[1])}月 ${monthCounts.get(ym)}</button>`)
       ].join('');
 
-      const filtered = events.filter(ev => {
-        if (state.category !== 'all' && ev.category !== state.category) return false;
+      const filtered = basePool.filter(ev => {
+        if (state.category !== 'all' && state.category !== 'bookmarks' && ev.category !== state.category) return false;
         if (state.month !== 'all' && getMonthKey(ev.targetISO) !== state.month) return false;
         if (state.onlyPinned && !ev.pinned) return false;
-        if (state.query && !`${ev.title} ${ev.venue || ''}`.toLowerCase().includes(state.query.toLowerCase())) return false;
+        if (state.onlyRss && !ev.isRss) return false;
+        if (state.sourceId !== 'all') {
+          if (state.sourceId === 'custom' && ev.isRss) return false;
+          if (state.sourceId !== 'custom' && ev.sourceId !== state.sourceId) return false;
+        }
+        if (state.query) {
+          const q = state.query.toLowerCase();
+          if (!`${ev.title} ${ev.venue || ''} ${ev.sourceName || ''} ${ev.description || ''}`.toLowerCase().includes(q)) return false;
+        }
         return true;
       }).sort((a, b) => {
         if (Boolean(a.pinned) !== Boolean(b.pinned)) return a.pinned ? -1 : 1;
         return new Date(a.targetISO) - new Date(b.targetISO);
       });
 
-      const activeCount = filtered.filter(ev => !computeDiff(ev.targetISO).ended).length;
-      document.getElementById('summaryStatsText').textContent = `共 ${filtered.length} 項倒數 ・ 進行中 ${activeCount} 項`;
+      document.getElementById('summaryStatsText').textContent = `共 ${filtered.length} 項倒數 ・ 已收藏 ${bookmarks.length} 項`;
+
+      if (!filtered.length) {
+        countdownGrid.innerHTML = `
+          <div class="empty-state">
+            <h3 style="margin-bottom:8px; color:#fff;">目前篩選條件下尚無倒數項目</h3>
+            <p style="margin-bottom:14px; font-size:0.84rem;">可點擊右上角「↻」同步共享 RSS 情報，或手動新增活動倒數：</p>
+            <div style="display:flex; justify-content:center; gap:8px; flex-wrap:wrap;">
+              <button class="pill-btn sky" id="emptySyncBtn">↻ 立即同步 RSS 情報</button>
+              <button class="pill-btn" id="emptyResetBtn">重設篩選條件</button>
+            </div>
+          </div>`;
+        document.getElementById('emptySyncBtn')?.addEventListener('click', () => syncSharedRssAndCloud(true));
+        document.getElementById('emptyResetBtn')?.addEventListener('click', () => {
+          state.category = 'all'; state.month = 'all'; state.sourceId = 'all'; state.onlyPinned = false; state.onlyRss = false;
+          document.querySelectorAll('#categoryTabs .cat-pill').forEach(b => b.classList.toggle('active', b.dataset.cat === 'all'));
+          renderAll();
+        });
+        return;
+      }
 
       const pad = n => String(n).padStart(2, '0');
       countdownGrid.innerHTML = filtered.map((ev, idx) => {
         const badge = getCatBadgeInfo(ev.category);
         const diff = computeDiff(ev.targetISO);
+        const isSaved = bookmarks.includes(ev.id);
+        const srcText = ev.isRss ? `📡 ${escapeHTML(ev.sourceName || 'RSS 情報')}` : (ev.pinned ? '📌 置頂自訂' : '自訂倒數');
+
         return `
           <article class="card ${diff.ended ? 'ended' : ''}" style="--i:${idx}">
             <div class="card-top">
-              <div style="display:flex; align-items:center; gap:7px;">
+              <div class="card-badge-group">
                 <span class="cat-tag ${badge.cls}">${badge.label}</span>
-                ${ev.pinned ? '<span style="font-size:0.74rem; color:var(--sky-light); font-weight:700;">📌 置頂</span>' : ''}
+                <span class="source-label">${srcText}</span>
               </div>
               <span class="card-time">${formatShortTarget(ev.targetISO)}</span>
             </div>
@@ -706,12 +1255,13 @@
               <div class="timer-cell"><span class="timer-num" data-unit="secs">${pad(diff.secs)}</span><span class="timer-unit">SEC 秒</span></div>
             </div>
             <div class="card-footer">
-              <div style="display:flex; gap:7px;">
-                <button class="pill-btn" data-action="pin" data-id="${escapeHTML(ev.id)}">${ev.pinned ? '📌 已置頂' : '📍 置頂'}</button>
-                <button class="pill-btn sky" data-action="edit" data-id="${escapeHTML(ev.id)}">編輯</button>
-                <button class="pill-btn indigo" data-action="delete" data-id="${escapeHTML(ev.id)}">刪除</button>
+              <div class="card-left-actions">
+                <button class="pill-btn ${isSaved ? 'bookmarked' : ''}" data-action="bookmark" data-id="${escapeHTML(ev.id)}">${isSaved ? '★ 已收藏' : '☆ 收藏'}</button>
+                <button class="pill-btn sky" data-action="read" data-id="${escapeHTML(ev.id)}">閱讀全文</button>
+                ${!ev.isRss ? `<button class="pill-btn" data-action="edit" data-id="${escapeHTML(ev.id)}">編輯</button>` : ''}
+                ${!ev.isRss ? `<button class="pill-btn indigo" data-action="delete" data-id="${escapeHTML(ev.id)}">刪除</button>` : ''}
               </div>
-              ${ev.link ? `<a class="pill-btn" href="${escapeHTML(ev.link)}" target="_blank" rel="noopener noreferrer">官網 ↗</a>` : ''}
+              ${ev.link ? `<a class="pill-btn" href="${escapeHTML(ev.link)}" target="_blank" rel="noopener noreferrer">原文 ↗</a>` : ''}
             </div>
           </article>`;
       }).join('');
@@ -731,6 +1281,23 @@
       });
     }
 
+    function renderFeedList() {
+      const catTagMap = { anime: 'ANIME', music: 'JPOP', cosplay: 'COSPLAY', voice: 'VOICE' };
+      document.getElementById('feedListContainer').innerHTML = feeds.map(f => `
+        <div class="sub-card">
+          <div class="sub-card-info">
+            <strong>[${catTagMap[f.category] || 'NEWS'}] ${escapeHTML(f.name)}</strong>
+            <span>${escapeHTML(f.url)}</span>
+          </div>
+          <div style="display:flex; gap:6px; flex-shrink:0;">
+            <button class="pill-btn sky" style="padding:5px 12px; font-size:0.76rem;" data-edit-feed="${f.id}">編輯</button>
+            <button class="pill-btn indigo" style="padding:5px 12px; font-size:0.76rem;" data-del-feed="${f.id}">刪除</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    /* === Event Listeners === */
     topFilterBtn.addEventListener('click', () => {
       state.drawerOpen = !state.drawerOpen;
       filterDrawer.classList.toggle('open', state.drawerOpen);
@@ -746,21 +1313,28 @@
       e.currentTarget.classList.toggle('sky', state.onlyPinned);
       renderAll();
     });
+    document.getElementById('onlyRssBtn').addEventListener('click', e => {
+      state.onlyRss = !state.onlyRss;
+      e.currentTarget.classList.toggle('sky', state.onlyRss);
+      renderAll();
+    });
     document.getElementById('resetFiltersBtn').addEventListener('click', () => {
-      state.category = 'all'; state.month = 'all'; state.onlyPinned = false;
+      state.category = 'all'; state.month = 'all'; state.sourceId = 'all'; state.onlyPinned = false; state.onlyRss = false;
       document.getElementById('onlyPinnedBtn').classList.remove('sky');
+      document.getElementById('onlyRssBtn').classList.remove('sky');
       document.querySelectorAll('#categoryTabs .cat-pill').forEach(b => b.classList.toggle('active', b.dataset.cat === 'all'));
       renderAll();
       showToast('已重設篩選條件');
     });
 
-    document.getElementById('authPillBtn').addEventListener('click', async () => {
-      if (!fbAuth) { showToast('Firebase 初始化中，請稍後再試'); return; }
-      if (currentGoogleUser) { await signOut(fbAuth); showToast('已登出 Google 帳號'); return; }
-      const provider = new GoogleAuthProvider();
-      try { await signInWithPopup(fbAuth, provider); showToast('✨ Google 帳號登入成功'); }
-      catch (err) { if (err.code === 'auth/popup-blocked') await signInWithRedirect(fbAuth, provider); }
+    sourceFilterBar.addEventListener('click', e => {
+      const pill = e.target.closest('.source-pill');
+      if (!pill) return;
+      state.sourceId = pill.dataset.src;
+      renderAll();
     });
+
+    document.getElementById('syncBtn').addEventListener('click', () => syncSharedRssAndCloud(true));
 
     document.getElementById('categoryTabs').addEventListener('click', e => {
       const btn = e.target.closest('.cat-pill[data-cat]');
@@ -787,6 +1361,75 @@
       state.query = ''; searchInput.value = ''; clearSearchBtn.classList.remove('visible'); renderAll();
     });
 
+    // Card Actions: Offline Bookmark, Reader Modal, Edit, Delete
+    countdownGrid.addEventListener('click', async e => {
+      const btn = e.target.closest('[data-action]');
+      if (!btn) return;
+      const id = btn.dataset.id;
+      const allEvents = getAllMergedEvents();
+      const ev = allEvents.find(x => x.id === id);
+      if (!ev) return;
+
+      if (btn.dataset.action === 'bookmark') {
+        const idx = bookmarks.indexOf(id);
+        if (idx >= 0) {
+          bookmarks.splice(idx, 1);
+          delete bookmarkCache[id];
+          showToast('已取消收藏');
+        } else {
+          bookmarks.push(id);
+          // 儲存完整離線快照，斷網或 RSS 輪替後仍可完整離線閱讀
+          bookmarkCache[id] = { ...ev, savedAt: new Date().toISOString() };
+          showToast('★ 已收藏並離線快取（同步至帳號）');
+        }
+        saveJSON(getScopedKey(BASE_KEYS.BOOKMARKS), bookmarks);
+        saveJSON(getScopedKey(BASE_KEYS.BOOKMARK_CACHE), bookmarkCache);
+        await pushCloudUserData();
+        renderAll();
+      } else if (btn.dataset.action === 'read') {
+        document.getElementById('readerTitle').textContent = ev.title;
+        document.getElementById('readerMeta').textContent = `${ev.venue || ev.sourceName || 'ACG倒數'} ・ 目標時間 ${formatShortTarget(ev.targetISO)}`;
+        document.getElementById('readerBody').textContent = ev.description || '無額外備註內容。';
+        const linkEl = document.getElementById('readerOriginalLink');
+        if (ev.link) {
+          linkEl.href = ev.link;
+          linkEl.style.display = 'inline-flex';
+        } else {
+          linkEl.style.display = 'none';
+        }
+        document.getElementById('readerModal').classList.add('open');
+      } else if (btn.dataset.action === 'edit') {
+        document.getElementById('modalTitle').textContent = '編輯倒數活動';
+        document.getElementById('editEventId').value = ev.id;
+        document.getElementById('evCat').value = ev.category;
+        document.getElementById('evTitle').value = ev.title;
+        document.getElementById('evDateTime').value = toLocalInput(ev.targetISO);
+        document.getElementById('evVenue').value = ev.venue || '';
+        document.getElementById('evLink').value = ev.link || '';
+        document.getElementById('evPinned').checked = Boolean(ev.pinned);
+        eventModal.classList.add('open');
+      } else if (btn.dataset.action === 'delete') {
+        customEvents = customEvents.filter(x => x.id !== id);
+        bookmarks = bookmarks.filter(b => b !== id);
+        delete bookmarkCache[id];
+        saveJSON(getScopedKey(BASE_KEYS.CUSTOM_EVENTS), customEvents);
+        saveJSON(getScopedKey(BASE_KEYS.BOOKMARKS), bookmarks);
+        saveJSON(getScopedKey(BASE_KEYS.BOOKMARK_CACHE), bookmarkCache);
+        await pushCloudUserData();
+        renderAll();
+        showToast('已刪除該倒數項目');
+      }
+    });
+
+    const readerModal = document.getElementById('readerModal');
+    document.getElementById('closeReaderBtn').addEventListener('click', () => readerModal.classList.remove('open'));
+    readerModal.addEventListener('click', e => { if (e.target === readerModal) readerModal.classList.remove('open'); });
+    document.getElementById('copyReaderBtn').addEventListener('click', () => {
+      navigator.clipboard?.writeText(document.getElementById('readerBody').textContent);
+      showToast('📋 已複製內容');
+    });
+
+    // Add / Edit Event Modal
     const eventModal = document.getElementById('eventModal');
     function toLocalInput(iso) {
       const d = iso ? new Date(iso) : new Date(Date.now() + 7 * 86400000);
@@ -816,54 +1459,130 @@
         targetISO: new Date(document.getElementById('evDateTime').value).toISOString(),
         venue: document.getElementById('evVenue').value.trim(),
         link: document.getElementById('evLink').value.trim(),
-        pinned: document.getElementById('evPinned').checked
+        description: document.getElementById('evVenue').value.trim() || '使用者自訂 ACG 活動倒數',
+        pinned: document.getElementById('evPinned').checked,
+        isRss: false
       };
       if (editId) {
-        const idx = events.findIndex(x => x.id === editId);
-        if (idx >= 0) events[idx] = { ...events[idx], ...payload };
-        showToast('✨ 已更新倒數活動');
+        const idx = customEvents.findIndex(x => x.id === editId);
+        if (idx >= 0) {
+          customEvents[idx] = { ...customEvents[idx], ...payload };
+          if (bookmarkCache[editId]) bookmarkCache[editId] = { ...customEvents[idx] };
+        }
+        showToast('✨ 已更新並同步倒數活動');
       } else {
-        events.unshift({ id: 'ev-' + Date.now(), ...payload });
-        showToast('✨ 已新增倒數活動');
+        customEvents.unshift({ id: 'ev-' + Date.now(), ...payload });
+        showToast('✨ 已新增並同步倒數活動');
       }
-      await saveEvents();
+      saveJSON(getScopedKey(BASE_KEYS.CUSTOM_EVENTS), customEvents);
+      saveJSON(getScopedKey(BASE_KEYS.BOOKMARK_CACHE), bookmarkCache);
+      await pushCloudUserData();
       eventModal.classList.remove('open');
       renderAll();
     });
 
-    countdownGrid.addEventListener('click', async e => {
-      const btn = e.target.closest('[data-action]');
-      if (!btn) return;
-      const id = btn.dataset.id;
-      const ev = events.find(x => x.id === id);
-      if (!ev) return;
-      if (btn.dataset.action === 'pin') {
-        ev.pinned = !ev.pinned;
-        await saveEvents();
-        renderAll();
-        showToast(ev.pinned ? '📌 已置頂' : '已取消置頂');
-      } else if (btn.dataset.action === 'edit') {
-        document.getElementById('modalTitle').textContent = '編輯倒數活動';
-        document.getElementById('editEventId').value = ev.id;
-        document.getElementById('evCat').value = ev.category;
-        document.getElementById('evTitle').value = ev.title;
-        document.getElementById('evDateTime').value = toLocalInput(ev.targetISO);
-        document.getElementById('evVenue').value = ev.venue || '';
-        document.getElementById('evLink').value = ev.link || '';
-        document.getElementById('evPinned').checked = Boolean(ev.pinned);
-        eventModal.classList.add('open');
-      } else if (btn.dataset.action === 'delete') {
-        events = events.filter(x => x.id !== id);
-        await saveEvents();
-        renderAll();
-        showToast('已刪除該倒數項目');
+    // Settings & Shared RSS Subscription Modal
+    const settingsModal = document.getElementById('settingsModal');
+    function openSettingsModal() {
+      renderFeedList();
+      settingsModal.classList.add('open');
+    }
+    document.getElementById('settingsBtn').addEventListener('click', openSettingsModal);
+    document.getElementById('authPillBtn').addEventListener('click', openSettingsModal);
+    document.getElementById('closeSettingsBtn').addEventListener('click', () => settingsModal.classList.remove('open'));
+    settingsModal.addEventListener('click', e => { if (e.target === settingsModal) settingsModal.classList.remove('open'); });
+
+    document.getElementById('cloudSyncModalBtn').addEventListener('click', async () => {
+      await syncSharedRssAndCloud(true);
+    });
+
+    document.getElementById('modalGoogleAuthBtn').addEventListener('click', async () => {
+      if (!fbAuth) return;
+      if (currentGoogleUser) {
+        await signOut(fbAuth);
+        showToast('已登出 Google 帳號');
+        return;
+      }
+      const provider = new GoogleAuthProvider();
+      try {
+        await signInWithPopup(fbAuth, provider);
+        showToast('✨ Google 帳號登入成功');
+      } catch (err) {
+        if (err.code === 'auth/popup-blocked') await signInWithRedirect(fbAuth, provider);
       }
     });
 
+    document.getElementById('addFeedBtn').addEventListener('click', async () => {
+      const editId = document.getElementById('editingFeedId').value;
+      const category = document.getElementById('newFeedCat').value;
+      const name = document.getElementById('newFeedName').value.trim();
+      const rawUrl = document.getElementById('newFeedUrl').value.trim();
+      if (!rawUrl) { showToast('請輸入 RSS 網址或關鍵字'); return; }
+
+      const isUrl = /^https?:\/\//i.test(rawUrl);
+      const finalUrl = isUrl ? rawUrl : `https://news.google.com/rss/search?q=${encodeURIComponent(rawUrl)}&hl=zh-TW&gl=TW&ceid=TW:zh-Hant`;
+      const finalName = name || (isUrl ? '自訂訂閱' : rawUrl);
+
+      if (editId) {
+        const target = feeds.find(x => x.id === editId);
+        if (target) { target.category = category; target.name = finalName; target.url = finalUrl; }
+        document.getElementById('editingFeedId').value = '';
+        document.getElementById('addFeedBtn').textContent = '＋ 新增共享訂閱來源';
+        showToast('✨ 已更新共享訂閱來源');
+      } else {
+        feeds.unshift({ id: 'custom-' + Date.now(), name: finalName, category, url: finalUrl, enabled: true });
+        showToast('✨ 已新增共享訂閱來源');
+      }
+
+      document.getElementById('newFeedName').value = '';
+      document.getElementById('newFeedUrl').value = '';
+      saveJSON(getScopedKey(BASE_KEYS.FEEDS), feeds);
+      await pushCloudUserData();
+      renderFeedList();
+      renderAll();
+      syncSharedRssAndCloud(false);
+    });
+
+    document.getElementById('feedListContainer').addEventListener('click', async e => {
+      const editId = e.target.dataset.editFeed;
+      const delId = e.target.dataset.delFeed;
+      if (editId) {
+        const f = feeds.find(x => x.id === editId);
+        if (!f) return;
+        document.getElementById('editingFeedId').value = f.id;
+        document.getElementById('newFeedCat').value = f.category;
+        document.getElementById('newFeedName').value = f.name;
+        document.getElementById('newFeedUrl').value = f.url;
+        document.getElementById('addFeedBtn').textContent = '💾 儲存編輯內容';
+        document.getElementById('newFeedName').focus();
+      }
+      if (delId) {
+        feeds = feeds.filter(x => x.id !== delId);
+        saveJSON(getScopedKey(BASE_KEYS.FEEDS), feeds);
+        await pushCloudUserData();
+        renderFeedList();
+        renderAll();
+        showToast('已刪除共享訂閱來源');
+      }
+    });
+
+    document.getElementById('resetFeedsBtn').addEventListener('click', async () => {
+      feeds = JSON.parse(JSON.stringify(DEFAULT_FEEDS));
+      saveJSON(getScopedKey(BASE_KEYS.FEEDS), feeds);
+      await pushCloudUserData();
+      renderFeedList();
+      showToast('已恢復預設共享訂閱來源');
+      syncSharedRssAndCloud(true);
+    });
+
+    // Boot
+    applySharedPrefs();
     renderAll();
     updateLiveTimers();
     initFirebase();
+    syncSharedRssAndCloud(false);
     setInterval(updateLiveTimers, 1000);
+    setInterval(() => { if (!document.hidden) syncSharedRssAndCloud(false); }, 15 * 60 * 1000);
   </script>
 </body>
 </html>
