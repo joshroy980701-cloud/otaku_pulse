@@ -11,12 +11,23 @@
   <link rel="manifest" href="./manifest.json?v=14" />
   <link rel="icon" href="./icon-512.png?v=14" type="image/png" />
   <link rel="apple-touch-icon" href="./icon-512.png?v=14" />
+  <link rel="preload" href="./jf-openhuninn-2.1.ttf" as="font" type="font/ttf" crossorigin />
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
 
   <style>
+    @font-face {
+      font-family: "jf-openhuninn";
+      src:
+        url("./jf-openhuninn-2.1.ttf") format("truetype"),
+        url("./fonts/jf-openhuninn-2.1.ttf") format("truetype");
+      font-weight: 100 900;
+      font-style: normal;
+      font-display: swap;
+    }
+
     :root {
       --bg: #050a14;
       --glass-surface: linear-gradient(160deg, rgba(16, 32, 62, 0.88) 0%, rgba(9, 18, 36, 0.94) 100%);
@@ -53,7 +64,7 @@
     }
 
     body {
-      font-family: "Plus Jakarta Sans", "Noto Sans TC", -apple-system, BlinkMacSystemFont, "PingFang TC", "Microsoft JhengHei", sans-serif;
+      font-family: "jf-openhuninn", "Plus Jakarta Sans", "Noto Sans TC", -apple-system, BlinkMacSystemFont, "PingFang TC", "Microsoft JhengHei", sans-serif;
       -webkit-font-smoothing: antialiased;
       background:
         radial-gradient(ellipse at 18% 0%, rgba(37, 99, 235, 0.22) 0%, transparent 50%),
