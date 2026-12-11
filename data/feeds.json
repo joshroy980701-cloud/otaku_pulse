@@ -1,8 +1,108 @@
 {
-  "updated_at": "2026-12-11T11:24:20.393706+00:00",
+  "updated_at": "2026-12-11T13:15:23.703945+00:00",
   "items": [
     {
-      "id": "gnn-acg--2204924507022457930",
+      "id": "ann-news-4365560519452524166",
+      "category": "anime",
+      "sourceName": "Anime News Network",
+      "title": "FX Fighter Kurumi-chan ‒ Episode 11",
+      "link": "https://www.animenewsnetwork.com/review/fx-fighter-kurumi-chan/episode-11/.244674",
+      "summary": "If Mochiko is my most hated character (complimentary) then Yasuko is my most liked character (also complimentary) as she",
+      "pubDate": 1796992200000,
+      "tags": []
+    },
+    {
+      "id": "gnn-acg-1264148200352464056",
+      "category": "anime",
+      "sourceName": "巴哈姆特 GNN 動漫",
+      "title": "《生化奇兵：傳承合輯》今日上線 兩款《生化奇兵》新作揭幕全新紀元",
+      "link": "https://gnn.gamer.com.tw/detail.php?sn=316716",
+      "summary": "2K 今日於 The Game Awards 遊戲大獎盛會上，向全球玩家宣告《生化奇兵》正式邁入全新紀元，並重磅揭曉兩款系列新作：預計 2028 年初於PlayStation 5（PS5）、XBOX Series X|S 及 PC（Stea",
+      "pubDate": 1796990524000,
+      "tags": []
+    },
+    {
+      "id": "gnn-acg-170753210629623576",
+      "category": "anime",
+      "sourceName": "巴哈姆特 GNN 動漫",
+      "title": "《餓狼傳說 City of the Wolves》公布《鐵拳 8》瞬擊紫電「麗奈」角色預告影片",
+      "link": "https://gnn.gamer.com.tw/detail.php?sn=316715",
+      "summary": "株式會社 SNK 宣布，發售中的對戰格鬥遊戲《餓狼傳說 City of the Wolves》將與 Bandai Namco Entertainment Inc. 人氣對戰格鬥遊戲《鐵拳》系列進行合作，《鐵拳 8》的人氣角色「麗奈」將作為 ",
+      "pubDate": 1796990190000,
+      "tags": []
+    },
+    {
+      "id": "gnn-acg-1732759091120849006",
+      "category": "anime",
+      "sourceName": "巴哈姆特 GNN 動漫",
+      "title": "《Pokemon Pokopia 擴充票》第 2 彈「樂陶陶百變裝飾」發布中",
+      "link": "https://gnn.gamer.com.tw/detail.php?sn=316714",
+      "summary": "可享受自由自在慢活生活的 Nintendo Switch 2 軟體《Pokemon Pokopia》付費新增內容《Pokemon Pokopia 擴充票》第 2 彈「樂陶陶百變裝飾」現正發布中。 &nbsp; &nbsp; 在「樂陶陶百變裝",
+      "pubDate": 1796990017000,
+      "tags": []
+    },
+    {
+      "id": "gnn-acg-8151998375910259502",
+      "category": "anime",
+      "sourceName": "巴哈姆特 GNN 動漫",
+      "title": "兩人獨立團隊打造《利維坦：巨獸》登陸 Switch 平台",
+      "link": "https://gnn.gamer.com.tw/detail.php?sn=316713",
+      "summary": "來自吉爾吉斯的兩人獨立團隊 AmortizGames 宣布，存在主義恐怖遊戲《利維坦：巨獸（Leviathan: Rhino）》已於 2026 年 12 月 10 日在 Nintendo Switch 台灣 eShop 上市，支援繁體中文。",
+      "pubDate": 1796989912000,
+      "tags": []
+    },
+    {
+      "id": "gnn-acg--5462457075751326247",
+      "category": "anime",
+      "sourceName": "巴哈姆特 GNN 動漫",
+      "title": "【TpGS 27】MOZA Racing 推出 PlayStation 授權賽車模擬器新品",
+      "link": "https://gnn.gamer.com.tw/detail.php?sn=316712",
+      "summary": "羽澤科技總代理的全球模擬賽車硬體品牌 MOZA Racing 今日宣布，將正式於「2027 台北國際電玩展（Taipei Game Show）」登場。繼成為《Gran Turismo World Series》合作夥伴、並與《跑車浪漫旅 7",
+      "pubDate": 1796989782000,
+      "tags": []
+    },
+    {
+      "id": "gnn-acg--7011862150054702470",
+      "category": "anime",
+      "sourceName": "巴哈姆特 GNN 動漫",
+      "title": "亞克系統亞洲實施 ASW Fighting Game Sale",
+      "link": "https://gnn.gamer.com.tw/detail.php?sn=316711",
+      "summary": "亞克系統亞洲（ARC SYSTEM WORKS ASIA）宣布，即日起於香港＆台灣 Nintendo eShop、Microsoft Store、Steam 進行 ASW Fighting Game Sale 活動。本次活動除了《聖騎士之戰",
+      "pubDate": 1796989598000,
+      "tags": []
+    },
+    {
+      "id": "gnn-acg-7713434166719003350",
+      "category": "anime",
+      "sourceName": "巴哈姆特 GNN 動漫",
+      "title": "繪圖方塊 S 系列的集大成之作《繪圖方塊 S CLIMAX》發售",
+      "link": "https://gnn.gamer.com.tw/detail.php?sn=316710",
+      "summary": "Jupiter 宣布，繪圖方塊 S 系列的集大成之作《繪圖方塊 S CLIMAX（PICROSS S CLIMAX）》已正式對外發售。 &nbsp; &nbsp; 【以下內容為廠商提供資料原文】 &nbsp; 精選收錄來自 9 部「繪圖方塊",
+      "pubDate": 1796989453000,
+      "tags": []
+    },
+    {
+      "id": "gnn-acg--7849956343133683388",
+      "category": "anime",
+      "sourceName": "巴哈姆特 GNN 動漫",
+      "title": "Com2uS 旗下 Roguelike 遊戲《Guidus Zero》推出 Switch 版",
+      "link": "https://gnn.gamer.com.tw/detail.php?sn=316709",
+      "summary": "Com2uS Holdings 於今（11）日宣布，正式推出動作類 Roguelike 遊戲《Guidus Zero》的 Nintendo Switch 版本。 &nbsp; 《Guidus Zero》是一款以探索未知巨大天坑「傷痕」並與強",
+      "pubDate": 1796989230000,
+      "tags": []
+    },
+    {
+      "id": "gnn-acg-3156857061609689386",
+      "category": "anime",
+      "sourceName": "巴哈姆特 GNN 動漫",
+      "title": "《大反派千金 莉莉的計略》Switch 2 / PS5 版現已發售",
+      "link": "https://gnn.gamer.com.tw/detail.php?sn=316708",
+      "summary": "株式會社 Alliance Arts 宣布，已於 2026 年 12 月 3 日正式推出以惡役千金為主題的回合制策略遊戲《大反派千金 莉莉的計略》Nintendo Switch 2 版及 PlayStation 5 版。另外，Nintend",
+      "pubDate": 1796988742000,
+      "tags": []
+    },
+    {
+      "id": "gnn-acg--5265275379006196947",
       "category": "anime",
       "sourceName": "巴哈姆特 GNN 動漫",
       "title": "《血債血償：納粹獵殺者》公開最新宣傳影片 踏上不共戴天的血腥復仇之路",
@@ -12,7 +112,7 @@
       "tags": []
     },
     {
-      "id": "gnn-acg-5286296056794239369",
+      "id": "gnn-acg--6733257598085815575",
       "category": "anime",
       "sourceName": "巴哈姆特 GNN 動漫",
       "title": "續作《喋血復仇 2》故事背景與核心玩法揭露 預告明年 1 月直播帶來更多實機內容",
@@ -24,7 +124,17 @@
       ]
     },
     {
-      "id": "gnn-acg--8576551961021053341",
+      "id": "ann-news--1345265813909796981",
+      "category": "anime",
+      "sourceName": "Anime News Network",
+      "title": "I Got a Cheat Skill in Another World Season 2's 2nd Video Reveals Songs, January 12 Debut",
+      "link": "https://www.animenewsnetwork.com/news/2026-12-11/i-got-a-cheat-skill-in-another-world-season-2-2nd-video-reveals-songs-january-12-debut/.244695",
+      "summary": "Leo Ieiri, RIM perform opening, ending songs",
+      "pubDate": 1796986800000,
+      "tags": []
+    },
+    {
+      "id": "gnn-acg-5855936885321316461",
       "category": "anime",
       "sourceName": "巴哈姆特 GNN 動漫",
       "title": "《英雄聯盟》CFO 戰隊揭開 2027 陣容成軍幕後！JunJia 分享回歸 CFO 心聲",
@@ -34,7 +144,7 @@
       "tags": []
     },
     {
-      "id": "gnn-acg-4064600664266937374",
+      "id": "gnn-acg--5458513143649474363",
       "category": "anime",
       "sourceName": "巴哈姆特 GNN 動漫",
       "title": "韓國、台港澳玩家齊聚同伺服器 《AIKA Online Classic》明年 1 月上線 即日開放事前預約",
@@ -44,7 +154,7 @@
       "tags": []
     },
     {
-      "id": "gnn-acg-6577297007773401996",
+      "id": "gnn-acg--3351676795865521576",
       "category": "anime",
       "sourceName": "巴哈姆特 GNN 動漫",
       "title": "《赤血沙漠：強化版》於 TGA 2026 獲「最佳社群支援」獎項",
@@ -54,7 +164,7 @@
       "tags": []
     },
     {
-      "id": "gnn-acg--1028112735802569789",
+      "id": "gnn-acg-6254439796832821336",
       "category": "anime",
       "sourceName": "巴哈姆特 GNN 動漫",
       "title": "《祝你好死》團隊新作《祝你好潛》明年 3 月展開搶先體驗 最多 4 人合作探索深海",
@@ -64,67 +174,7 @@
       "tags": []
     },
     {
-      "id": "gnn-acg--2864939096077258189",
-      "category": "anime",
-      "sourceName": "巴哈姆特 GNN 動漫",
-      "title": "《先祖靈鎧》釋出新實機展示影片 《戰甲神兵》大型更新「世外桃源」揭開新星系面紗",
-      "link": "https://gnn.gamer.com.tw/detail.php?sn=316701",
-      "summary": "騰訊旗下國際遊戲業務品牌 Level Infinite 以「全球市場行銷合作夥伴」的身分、於 The Game Awards 2026 頒獎典禮帶來《先祖靈鎧（Soulframe）》、《戰甲神兵（Warframe）》以及《原子之心：The ",
-      "pubDate": 1796985182000,
-      "tags": []
-    },
-    {
-      "id": "gnn-acg-8514095924606160102",
-      "category": "anime",
-      "sourceName": "巴哈姆特 GNN 動漫",
-      "title": "台灣原創團隊首款作品《我的異能學院 : 對決》明年將於 iOS / Android 雙平台推出",
-      "link": "https://gnn.gamer.com.tw/detail.php?sn=316700",
-      "summary": "台灣獨立遊戲團隊 Stitches Games 歷經多時研發，即將於 2027 年推出首款作品《我的異能學院：對決》（英文名：ESPER ACADEMY: RIVALS）。官方表示，本作主打將消除遊戲的爽快感與即時對戰結合，讓玩家在每一次對",
-      "pubDate": 1796985059000,
-      "tags": []
-    },
-    {
-      "id": "gnn-acg--8176410333361342331",
-      "category": "anime",
-      "sourceName": "巴哈姆特 GNN 動漫",
-      "title": "廢土戰車動作遊戲《TankRat》確定 2027 年 1 月 15 日上市、Steam 試玩版開放下載",
-      "link": "https://gnn.gamer.com.tw/detail.php?sn=316699",
-      "summary": "由 Alpha Channel 開發、Kepler Interactive 發行的廢土戰車動作遊戲《TankRat》（簡體中文名：坦克狂途），於 TGA 2026 暖場節目公開最新預告片，並確定將於 2027 年 1 月 15 日登陸 PS",
-      "pubDate": 1796985049000,
-      "tags": []
-    },
-    {
-      "id": "gnn-acg-3460112859060420128",
-      "category": "anime",
-      "sourceName": "巴哈姆特 GNN 動漫",
-      "title": "《死亡細胞》團隊打造高速動作 Roguelite《風中行者》明年 3 月邁入 1.0 正式版",
-      "link": "https://gnn.gamer.com.tw/detail.php?sn=316698",
-      "summary": "法國獨立開發商 Motion Twin 今日在「The Game Awards 2026」頒獎典禮正式宣布，旗下高速動作 Roguelite 遊戲《風中行者》（Windblown）確定將於 2027 年 3 月 4 日在 PC Steam ",
-      "pubDate": 1796984416000,
-      "tags": []
-    },
-    {
-      "id": "gnn-acg--6788893418000894181",
-      "category": "anime",
-      "sourceName": "巴哈姆特 GNN 動漫",
-      "title": "太空生存冒險新作《For The Stars》於 TGA 公開最新預告影片 探索外星文明與殖民星球",
-      "link": "https://gnn.gamer.com.tw/detail.php?sn=316697",
-      "summary": "由 Snail Games USA 開發的多人太空生存遊戲《For The Stars》宣布，今日稍早於 TGA 2026 公開最新預告片，展示玩家登陸外星球、建設工業設施與對抗當地生物的實機畫面，並同步釋出完整版預告。 &nbsp; &n",
-      "pubDate": 1796984322000,
-      "tags": []
-    },
-    {
-      "id": "gnn-acg-5893056107189418588",
-      "category": "anime",
-      "sourceName": "巴哈姆特 GNN 動漫",
-      "title": "《圖洛克：起源》公開初代致敬關卡 一人購買即可邀請兩名好友免費遊玩完整戰役",
-      "link": "https://gnn.gamer.com.tw/detail.php?sn=316696",
-      "summary": "由 Saber Interactive 開發及發行、與 Universal 攜手打造的科幻動作射擊遊戲《圖洛克：起源（Turok: Origins）》於今（11）日舉辦的 The Game Awards 2026（TGA 2026）頒獎典禮",
-      "pubDate": 1796983904000,
-      "tags": []
-    },
-    {
-      "id": "ann-news-9145309286084861686",
+      "id": "ann-news--1591414440065645031",
       "category": "anime",
       "sourceName": "Anime News Network",
       "title": "Gacha Girls Corps TV Anime Unveils 2nd Promo Video, Ending Song",
@@ -134,39 +184,7 @@
       "tags": []
     },
     {
-      "id": "gnn-acg-7838783587364013171",
-      "category": "anime",
-      "sourceName": "巴哈姆特 GNN 動漫",
-      "title": "《轉生魔女宣告破滅》宣布改編動畫 預定 2027 年開播",
-      "link": "https://gnn.gamer.com.tw/detail.php?sn=316695",
-      "summary": "由柚原テイル擔任原作、sora 繪製的作品《轉生魔女宣告破滅》，官方於今日宣布改編電視動畫的消息，並且公開了前導視覺圖與主要製作團隊名單。 &nbsp; &nbsp; 《轉生魔女宣告破滅》故事描述，在半數人會用魔法、另一半不會用魔法的世界上",
-      "pubDate": 1796983479000,
-      "tags": [
-        "📺 新番情報"
-      ]
-    },
-    {
-      "id": "gnn-acg-8987010925814164828",
-      "category": "anime",
-      "sourceName": "巴哈姆特 GNN 動漫",
-      "title": "《活俠傳》錄音室專輯首賣會「君所願兮江湖行」12 月底登場 現場將演出三首曲目",
-      "link": "https://gnn.gamer.com.tw/detail.php?sn=316694",
-      "summary": "黑子娛樂今日宣布將於 12 月 20 日在花博流行館舉辦《活俠傳》錄音室專輯 CD 首賣會「君所願兮江湖行」，該 CD 將收錄 10 首音樂會改編曲目。 &nbsp; 繼 11 月《活俠傳》武俠音樂會「君所願兮江湖行」四場公演落幕後，為回應",
-      "pubDate": 1796983333000,
-      "tags": []
-    },
-    {
-      "id": "gnn-acg-5310365702923446107",
-      "category": "anime",
-      "sourceName": "巴哈姆特 GNN 動漫",
-      "title": "就在今晚 11 時！《空洞騎士：絲之歌》免費大型更新「悲傷之海」確切上線時間揭曉",
-      "link": "https://gnn.gamer.com.tw/detail.php?sn=316693",
-      "summary": "研發團隊 Team Cherry 繼日前公開《空洞騎士：絲之歌》首個大型更新「悲傷之海（暫譯，原名：Sea of Sorrow）」確定將於 今（11）日上線後，今天更確切說明更新時間為台灣時間 12 月 11 日晚間 11 時。 &nbsp",
-      "pubDate": 1796983216000,
-      "tags": []
-    },
-    {
-      "id": "ann-news--5715971650694600113",
+      "id": "ann-news-1794250171813202997",
       "category": "anime",
       "sourceName": "Anime News Network",
       "title": "Hikaru Nakamura's Black Night Parade Manga Gets TV Anime in 2027",
@@ -176,7 +194,7 @@
       "tags": []
     },
     {
-      "id": "ann-news--3623573817301659460",
+      "id": "ann-news--4322083819704320484",
       "category": "anime",
       "sourceName": "Anime News Network",
       "title": "Resident Evil Requiem Game DLC 'Echoes of Spencer' Revealed for Release on March 19",
@@ -186,7 +204,7 @@
       "tags": []
     },
     {
-      "id": "jpop-tw--1592514918837832349",
+      "id": "jpop-tw-2878606715617702735",
       "category": "jpop",
       "sourceName": "J-POP 演唱會與新曲情報",
       "title": "2027演唱會時間表》全台演唱會日期、搶票時間、票價一次看－活動旅遊全攻略｜商周 - 商業周刊",
@@ -198,7 +216,7 @@
       ]
     },
     {
-      "id": "ann-news-8241179767061499421",
+      "id": "ann-news--9117344914248918139",
       "category": "anime",
       "sourceName": "Anime News Network",
       "title": "A Reincarnated Witch Spells Doom Manga Gets TV Anime in 2027",
@@ -208,7 +226,7 @@
       "tags": []
     },
     {
-      "id": "ann-news-5112914289214479119",
+      "id": "ann-news--3482129060476338577",
       "category": "anime",
       "sourceName": "Anime News Network",
       "title": "Cyberpunk 2077 Game Gets Animated Anthology Series on Netflix in 2027",
@@ -218,7 +236,7 @@
       "tags": []
     },
     {
-      "id": "ann-news-9083285888770519736",
+      "id": "ann-news-7783046379582735447",
       "category": "anime",
       "sourceName": "Anime News Network",
       "title": "The Legend of Zelda: Ocarina of Time Wins Best Art Direction at The Game Awards 2026",
@@ -228,7 +246,7 @@
       "tags": []
     },
     {
-      "id": "ann-news-6386948894041833315",
+      "id": "ann-news-7449257931949073187",
       "category": "anime",
       "sourceName": "Anime News Network",
       "title": "Shinji Mikami's Unbound Studio Reveals Project Sanguis, 2 More Games",
@@ -238,7 +256,7 @@
       "tags": []
     },
     {
-      "id": "ann-news-2805977303250681824",
+      "id": "ann-news-6740092545197713437",
       "category": "anime",
       "sourceName": "Anime News Network",
       "title": "Guilty Gear -Strive- Game Reveals Ragna the Bloodedge DLC Character",
@@ -248,7 +266,7 @@
       "tags": []
     },
     {
-      "id": "ann-news-6884569747917979839",
+      "id": "ann-news--8471993981036184243",
       "category": "anime",
       "sourceName": "Anime News Network",
       "title": "Cygames' Lost Order Game Launches for iOS, Android, PC via Steam in 2027",
@@ -258,7 +276,7 @@
       "tags": []
     },
     {
-      "id": "ann-news--4828522900990391284",
+      "id": "ann-news-1471013384437101685",
       "category": "anime",
       "sourceName": "Anime News Network",
       "title": "Persona 6 Game Gives 1st Look at Character in Short Video",
@@ -268,7 +286,7 @@
       "tags": []
     },
     {
-      "id": "ann-news--646187887491314560",
+      "id": "ann-news-4211823170625000310",
       "category": "anime",
       "sourceName": "Anime News Network",
       "title": "Resident Evil Veronica Remake Game Reveals 2nd Trailer",
@@ -278,7 +296,7 @@
       "tags": []
     },
     {
-      "id": "ann-news-7212804155728270950",
+      "id": "ann-news-3368854137750816513",
       "category": "anime",
       "sourceName": "Anime News Network",
       "title": "Capcom Reveals Ace Attorney: Next Chapter Game",
@@ -288,7 +306,7 @@
       "tags": []
     },
     {
-      "id": "ann-news--9077363186073158856",
+      "id": "ann-news--2938263329711276403",
       "category": "anime",
       "sourceName": "Anime News Network",
       "title": "Jojo's Bizarre Adventure Joins Round1 USA in New Collaboration",
@@ -298,27 +316,7 @@
       "tags": []
     },
     {
-      "id": "ann-news--41824778951858560",
-      "category": "anime",
-      "sourceName": "Anime News Network",
-      "title": "FromSoftware Reveals Armored Core Prisoner's Vigil Game for 2027",
-      "link": "https://www.animenewsnetwork.com/news/2026-12-10/fromsoftware-reveals-armored-core-prisoner-vigil-game-for-2027/.244681",
-      "summary": "Game will feature co-op mode with cross-play capability",
-      "pubDate": 1796962480000,
-      "tags": []
-    },
-    {
-      "id": "ann-news-8652282710496089078",
-      "category": "anime",
-      "sourceName": "Anime News Network",
-      "title": "One Piece Creator Eiichiro Oda Reveals Luffy's Grandmother",
-      "link": "https://www.animenewsnetwork.com/interest/2026-12-10/one-piece-creator-eiichiro-oda-reveals-luffy-grandmother/.244591",
-      "summary": "Or at least, her background story",
-      "pubDate": 1796961600000,
-      "tags": []
-    },
-    {
-      "id": "jpop-tw--3763186984781642305",
+      "id": "jpop-tw-5753061914244912638",
       "category": "jpop",
       "sourceName": "J-POP 演唱會與新曲情報",
       "title": "Ado要在Roblox辦虛擬演唱會成日本首例 連四場帶5款限定Aura - 4Gamers",
@@ -330,7 +328,7 @@
       ]
     },
     {
-      "id": "jpop-tw-2175340633840642571",
+      "id": "jpop-tw-3415993638961614374",
       "category": "jpop",
       "sourceName": "J-POP 演唱會與新曲情報",
       "title": "搖滾歌手土屋安娜 2027 世界巡迴演唱會正式啟動 台北將作為亞洲巡演第一站展開 - GNN 新聞網",
@@ -342,17 +340,7 @@
       ]
     },
     {
-      "id": "jpop-tw--1710874367444408333",
-      "category": "jpop",
-      "sourceName": "J-POP 演唱會與新曲情報",
-      "title": "人已來台但演出取消！日本歌手宣布「表演影片免費看」 - 噓！星聞",
-      "link": "https://news.google.com/rss/articles/CBMiWkFVX3lxTE5FUE4tS3ZQTTAtWG9JbzB2SlRsZk5ocDlOWnk0emVEdkg2RzdJVEt5SlpFUjVqWVNKN2l1cVNDNld6bGJnRG1xTDBCRmtFYm01N2U2QnBTYXZfZ9IBX0FVX3lxTE9UMGREQjRubXpSbWZhdkI5cjEyLU5ROFpibFU0ZnljTDBYcjBfZENVWGVXYUJia3JRU0VjaTZtZzdDS2czUWg2bFlUdkY3UDNVTWZvM3p6RG5GQkhxdzdV?oc=5",
-      "summary": "人已來台但演出取消！日本歌手宣布「表演影片免費看」&nbsp;&nbsp;噓！星聞",
-      "pubDate": 1792911600000,
-      "tags": []
-    },
-    {
-      "id": "jpop-tw-1774816214292949834",
+      "id": "jpop-tw-6554064999649161141",
       "category": "jpop",
       "sourceName": "J-POP 演唱會與新曲情報",
       "title": "2026年69個日本藝人來台情報 : 米津玄師、木村拓哉、Vaundy台灣演唱會資訊整理 - 日本娛樂觀星台",
@@ -364,7 +352,17 @@
       ]
     },
     {
-      "id": "jpop-tw--6924630131825650316",
+      "id": "jpop-tw--4566191563356907755",
+      "category": "jpop",
+      "sourceName": "J-POP 演唱會與新曲情報",
+      "title": "人已來台但演出取消！日本歌手宣布「表演影片免費看」 - 噓！星聞",
+      "link": "https://news.google.com/rss/articles/CBMiWkFVX3lxTE5FUE4tS3ZQTTAtWG9JbzB2SlRsZk5ocDlOWnk0emVEdkg2RzdJVEt5SlpFUjVqWVNKN2l1cVNDNld6bGJnRG1xTDBCRmtFYm01N2U2QnBTYXZfZ9IBX0FVX3lxTE9UMGREQjRubXpSbWZhdkI5cjEyLU5ROFpibFU0ZnljTDBYcjBfZENVWGVXYUJia3JRU0VjaTZtZzdDS2czUWg2bFlUdkY3UDNVTWZvM3p6RG5GQkhxdzdV?oc=5",
+      "summary": "人已來台但演出取消！日本歌手宣布「表演影片免費看」&nbsp;&nbsp;噓！星聞",
+      "pubDate": 1792911600000,
+      "tags": []
+    },
+    {
+      "id": "jpop-tw--2424842243503334605",
       "category": "jpop",
       "sourceName": "J-POP 演唱會與新曲情報",
       "title": "米津玄師年底唱進大巨蛋創日本歌手首例 雙日演唱會搶票日期出爐 - 鏡週刊Mirror Media",
@@ -376,7 +374,7 @@
       ]
     },
     {
-      "id": "jpop-tw-9104656134290941387",
+      "id": "jpop-tw--2129269935187008677",
       "category": "jpop",
       "sourceName": "J-POP 演唱會與新曲情報",
       "title": "曾8度來台灣演出！日本歌手失控嗆聲：滾回自己國家去 - 自由娛樂",
@@ -386,7 +384,7 @@
       "tags": []
     },
     {
-      "id": "jpop-tw--124360285411715011",
+      "id": "jpop-tw--7747038247965381270",
       "category": "jpop",
       "sourceName": "J-POP 演唱會與新曲情報",
       "title": "《葬送的芙莉蓮》原唱來台！日本創作歌手milet 宣布 2027 亞洲巡迴，4 月首度登上台北小巨蛋連唱兩日 - SouNova 少女星",
@@ -398,7 +396,7 @@
       ]
     },
     {
-      "id": "jpop-tw-8643304633027456173",
+      "id": "jpop-tw-1798934613047384798",
       "category": "jpop",
       "sourceName": "J-POP 演唱會與新曲情報",
       "title": "大咖歌手上海演唱會突取消！中國粉絲崩潰喊意料中　台灣主辦方回應了 - 娛樂星聞",
@@ -410,7 +408,7 @@
       ]
     },
     {
-      "id": "tw-cosplay-304492554751502431",
+      "id": "tw-cosplay--8259253989775062197",
       "category": "cosplay",
       "sourceName": "台灣 Cosplay 場次速報",
       "title": "Fancy Frontier 開拓動漫祭 47 次日 Cosplay 照片集錦 - GNN 新聞網",
@@ -424,7 +422,7 @@
       ]
     },
     {
-      "id": "tw-cosplay-4683436743825373466",
+      "id": "tw-cosplay-792888064610346242",
       "category": "cosplay",
       "sourceName": "台灣 Cosplay 場次速報",
       "title": "Fancy Frontier 開拓動漫祭 47 最終日 Cosplay 照片集錦 - GNN 新聞網",
@@ -438,7 +436,7 @@
       ]
     },
     {
-      "id": "tw-cosplay-4553010603882373314",
+      "id": "tw-cosplay-4115142780140869756",
       "category": "cosplay",
       "sourceName": "台灣 Cosplay 場次速報",
       "title": "開拓動漫祭 FF47 週末登場 ASCA、月海つくね來台共襄盛舉 - GNN 新聞網",
@@ -452,7 +450,17 @@
       ]
     },
     {
-      "id": "jpop-tw--8575193045900954161",
+      "id": "jpop-tw--3557494812540484784",
+      "category": "jpop",
+      "sourceName": "J-POP 演唱會與新曲情報",
+      "title": "被台灣歌迷逼出「神級安可」！Eve突唱傳奇翻唱曲：台北最棒了 - ETtoday星光雲",
+      "link": "https://news.google.com/rss/articles/CBMiTkFVX3lxTE1DXzZ2SV9FcHFTYUIyNzE0OHd3Y1NXM1djQWUtV1FoN2hRcl9haVlFc0JfTHhBZkY0U0NCOExkeFZfWHd1SWs5WkM2a2hDUdIBTEFVX3lxTE1uYlpiRThOZlV4T2NGUWFSMHFyNjZWLUR2OTktaFJydkRfMWg4bnBCMEVWT2U3YUE1ZTBJbkVlX01Fa2RSeXBQTFZCNlU?oc=5",
+      "summary": "被台灣歌迷逼出「神級安可」！Eve突唱傳奇翻唱曲：台北最棒了&nbsp;&nbsp;ETtoday星光雲",
+      "pubDate": 1786863600000,
+      "tags": []
+    },
+    {
+      "id": "jpop-tw--7882190288333112379",
       "category": "jpop",
       "sourceName": "J-POP 演唱會與新曲情報",
       "title": "全球演唱會取消！AKASAKI是誰？6點認識年僅20歲的音樂天才：〈Bunny Girl〉播放次數破3億、日本史上最年輕的亞巡男歌手 - Marie Claire 美麗佳人",
@@ -464,7 +472,7 @@
       ]
     },
     {
-      "id": "jpop-tw-3043608783363163084",
+      "id": "jpop-tw--5232648634625973670",
       "category": "jpop",
       "sourceName": "J-POP 演唱會與新曲情報",
       "title": "日本歌手小野麗莎將在台灣舉辦演唱會 - hkcna.hk",
@@ -476,7 +484,7 @@
       ]
     },
     {
-      "id": "jpop-tw--6652059529277234311",
+      "id": "jpop-tw-3535028508307526693",
       "category": "jpop",
       "sourceName": "J-POP 演唱會與新曲情報",
       "title": "2026 J-pop在台演唱會盤點：藤井風海外首場獻給台灣！（不斷更新） - Bella.tw儂儂",
@@ -488,7 +496,7 @@
       ]
     },
     {
-      "id": "jpop-tw--439832978255248954",
+      "id": "jpop-tw--3289403616616903540",
       "category": "jpop",
       "sourceName": "J-POP 演唱會與新曲情報",
       "title": "中職明星賽演唱嘉賓 邀請日本搖滾傳奇歌手上杉昇|藝文臺灣 - 僑新聞",
@@ -498,7 +506,7 @@
       "tags": []
     },
     {
-      "id": "tw-cosplay--7884741946940425860",
+      "id": "tw-cosplay-4103372925295981932",
       "category": "cosplay",
       "sourceName": "台灣 Cosplay 場次速報",
       "title": "「2026 WCS TAIWAN」5/9、10南港登場　雙緯包下大展區 - 立報傳媒",
@@ -511,7 +519,7 @@
       ]
     },
     {
-      "id": "tw-cosplay-193862804357066784",
+      "id": "tw-cosplay-7574394320685764601",
       "category": "cosplay",
       "sourceName": "台灣 Cosplay 場次速報",
       "title": "2026 WCS TAIWAN 下週末登場 雙緯企業進駐展區打造大型動漫主題場域 - GNN 新聞網",
@@ -524,7 +532,7 @@
       ]
     },
     {
-      "id": "jpop-tw--8153537338739104696",
+      "id": "jpop-tw--2309904827037703599",
       "category": "jpop",
       "sourceName": "J-POP 演唱會與新曲情報",
       "title": "日本歌手藤井風無預警取消香港演唱會 網民憂YOASOBI啟德騷生變 - 香港01",
@@ -536,19 +544,7 @@
       ]
     },
     {
-      "id": "jpop-tw--5599018468728634813",
-      "category": "jpop",
-      "sourceName": "J-POP 演唱會與新曲情報",
-      "title": "日本歌手藤井風的香港演唱會取消 - 共同網",
-      "link": "https://news.google.com/rss/articles/CBMiV0FVX3lxTFBDN09HTnMzOWMxaXotTlVlZ3Z5dnpRRGVkQnJqVW1fYTZfSlUzbEg5MWhVdUhyYXI1QjJ6Y1FSb2tISGhyd21kS2JWMHgweHFPYVJzcUNOUQ?oc=5",
-      "summary": "日本歌手藤井風的香港演唱會取消&nbsp;&nbsp;共同網",
-      "pubDate": 1776754800000,
-      "tags": [
-        "🎤 演唱會 / 巡演"
-      ]
-    },
-    {
-      "id": "tw-cosplay--1575445700907150628",
+      "id": "tw-cosplay--5426055342694459921",
       "category": "cosplay",
       "sourceName": "台灣 Cosplay 場次速報",
       "title": "世界 Cosplay 大賽 2026 WCS TAIWAN 報名倒數 邀聲優小澤亞李、緒方恵美來台舉辦見面會 - GNN 新聞網",
@@ -561,7 +557,7 @@
       ]
     },
     {
-      "id": "tw-cosplay-1349439553493696671",
+      "id": "tw-cosplay-2930845985318175627",
       "category": "cosplay",
       "sourceName": "台灣 Cosplay 場次速報",
       "title": "Fancy Frontier 開拓動漫祭 45 首日 Cosplay 照片集錦 - GNN 新聞網",
@@ -575,7 +571,7 @@
       ]
     },
     {
-      "id": "tw-cosplay-4560899502256886758",
+      "id": "tw-cosplay--861454404281787540",
       "category": "cosplay",
       "sourceName": "台灣 Cosplay 場次速報",
       "title": "Fancy Frontier 開拓動漫祭 45 最終日 Cosplay 照片集錦 - GNN 新聞網",
@@ -589,7 +585,7 @@
       ]
     },
     {
-      "id": "tw-cosplay--8929220322302664567",
+      "id": "tw-cosplay--6790949806447495379",
       "category": "cosplay",
       "sourceName": "台灣 Cosplay 場次速報",
       "title": "Fancy Frontier 開拓動漫祭 44 一連三日活動 Cosplay 照片大集錦 - GNN 新聞網",
@@ -603,7 +599,7 @@
       ]
     },
     {
-      "id": "tw-cosplay--9159367799036385772",
+      "id": "tw-cosplay-7750975972043319982",
       "category": "cosplay",
       "sourceName": "台灣 Cosplay 場次速報",
       "title": "Fancy Frontier 開拓動漫祭 40 會場 Cosplay 照片集錦 - GNN 新聞網",
@@ -617,7 +613,7 @@
       ]
     },
     {
-      "id": "tw-cosplay--491525565298712624",
+      "id": "tw-cosplay-6957108228977766656",
       "category": "cosplay",
       "sourceName": "台灣 Cosplay 場次速報",
       "title": "CWT 台灣同人誌販售會 20 周年場次本週末將於台北世貿登場 - GNN 新聞網",
@@ -631,7 +627,7 @@
       ]
     },
     {
-      "id": "tw-cosplay--3027901401263385105",
+      "id": "tw-cosplay-4026641665836844792",
       "category": "cosplay",
       "sourceName": "台灣 Cosplay 場次速報",
       "title": "開拓動漫祭公告最新展出社團及 Cosplay 社團參加須知 - GNN 新聞網",
@@ -644,7 +640,7 @@
       ]
     },
     {
-      "id": "tw-cosplay-2772761300149848211",
+      "id": "tw-cosplay--5299750042860306933",
       "category": "cosplay",
       "sourceName": "台灣 Cosplay 場次速報",
       "title": "Fancy Frontier 開拓動漫祭 39 會場 Cosplay 照片集錦 - GNN 新聞網",
@@ -658,7 +654,7 @@
       ]
     },
     {
-      "id": "tw-cosplay--4100362018175262541",
+      "id": "tw-cosplay-6925634269621361085",
       "category": "cosplay",
       "sourceName": "台灣 Cosplay 場次速報",
       "title": "CWT55 台灣同人誌販售會兩日活動會場 Cosplay 照片集錦 - GNN 新聞網",
@@ -672,7 +668,7 @@
       ]
     },
     {
-      "id": "tw-cosplay--2163498576995048516",
+      "id": "tw-cosplay-6061336525173500335",
       "category": "cosplay",
       "sourceName": "台灣 Cosplay 場次速報",
       "title": "CWT 40 台大同人誌販售會週日會場 Cosplay 集錦 - GNN 新聞網",
