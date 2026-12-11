@@ -8,12 +8,24 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="ACG倒數" />
+  <link rel="preload" href="../jf-openhuninn-2.1.ttf" as="font" type="font/ttf" crossorigin />
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
 
   <style>
+    @font-face {
+      font-family: "jf-openhuninn";
+      src:
+        url("../jf-openhuninn-2.1.ttf") format("truetype"),
+        url("../fonts/jf-openhuninn-2.1.ttf") format("truetype"),
+        url("./jf-openhuninn-2.1.ttf") format("truetype");
+      font-weight: 100 900;
+      font-style: normal;
+      font-display: swap;
+    }
+
     :root {
       --bg: #050a14;
       --glass-surface: linear-gradient(160deg, rgba(16, 32, 62, 0.88) 0%, rgba(9, 18, 36, 0.94) 100%);
@@ -50,7 +62,7 @@
     }
 
     body {
-      font-family: "Plus Jakarta Sans", "Noto Sans TC", -apple-system, BlinkMacSystemFont, "PingFang TC", "Microsoft JhengHei", sans-serif;
+      font-family: "jf-openhuninn", "Plus Jakarta Sans", "Noto Sans TC", -apple-system, BlinkMacSystemFont, "PingFang TC", "Microsoft JhengHei", sans-serif;
       -webkit-font-smoothing: antialiased;
       background:
         radial-gradient(ellipse at 18% 0%, rgba(37, 99, 235, 0.22) 0%, transparent 50%),
@@ -1043,7 +1055,6 @@
       rssEvents = loadJSON(getScopedKey(BASE_KEYS.RSS_EVENTS), []);
       savedBookmarks = loadLocalSavedBookmarks();
 
-      // 立即掃描主頁新聞快取，確保切換至倒數頁時秒出最新情報
       hydrateFromMainNewsCache();
 
       let guestMigrated = false;
@@ -1193,7 +1204,6 @@
 
       const rawCandidates = [];
 
-      // 1. 完整年月日 (支援 2026年12月24日 / 2026/12/24 / 2026.12.24 / 2026-12-24 + 時間含 24:00~29:59 深夜制)
       const fullRegex = /(202[6-9])\s*[年\/.\-]\s*(1[0-2]|0?[1-9])\s*[月\/.\-]\s*(3[01]|[12]\d|0?[1-9])\s*日?(?:\s*(?:（[^）]*）|\([^)]*\))?\s*([012]?\d)\s*[:：]\s*([0-5]\d))?/g;
       for (const m of combined.matchAll(fullRegex)) {
         const dt = buildLocalDateWithJstSupport(
@@ -1214,7 +1224,6 @@
         }
       }
 
-      // 2. 月日 + 時間或上下文 (支援 12月24日 / 12/24（四）/ 12/24 起 / 12/24 23:00)
       if (!rawCandidates.length) {
         const mdRegex = /(1[0-2]|0?[1-9])\s*月\s*(3[01]|[12]\d|0?[1-9])\s*日(?:\s*(?:（[^）]*）|\([^)]*\))?\s*([012]?\d)\s*[:：]\s*([0-5]\d))?|(1[0-2]|0?[1-9])\/(3[01]|[12]\d|0?[1-9])(?:\s*(?:（[^）]*）|\([^)]*\))?\s*([012]?\d)\s*[:：]\s*([0-5]\d))?(?=\s*(?:（|\(|起|舉辦|開演|開播|上映|發售|售票|搶票|開賣|登場|推出|展開|開幕|開放|放送|公開|スタート|開催|発売|至|～|~|-))/g;
         for (const m of combined.matchAll(mdRegex)) {
@@ -1243,7 +1252,6 @@
         }
       }
 
-      // 3. 上旬 / 中旬 / 下旬 (如 2027年1月下旬開播 / 2027年4月上旬發售)
       if (!rawCandidates.length) {
         const junMatch = combined.match(/(202[6-9])\s*年\s*(1[0-2]|0?[1-9])\s*月\s*(上旬|中旬|下旬)\s*(?:起|舉辦|開演|開播|上映|發售|售票|開賣|登場|推出|展開|開幕|放送|公開|開催|発売)/);
         if (junMatch) {
@@ -1260,7 +1268,6 @@
         }
       }
 
-      // 4. 季番 / 月份新番開播時間窗 (如 2027年1月新番 / 2027年春アニメ)
       if (!rawCandidates.length) {
         const seasonMatch = combined.match(/(202[6-9])\s*年\s*(?:(1[0-2]|0?[1-9])\s*月|(冬|春|夏|秋))\s*(?:新番|動畫|アニメ|放送|開播|上映|公開)/);
         if (seasonMatch) {
@@ -1282,7 +1289,6 @@
 
       if (!rawCandidates.length) return [];
 
-      // 若同一篇文章同時包含「售票日」與「正式活動日」，保留兩者各一筆
       rawCandidates.sort((a, b) => b.score - a.score || new Date(a.targetISO) - new Date(b.targetISO));
       const picked = [];
       const seenDateStr = new Set();
