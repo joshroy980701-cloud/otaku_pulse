@@ -76,6 +76,42 @@
       text-wrap: balance;
     }
 
+    /* 瀑布流進場動畫 */
+    @keyframes waterfallDrop {
+      0% {
+        opacity: 0;
+        transform: translateY(-20px) scale(0.97);
+      }
+      65% {
+        opacity: 1;
+        transform: translateY(3px) scale(1.005);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .card.waterfall-pending {
+      opacity: 0;
+      transform: translateY(-20px) scale(0.97);
+    }
+
+    .card.waterfall-enter {
+      animation: waterfallDrop 0.52s cubic-bezier(0.22, 1, 0.36, 1) var(--wf-delay, 0ms) both;
+      will-change: transform, opacity;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .card.waterfall-pending {
+        opacity: 1;
+        transform: none;
+      }
+      .card.waterfall-enter {
+        animation: none;
+      }
+    }
+
     .circle-btn, .pill-btn, .cat-pill, .month-pill, .source-pill {
       transition:
         transform 0.18s var(--spring),
@@ -303,12 +339,13 @@
       gap: 11px;
       content-visibility: auto;
       contain-intrinsic-size: 0 215px;
-      transition: border-color 0.15s ease;
+      transition: border-color 0.15s ease, transform 0.2s var(--spring);
     }
 
     .card:hover {
       background: var(--glass-surface-hover);
       border-color: var(--border-outer-hover);
+      transform: translateY(-2px);
     }
     .card.ended { opacity: 0.72; }
 
@@ -776,6 +813,31 @@
     const cloudSyncBadge = document.getElementById('cloudSyncBadge');
     const rssStatusBadge = document.getElementById('rssStatusBadge');
 
+    // 瀑布流進場動畫觀察器
+    const waterfallObserver = new IntersectionObserver(entries => {
+      let staggerIdx = 0;
+      entries.forEach(entry => {
+        if (!entry.isIntersecting) return;
+        const card = entry.target;
+        waterfallObserver.unobserve(card);
+        card.style.setProperty('--wf-delay', (staggerIdx * 55) + 'ms');
+        card.classList.remove('waterfall-pending');
+        card.classList.add('waterfall-enter');
+        card.addEventListener('animationend', () => {
+          card.classList.remove('waterfall-enter');
+          card.style.removeProperty('--wf-delay');
+        }, { once: true });
+        staggerIdx++;
+      });
+    }, { rootMargin: '60px' });
+
+    function initWaterfallCards() {
+      waterfallObserver.disconnect();
+      document.querySelectorAll('#countdownGrid .card.waterfall-pending').forEach(card => {
+        waterfallObserver.observe(card);
+      });
+    }
+
     const visibleTimerBoxes = new Set();
     const timerObserver = new IntersectionObserver(entries => {
       entries.forEach(entry => {
@@ -868,7 +930,7 @@
           if (Array.isArray(data.feeds) && data.feeds.length) { feeds = data.feeds; saveJSON(STORAGE_KEYS.feeds, feeds); }
           if (Array.isArray(data.countdownEvents) && data.countdownEvents.length) { customEvents = data.countdownEvents; saveJSON(STORAGE_KEYS.countdownEvents, customEvents); }
           if (Array.isArray(data.countdownBookmarks)) { savedBookmarks = data.countdownBookmarks; saveJSON(STORAGE_KEYS.countdownBookmarks, savedBookmarks); }
-          renderAll();
+          renderAll(true);
         } else {
           await persistAllData();
         }
@@ -1159,7 +1221,7 @@
 
       state.isSyncing = false;
       document.getElementById('syncBtn').disabled = false;
-      renderAll();
+      renderAll(true);
     }
 
     function getAllMergedEvents() {
@@ -1203,7 +1265,7 @@
       return { label: '動漫', cls: '' };
     }
 
-    function renderAll() {
+    function renderAll(animateWaterfall = true) {
       document.getElementById('bookmarkTabCount').textContent = savedBookmarks.length;
       if (rssStatusBadge) rssStatusBadge.textContent = '📡 RSS 擷取 ' + rssEvents.length + ' 筆';
 
@@ -1272,7 +1334,7 @@
         document.getElementById('emptyResetBtn')?.addEventListener('click', () => {
           state.category = 'all'; state.month = 'all'; state.sourceId = 'all'; state.onlyPinned = false; state.onlyRss = false; state.visibleLimit = PAGE_STEP;
           document.querySelectorAll('#categoryTabs .cat-pill').forEach(b => b.classList.toggle('active', b.dataset.cat === 'all'));
-          renderAll();
+          renderAll(true);
         });
         return;
       }
@@ -1282,6 +1344,7 @@
       const bookmarkIdSet = new Set(savedBookmarks.map(b => b.id));
       const pageItems = filtered.slice(0, state.visibleLimit);
       const remaining = filtered.length - pageItems.length;
+      const wfClass = animateWaterfall ? ' waterfall-pending' : '';
 
       const cardsHtml = pageItems.map(ev => {
         const badge = getCatBadgeInfo(ev.category);
@@ -1291,7 +1354,7 @@
         const srcText = ev.isRss ? ('📡 ' + escapeHTML(ev.sourceName || 'RSS 情報')) : (ev.pinned ? '📌 置頂自訂' : '自訂倒數');
 
         return (
-          '<article class="card ' + (diff.ended ? 'ended' : '') + '">' +
+          '<article class="card ' + (diff.ended ? 'ended' : '') + wfClass + '">' +
             '<div class="card-top">' +
               '<div class="card-badge-group">' +
                 '<span class="cat-tag ' + badge.cls + '">' + badge.label + '</span>' +
@@ -1326,6 +1389,7 @@
 
       countdownGrid.innerHTML = cardsHtml + loadMoreHtml;
       observeAllTimers();
+      if (animateWaterfall) initWaterfallCards();
     }
 
     function updateLiveTimers() {
@@ -1371,23 +1435,23 @@
     topFilterBtn.addEventListener('click', () => {
       state.drawerOpen = !state.drawerOpen;
       filterDrawer.classList.toggle('open', state.drawerOpen);
-      renderAll();
+      renderAll(false);
     });
     document.getElementById('closeDrawerBtn').addEventListener('click', () => {
-      state.drawerOpen = false; filterDrawer.classList.remove('open'); renderAll();
+      state.drawerOpen = false; filterDrawer.classList.remove('open'); renderAll(false);
     });
     document.getElementById('onlyPinnedBtn').addEventListener('click', e => {
-      state.onlyPinned = !state.onlyPinned; state.visibleLimit = PAGE_STEP; e.currentTarget.classList.toggle('sky', state.onlyPinned); renderAll();
+      state.onlyPinned = !state.onlyPinned; state.visibleLimit = PAGE_STEP; e.currentTarget.classList.toggle('sky', state.onlyPinned); renderAll(true);
     });
     document.getElementById('onlyRssBtn').addEventListener('click', e => {
-      state.onlyRss = !state.onlyRss; state.visibleLimit = PAGE_STEP; e.currentTarget.classList.toggle('sky', state.onlyRss); renderAll();
+      state.onlyRss = !state.onlyRss; state.visibleLimit = PAGE_STEP; e.currentTarget.classList.toggle('sky', state.onlyRss); renderAll(true);
     });
     document.getElementById('resetFiltersBtn').addEventListener('click', () => {
       state.category = 'all'; state.month = 'all'; state.sourceId = 'all'; state.onlyPinned = false; state.onlyRss = false; state.visibleLimit = PAGE_STEP;
       document.getElementById('onlyPinnedBtn').classList.remove('sky');
       document.getElementById('onlyRssBtn').classList.remove('sky');
       document.querySelectorAll('#categoryTabs .cat-pill').forEach(b => b.classList.toggle('active', b.dataset.cat === 'all'));
-      renderAll();
+      renderAll(true);
       showToast('已重設篩選條件');
     });
 
@@ -1396,7 +1460,7 @@
       if (!pill) return;
       state.sourceId = pill.dataset.src;
       state.visibleLimit = PAGE_STEP;
-      renderAll();
+      renderAll(true);
     });
 
     document.getElementById('syncBtn').addEventListener('click', () => syncSharedRssAndCloud(true, true));
@@ -1408,7 +1472,7 @@
       btn.classList.add('active');
       state.category = btn.dataset.cat;
       state.visibleLimit = PAGE_STEP;
-      renderAll();
+      renderAll(true);
     });
 
     monthFilterBar.addEventListener('click', e => {
@@ -1416,7 +1480,7 @@
       if (!pill) return;
       state.month = pill.dataset.month;
       state.visibleLimit = PAGE_STEP;
-      renderAll();
+      renderAll(true);
     });
 
     let searchDebounceTimer = null;
@@ -1427,19 +1491,19 @@
       searchDebounceTimer = setTimeout(() => {
         state.query = val;
         state.visibleLimit = PAGE_STEP;
-        renderAll();
+        renderAll(true);
       }, 220);
     });
     clearSearchBtn.addEventListener('click', () => {
       clearTimeout(searchDebounceTimer);
       state.query = ''; searchInput.value = ''; state.visibleLimit = PAGE_STEP;
-      clearSearchBtn.classList.remove('visible'); renderAll();
+      clearSearchBtn.classList.remove('visible'); renderAll(true);
     });
 
     countdownGrid.addEventListener('click', async e => {
       if (e.target.id === 'loadMoreBtn') {
         state.visibleLimit += PAGE_STEP;
-        renderAll();
+        renderAll(true);
         return;
       }
 
@@ -1459,7 +1523,7 @@
           savedBookmarks.unshift({ ...ev, description: (ev.description || '').slice(0, 350), savedAt: new Date().toISOString() });
           showToast('★ 已加入收藏');
         }
-        renderAll();
+        renderAll(false);
         await persistAllData();
       } else if (btn.dataset.action === 'read') {
         document.getElementById('readerTitle').textContent = ev.title;
@@ -1482,7 +1546,7 @@
       } else if (btn.dataset.action === 'delete') {
         customEvents = customEvents.filter(x => x.id !== id);
         savedBookmarks = savedBookmarks.filter(b => b.id !== id);
-        renderAll();
+        renderAll(true);
         await persistAllData();
         showToast('已刪除該倒數項目');
       }
@@ -1545,7 +1609,7 @@
         showToast('✨ 已新增倒數活動');
       }
       eventModal.classList.remove('open');
-      renderAll();
+      renderAll(true);
       await persistAllData();
     });
 
@@ -1629,7 +1693,7 @@
       document.getElementById('newFeedUrl').value = '';
       await persistAllData();
       renderFeedList();
-      renderAll();
+      renderAll(true);
       await syncSharedRssAndCloud(false, true);
       renderFeedList();
     });
@@ -1651,7 +1715,7 @@
         feeds = feeds.filter(x => x.id !== delId);
         await persistAllData();
         renderFeedList();
-        renderAll();
+        renderAll(true);
         showToast('已刪除共享訂閱來源');
       }
     });
@@ -1667,7 +1731,7 @@
 
     (async () => {
       applySharedPrefs();
-      renderAll();
+      renderAll(true);
       updateLiveTimers();
       setInterval(updateLiveTimers, 1000);
       await syncSharedRssAndCloud(false, false);
