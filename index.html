@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
   <meta name="theme-color" content="#050a14" />
-  <title>新聞速報｜動漫・J-POP・台灣 Cosplay 情報站</title>
+  <title>Otaku Pulse｜動漫・J-POP・台灣 Cosplay 情報站</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -112,14 +112,15 @@
       }
     }
 
-    .circle-btn, .pill-btn, .cat-pill, .source-pill {
+    .circle-btn, .pill-btn, .cat-pill, .source-pill, .user-pill {
       transition: transform 0.18s var(--spring), background 0.16s ease, opacity 0.16s ease;
     }
 
     .circle-btn:active:not(:disabled),
     .pill-btn:active:not(:disabled),
     .cat-pill:active,
-    .source-pill:active {
+    .source-pill:active,
+    .user-pill:active {
       transform: scale(0.96);
     }
 
@@ -158,17 +159,37 @@
     .header-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
 
     .user-pill {
-      display: inline-flex; align-items: center; gap: 5px;
-      padding: 5px 11px 5px 6px; border-radius: 999px; border: none;
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 4px 11px 4px 5px; border-radius: 999px; border: none;
       background: var(--grad-brand);
       box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.34);
       color: #fff; font-size: 0.78rem; font-weight: 800; cursor: pointer; white-space: nowrap;
     }
 
     .user-avatar {
-      width: 20px; height: 20px; border-radius: 50%;
-      background: rgba(7, 17, 36, 0.45); display: grid; place-items: center;
-      font-size: 0.7rem; overflow: hidden; flex-shrink: 0;
+      width: 22px; height: 22px; border-radius: 50%;
+      background: rgba(7, 17, 36, 0.5);
+      border: 1px solid rgba(255, 255, 255, 0.34);
+      display: grid; place-items: center;
+      font-size: 0.72rem; font-weight: 800; color: #fff;
+      overflow: hidden; flex-shrink: 0;
+    }
+
+    .user-avatar img,
+    .modal-user-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .modal-user-avatar {
+      width: 40px; height: 40px; border-radius: 50%;
+      background: var(--grad-brand);
+      border: 1.5px solid rgba(125, 211, 252, 0.52);
+      display: grid; place-items: center;
+      font-size: 1rem; font-weight: 800; color: #fff;
+      overflow: hidden; flex-shrink: 0;
     }
 
     .circle-btn {
@@ -331,6 +352,7 @@
       display: inline-flex; align-items: center; gap: 4px; white-space: nowrap;
     }
     .pill-btn:hover { border-color: rgba(56, 189, 248, 0.48); color: #fff; }
+    .pill-btn:disabled { opacity: 0.55; cursor: not-allowed; }
     .pill-btn.bookmarked {
       color: #fde68a; background: rgba(251, 191, 36, 0.18);
       border-color: rgba(251, 191, 36, 0.5);
@@ -464,7 +486,7 @@
 
         <div class="header-actions">
           <button id="authPillBtn" class="user-pill" title="Google 帳號雲端同步">
-            <span class="user-avatar">👤</span>
+            <span class="user-avatar" id="userAvatarEl">👤</span>
             <span id="userLabelEl">登入同步</span>
           </button>
           <button id="syncBtn" class="circle-btn" title="強制抓取最新 RSS 情報" aria-label="同步">
@@ -526,12 +548,15 @@
       </div>
 
       <div class="settings-box">
-        <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
-          <div>
-            <div style="font-size:0.86rem; font-weight:800; color:#fff;" id="accountStatusTitle">Firebase 雲端同步</div>
-            <div style="font-size:0.75rem; color:#8fa6c9; margin-top:2px;" id="accountStatusSub">與 ACG倒數 共用同一份訂閱與收藏清單</div>
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:10px;">
+          <div style="display:flex; align-items:center; gap:10px; min-width:0;">
+            <div class="modal-user-avatar" id="modalUserAvatarEl">👤</div>
+            <div style="min-width:0;">
+              <div style="font-size:0.86rem; font-weight:800; color:#fff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" id="accountStatusTitle">Firebase 雲端同步</div>
+              <div style="font-size:0.75rem; color:#8fa6c9; margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" id="accountStatusSub">與 ACG倒數 共用同一份訂閱與收藏清單</div>
+            </div>
           </div>
-          <button id="modalAuthActionBtn" class="pill-btn sky">Google 登入</button>
+          <button id="modalAuthActionBtn" class="pill-btn sky" style="flex-shrink:0;">Google 登入</button>
         </div>
       </div>
 
@@ -618,7 +643,7 @@
 
     const SYNC_COOLDOWN_MS = 10 * 60 * 1000;
     const PAGE_STEP = 24;
-    let preferredProxyIdx = 0;
+    let preferredProxyIdx = -1;
 
     const DEFAULT_FEEDS = [
       { id: 'gnn-acg', name: '巴哈姆特 GNN 動漫', category: 'anime', url: 'https://gnn.gamer.com.tw/rss.xml', enabled: true },
@@ -678,6 +703,47 @@
     const searchInput = document.getElementById('searchInput');
     const clearSearchBtn = document.getElementById('clearSearchBtn');
     const cloudSyncBadge = document.getElementById('cloudSyncBadge');
+
+    // 帳號頭像渲染（支援 Google photoURL 並防 403 與斷鏈備援）
+    function setAvatarBox(el, photoURL, fallbackChar) {
+      if (!el) return;
+      el.innerHTML = '';
+      if (photoURL) {
+        const img = document.createElement('img');
+        img.src = photoURL;
+        img.alt = '帳號頭像';
+        img.referrerPolicy = 'no-referrer';
+        img.loading = 'eager';
+        img.onerror = () => {
+          el.textContent = fallbackChar || '👤';
+        };
+        el.appendChild(img);
+      } else {
+        el.textContent = fallbackChar || '👤';
+      }
+    }
+
+    function updateUserProfileUI(user) {
+      const headerAvatarEl = document.getElementById('userAvatarEl');
+      const modalAvatarEl = document.getElementById('modalUserAvatarEl');
+      if (user) {
+        const displayName = (user.displayName || user.email || '已登入').trim();
+        const initial = displayName.charAt(0).toUpperCase() || 'U';
+        setAvatarBox(headerAvatarEl, user.photoURL, initial);
+        setAvatarBox(modalAvatarEl, user.photoURL, initial);
+        document.getElementById('userLabelEl').textContent = displayName.slice(0, 6);
+        document.getElementById('accountStatusTitle').textContent = user.displayName || '已登入 Google 帳號';
+        document.getElementById('accountStatusSub').textContent = user.email || '雲端同步已啟用';
+        document.getElementById('modalAuthActionBtn').textContent = '登出';
+      } else {
+        setAvatarBox(headerAvatarEl, '', '👤');
+        setAvatarBox(modalAvatarEl, '', '👤');
+        document.getElementById('userLabelEl').textContent = '登入同步';
+        document.getElementById('accountStatusTitle').textContent = 'Firebase 雲端同步';
+        document.getElementById('accountStatusSub').textContent = '與 ACG倒數 共用同一份訂閱與收藏清單';
+        document.getElementById('modalAuthActionBtn').textContent = 'Google 登入';
+      }
+    }
 
     // 逆向浮升進場動畫觀察器
     const waterfallObserver = new IntersectionObserver(entries => {
@@ -773,7 +839,7 @@
           if (Array.isArray(data.feeds) && data.feeds.length) { feeds = data.feeds; saveJSON(STORAGE_KEYS.feeds, feeds); }
           if (Array.isArray(data.newsBookmarks)) { savedBookmarks = data.newsBookmarks; saveJSON(STORAGE_KEYS.newsBookmarks, savedBookmarks); }
           if (Array.isArray(data.countdownEvents)) { countdownEvents = data.countdownEvents; saveJSON(STORAGE_KEYS.countdownEvents, countdownEvents); }
-          renderAll();
+          renderAll(true);
         } else {
           await persistAllData();
         }
@@ -783,49 +849,147 @@
       }
     }
 
-    async function fetchRssTextWithFallback(targetUrl) {
+    // 強化版 RSS 抓取器：多節點並發競速 + JSON 轉換備援
+    function buildRssStrategies(targetUrl) {
       const encoded = encodeURIComponent(targetUrl);
-      const xmlProxies = [
-        'https://api.codetabs.com/v1/proxy?quest=' + encoded,
-        'https://corsproxy.io/?' + encoded,
-        'https://api.allorigins.win/raw?url=' + encoded
-      ];
+      const escXml = s => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      const itemsToRssXml = items => {
+        const xmlBody = items.map(it =>
+          '<item>' +
+            '<title>' + escXml(it.title) + '</title>' +
+            '<link>' + escXml(it.link || it.url) + '</link>' +
+            '<pubDate>' + escXml(it.pubDate || it.date_published || '') + '</pubDate>' +
+            '<description>' + escXml(it.description || it.content || it.content_text || it.summary || '') + '</description>' +
+          '</item>'
+        ).join('');
+        return '<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel>' + xmlBody + '</channel></rss>';
+      };
 
-      for (let step = 0; step < xmlProxies.length; step++) {
-        const realIdx = (preferredProxyIdx + step) % xmlProxies.length;
-        const controller = new AbortController();
-        const timer = setTimeout(() => controller.abort(), 4500);
-        try {
-          const res = await fetch(xmlProxies[realIdx], { signal: controller.signal });
-          clearTimeout(timer);
-          if (res.ok) {
+      const looksLikeFeed = text =>
+        typeof text === 'string' &&
+        (text.indexOf('<rss') !== -1 || text.indexOf('<feed') !== -1 || text.indexOf('<item') !== -1 || text.indexOf('<entry') !== -1 || text.indexOf('<rdf:RDF') !== -1);
+
+      return [
+        {
+          name: 'codetabs',
+          fetchFn: async signal => {
+            const res = await fetch('https://api.codetabs.com/v1/proxy?quest=' + encoded, { signal });
+            if (!res.ok) throw new Error('HTTP ' + res.status);
             const text = await res.text();
-            if (text && (text.indexOf('<rss') !== -1 || text.indexOf('<feed') !== -1 || text.indexOf('<item') !== -1)) {
-              preferredProxyIdx = realIdx;
-              return text;
-            }
+            if (!looksLikeFeed(text)) throw new Error('Invalid XML');
+            return text;
           }
-        } catch (e) {
-          clearTimeout(timer);
+        },
+        {
+          name: 'allorigins-raw',
+          fetchFn: async signal => {
+            const res = await fetch('https://api.allorigins.win/raw?url=' + encoded, { signal });
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            const text = await res.text();
+            if (!looksLikeFeed(text)) throw new Error('Invalid XML');
+            return text;
+          }
+        },
+        {
+          name: 'allorigins-json',
+          fetchFn: async signal => {
+            const res = await fetch('https://api.allorigins.win/get?url=' + encoded, { signal });
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            const data = await res.json();
+            if (!data || !looksLikeFeed(data.contents)) throw new Error('Invalid contents');
+            return data.contents;
+          }
+        },
+        {
+          name: 'cors-lol',
+          fetchFn: async signal => {
+            const res = await fetch('https://api.cors.lol/?url=' + encoded, { signal });
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            const text = await res.text();
+            if (!looksLikeFeed(text)) throw new Error('Invalid XML');
+            return text;
+          }
+        },
+        {
+          name: 'corsproxy-io',
+          fetchFn: async signal => {
+            const res = await fetch('https://corsproxy.io/?url=' + encoded, { signal });
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            const text = await res.text();
+            if (!looksLikeFeed(text)) throw new Error('Invalid XML');
+            return text;
+          }
+        },
+        {
+          name: 'rss2json',
+          fetchFn: async signal => {
+            const res = await fetch('https://api.rss2json.com/v1/api.json?rss_url=' + encoded, { signal });
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            const data = await res.json();
+            if (data.status !== 'ok' || !Array.isArray(data.items) || !data.items.length) throw new Error('rss2json empty');
+            return itemsToRssXml(data.items);
+          }
         }
+      ];
+    }
+
+    async function runStrategyWithTimeout(strategy, timeoutMs) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), timeoutMs);
+      try {
+        const result = await strategy.fetchFn(controller.signal);
+        clearTimeout(timer);
+        return result;
+      } catch (err) {
+        clearTimeout(timer);
+        throw err;
+      }
+    }
+
+    async function raceStrategies(strategies, idxList, timeoutMs) {
+      const controllers = idxList.map(() => new AbortController());
+      const timers = controllers.map(c => setTimeout(() => c.abort(), timeoutMs));
+
+      try {
+        const winner = await Promise.any(
+          idxList.map((stratIdx, i) =>
+            strategies[stratIdx].fetchFn(controllers[i].signal).then(text => ({ text, stratIdx }))
+          )
+        );
+        controllers.forEach((c, i) => {
+          clearTimeout(timers[i]);
+          try { c.abort(); } catch (e) {}
+        });
+        return winner;
+      } catch (err) {
+        timers.forEach(t => clearTimeout(t));
+        throw err;
+      }
+    }
+
+    async function fetchRssTextWithFallback(targetUrl) {
+      const strategies = buildRssStrategies(targetUrl);
+
+      // 1. 優先嘗試上次最快的代理節點（快速通道 3.5 秒）
+      if (preferredProxyIdx >= 0 && preferredProxyIdx < strategies.length) {
+        try {
+          return await runStrategyWithTimeout(strategies[preferredProxyIdx], 3500);
+        } catch (e) {}
       }
 
-      const jsonRes = await fetch('https://api.rss2json.com/v1/api.json?rss_url=' + encoded);
-      if (!jsonRes.ok) throw new Error('所有 RSS 代理節點皆無法連線');
-      const data = await jsonRes.json();
-      if (data.status !== 'ok' || !Array.isArray(data.items)) throw new Error('RSS 轉換失敗');
+      // 2. 第一波並發競速（XML 代理群，5.2 秒）
+      const wave1 = [0, 1, 2, 3].filter(i => i !== preferredProxyIdx);
+      try {
+        const res = await raceStrategies(strategies, wave1, 5200);
+        preferredProxyIdx = res.stratIdx;
+        return res.text;
+      } catch (e) {}
 
-      const escXml = s => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-      const itemsXml = data.items.map(it =>
-        '<item>' +
-          '<title>' + escXml(it.title) + '</title>' +
-          '<link>' + escXml(it.link) + '</link>' +
-          '<pubDate>' + escXml(it.pubDate) + '</pubDate>' +
-          '<description>' + escXml(it.description || it.content) + '</description>' +
-        '</item>'
-      ).join('');
-
-      return '<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel>' + itemsXml + '</channel></rss>';
+      // 3. 第二波並發競速（備援代理 + rss2json 轉換服務，6.5 秒）
+      const wave2 = [4, 5].filter(i => i !== preferredProxyIdx);
+      const res2 = await raceStrategies(strategies, wave2, 6500);
+      preferredProxyIdx = res2.stratIdx;
+      return res2.text;
     }
 
     function stripHtml(html) {
@@ -834,30 +998,64 @@
       return (tmp.textContent || tmp.innerText || '').replace(/\s+/g, ' ').trim();
     }
 
+    function getNodeTextByLocalNames(parent, localNames) {
+      for (const name of localNames) {
+        const direct = parent.querySelector(name);
+        if (direct && direct.textContent && direct.textContent.trim()) {
+          return direct.textContent.trim();
+        }
+      }
+      const all = parent.getElementsByTagName('*');
+      for (let i = 0; i < all.length; i++) {
+        const ln = (all[i].localName || all[i].nodeName || '').toLowerCase();
+        if (localNames.includes(ln) && all[i].textContent && all[i].textContent.trim()) {
+          return all[i].textContent.trim();
+        }
+      }
+      return '';
+    }
+
+    function extractLinkFromNode(node) {
+      const links = Array.from(node.querySelectorAll('link'));
+      for (const l of links) {
+        const rel = (l.getAttribute('rel') || '').toLowerCase();
+        const href = (l.getAttribute('href') || '').trim();
+        if (href && (!rel || rel === 'alternate')) return href;
+      }
+      for (const l of links) {
+        const txt = (l.textContent || '').trim();
+        if (/^https?:\/\//i.test(txt)) return txt;
+      }
+      const guid = (node.querySelector('guid')?.textContent || '').trim();
+      if (/^https?:\/\//i.test(guid)) return guid;
+      return '';
+    }
+
     function parseFeedXml(xmlText, feed) {
+      const cleaned = String(xmlText || '')
+        .replace(/^\uFEFF/, '')
+        .replace(/&(?!(?:amp|lt|gt|quot|apos|#\d+|#x[0-9a-fA-F]+);)/g, '&amp;');
+
       const parser = new DOMParser();
-      const doc = parser.parseFromString(xmlText, 'text/xml');
+      let doc = parser.parseFromString(cleaned, 'text/xml');
+      if (doc.querySelector('parsererror')) {
+        doc = parser.parseFromString(cleaned, 'text/html');
+      }
+
       const nodes = Array.from(doc.querySelectorAll('item, entry'));
 
-      return nodes.slice(0, 35).map(node => {
-        const title = stripHtml(node.querySelector('title')?.textContent || '');
-        const linkEl = node.querySelector('link');
-        const link = (linkEl?.getAttribute('href') || linkEl?.textContent || '').trim();
-        const rawDate =
-          node.querySelector('pubDate')?.textContent ||
-          node.querySelector('published')?.textContent ||
-          node.querySelector('updated')?.textContent || '';
+      return nodes.slice(0, 50).map(node => {
+        const title = stripHtml(getNodeTextByLocalNames(node, ['title']));
+        const link = extractLinkFromNode(node);
+        const rawDate = getNodeTextByLocalNames(node, ['pubdate', 'published', 'updated', 'date']);
 
         let pubDate = new Date().toISOString();
         if (rawDate) {
-          const d = new Date(rawDate.trim());
+          const d = new Date(rawDate);
           if (!isNaN(d.getTime())) pubDate = d.toISOString();
         }
 
-        const rawDesc =
-          node.querySelector('description')?.textContent ||
-          node.querySelector('summary')?.textContent ||
-          node.querySelector('content')?.textContent || '';
+        const rawDesc = getNodeTextByLocalNames(node, ['description', 'summary', 'content', 'encoded']);
 
         return {
           id: link,
@@ -867,7 +1065,7 @@
           sourceId: feed.id,
           sourceName: feed.name,
           category: feed.category || 'anime',
-          description: stripHtml(rawDesc).slice(0, 600)
+          description: stripHtml(rawDesc).slice(0, 650)
         };
       }).filter(it => it.link);
     }
@@ -876,6 +1074,40 @@
       if (!articles.length) return false;
       const last = Number(localStorage.getItem(STORAGE_KEYS.lastNewsSyncAt) || 0);
       return (Date.now() - last) < SYNC_COOLDOWN_MS;
+    }
+
+    function mergeArticles(incoming) {
+      const map = new Map();
+      [...incoming, ...articles].forEach(it => {
+        if (it && it.link && !map.has(it.link)) map.set(it.link, it);
+      });
+      articles = Array.from(map.values())
+        .sort((a, b) => new Date(b.pubDate) - new Date(a.pubDate))
+        .slice(0, 260);
+      saveJSON(STORAGE_KEYS.newsArticles, articles);
+    }
+
+    async function syncSingleFeed(feedId) {
+      const feed = feeds.find(f => f.id === feedId);
+      if (!feed) return;
+      feedHealthMap[feed.id] = { loading: true };
+      renderFeedList();
+      try {
+        const xml = await fetchRssTextWithFallback(feed.url);
+        const arts = parseFeedXml(xml, feed);
+        feedHealthMap[feed.id] = { ok: arts.length > 0, count: arts.length };
+        if (arts.length > 0) {
+          mergeArticles(arts);
+          renderAll(true);
+          showToast('已從「' + feed.name + '」抓取 ' + arts.length + ' 則情報');
+        } else {
+          showToast('「' + feed.name + '」目前無可解析文章');
+        }
+      } catch (err) {
+        feedHealthMap[feed.id] = { ok: false, count: 0 };
+        showToast('「' + feed.name + '」連線逾時，請稍後再試');
+      }
+      renderFeedList();
     }
 
     async function syncFeeds(manual = false, force = false) {
@@ -893,7 +1125,7 @@
         try {
           const xml = await fetchRssTextWithFallback(feed.url);
           const arts = parseFeedXml(xml, feed);
-          feedHealthMap[feed.id] = { ok: true, count: arts.length };
+          feedHealthMap[feed.id] = { ok: arts.length > 0, count: arts.length };
           collected.push(...arts);
         } catch (err) {
           feedHealthMap[feed.id] = { ok: false, count: 0 };
@@ -901,14 +1133,7 @@
       }));
 
       if (collected.length > 0) {
-        const map = new Map();
-        [...collected, ...articles].forEach(it => {
-          if (it && it.link && !map.has(it.link)) map.set(it.link, it);
-        });
-        articles = Array.from(map.values())
-          .sort((a, b) => new Date(b.pubDate) - new Date(a.pubDate))
-          .slice(0, 220);
-        saveJSON(STORAGE_KEYS.newsArticles, articles);
+        mergeArticles(collected);
         try { localStorage.setItem(STORAGE_KEYS.lastNewsSyncAt, String(Date.now())); } catch (e) {}
         if (manual) showToast('已更新 ' + collected.length + ' 則最新情報');
       } else if (manual) {
@@ -917,7 +1142,7 @@
 
       state.isSyncing = false;
       document.getElementById('syncBtn').disabled = false;
-      renderAll();
+      renderAll(true);
     }
 
     function formatTimeAgo(iso) {
@@ -1011,20 +1236,24 @@
       const catTagMap = { anime: 'ANIME', music: 'JPOP', cosplay: 'COSPLAY', voice: 'VOICE' };
       document.getElementById('feedListContainer').innerHTML = feeds.map(f => {
         const health = feedHealthMap[f.id];
-        const healthTag = health
-          ? (health.ok
+        let healthTag = '';
+        if (health?.loading) {
+          healthTag = '<span class="feed-health-tag">⏳ 抓取中...</span>';
+        } else if (health) {
+          healthTag = health.ok
             ? '<span class="feed-health-tag">● ' + health.count + ' 則</span>'
-            : '<span class="feed-health-tag err">● 連線異常</span>')
-          : '';
+            : '<span class="feed-health-tag err">● 連線異常</span>';
+        }
         return (
           '<div class="sub-card">' +
             '<div class="sub-card-info">' +
               '<strong>[' + (catTagMap[f.category] || 'NEWS') + '] ' + escapeHTML(f.name) + healthTag + '</strong>' +
               '<span>' + escapeHTML(f.url) + '</span>' +
             '</div>' +
-            '<div style="display:flex; gap:6px; flex-shrink:0;">' +
-              '<button class="pill-btn sky" style="padding:5px 12px; font-size:0.76rem;" data-edit-feed="' + f.id + '">編輯</button>' +
-              '<button class="pill-btn indigo" style="padding:5px 12px; font-size:0.76rem;" data-del-feed="' + f.id + '">刪除</button>' +
+            '<div style="display:flex; gap:5px; flex-shrink:0;">' +
+              '<button class="pill-btn" style="padding:5px 10px; font-size:0.74rem;" data-retry-feed="' + f.id + '" ' + (health?.loading ? 'disabled' : '') + '>↻</button>' +
+              '<button class="pill-btn sky" style="padding:5px 11px; font-size:0.74rem;" data-edit-feed="' + f.id + '">編輯</button>' +
+              '<button class="pill-btn indigo" style="padding:5px 11px; font-size:0.74rem;" data-del-feed="' + f.id + '">刪除</button>' +
             '</div>' +
           '</div>'
         );
@@ -1179,17 +1408,10 @@
     if (fbAuth) {
       fbAuth.onAuthStateChanged(async user => {
         currentUser = user;
+        updateUserProfileUI(user);
         if (user) {
-          document.getElementById('userLabelEl').textContent = (user.displayName || '已登入').slice(0, 6);
-          document.getElementById('accountStatusTitle').textContent = user.displayName || '已登入 Google 帳號';
-          document.getElementById('accountStatusSub').textContent = user.email || '雲端同步已啟用';
-          document.getElementById('modalAuthActionBtn').textContent = '登出';
           await loadFromCloud(user.uid);
         } else {
-          document.getElementById('userLabelEl').textContent = '登入同步';
-          document.getElementById('accountStatusTitle').textContent = 'Firebase 雲端同步';
-          document.getElementById('accountStatusSub').textContent = '與 ACG倒數 共用同一份訂閱與收藏清單';
-          document.getElementById('modalAuthActionBtn').textContent = 'Google 登入';
           cloudSyncBadge.textContent = '💾 本機儲存模式';
         }
       });
@@ -1212,6 +1434,7 @@
       const finalUrl = isUrl ? rawUrl : 'https://news.google.com/rss/search?q=' + encodeURIComponent(rawUrl) + '&hl=zh-TW&gl=TW&ceid=TW:zh-Hant';
       const finalName = name || (isUrl ? '自訂訂閱' : rawUrl);
 
+      let targetFeedId = editId;
       if (editId) {
         const target = feeds.find(x => x.id === editId);
         if (target) { target.category = category; target.name = finalName; target.url = finalUrl; }
@@ -1219,7 +1442,8 @@
         document.getElementById('addFeedBtn').textContent = '＋ 新增共享訂閱來源';
         showToast('✨ 已更新共享訂閱來源');
       } else {
-        feeds.unshift({ id: 'custom-' + Date.now(), name: finalName, category: category, url: finalUrl, enabled: true });
+        targetFeedId = 'custom-' + Date.now();
+        feeds.unshift({ id: targetFeedId, name: finalName, category: category, url: finalUrl, enabled: true });
         showToast('✨ 已新增共享訂閱來源');
       }
 
@@ -1228,15 +1452,20 @@
       await persistAllData();
       renderFeedList();
       renderAll(true);
-      await syncFeeds(false, true);
-      renderFeedList();
+      await syncSingleFeed(targetFeedId);
     });
 
     document.getElementById('feedListContainer').addEventListener('click', async e => {
-      const editId = e.target.dataset.editFeed;
-      const delId = e.target.dataset.delFeed;
-      if (editId) {
-        const f = feeds.find(x => x.id === editId);
+      const retryBtn = e.target.closest('[data-retry-feed]');
+      const editBtn = e.target.closest('[data-edit-feed]');
+      const delBtn = e.target.closest('[data-del-feed]');
+
+      if (retryBtn) {
+        await syncSingleFeed(retryBtn.dataset.retryFeed);
+        return;
+      }
+      if (editBtn) {
+        const f = feeds.find(x => x.id === editBtn.dataset.editFeed);
         if (!f) return;
         document.getElementById('editingFeedId').value = f.id;
         document.getElementById('newFeedCat').value = f.category;
@@ -1245,8 +1474,8 @@
         document.getElementById('addFeedBtn').textContent = '💾 儲存編輯內容';
         document.getElementById('newFeedName').focus();
       }
-      if (delId) {
-        feeds = feeds.filter(x => x.id !== delId);
+      if (delBtn) {
+        feeds = feeds.filter(x => x.id !== delBtn.dataset.delFeed);
         await persistAllData();
         renderFeedList();
         renderAll(true);
