@@ -528,7 +528,7 @@
           <button id="settingsBtn" class="circle-btn" title="雲端帳號與共享 RSS 訂閱管理" aria-label="設定">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
               <circle cx="12" cy="12" r="3"></circle>
-              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l-.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
             </svg>
           </button>
         </div>
@@ -673,12 +673,13 @@
 
   <script>
     const FIREBASE_CONFIG = {
-      apiKey: 'YOUR_API_KEY',
-      authDomain: 'YOUR_PROJECT.firebaseapp.com',
-      projectId: 'YOUR_PROJECT_ID',
-      storageBucket: 'YOUR_PROJECT.appspot.com',
-      messagingSenderId: 'YOUR_SENDER_ID',
-      appId: 'YOUR_APP_ID'
+      apiKey: "AIzaSyADmsiPXV8K2pTch5_mO5VUFzYTu_210NM",
+      authDomain: "otaku-pulse.firebaseapp.com",
+      projectId: "otaku-pulse",
+      storageBucket: "otaku-pulse.firebasestorage.app",
+      messagingSenderId: "444762943616",
+      appId: "1:444762943616:web:0e8e795c7f8e2edf553665",
+      measurementId: "G-TWE8V2DN2Y"
     };
 
     const STORAGE_KEYS = {
@@ -690,7 +691,7 @@
       lastSyncAt: 'otaku_pulse_last_cd_sync_v1'
     };
 
-    const SYNC_COOLDOWN_MS = 10 * 60 * 1000; // 10 分鐘冷卻，避免分頁切換重複耗電抓取
+    const SYNC_COOLDOWN_MS = 10 * 60 * 1000;
     const PAGE_STEP = 24;
     let preferredProxyIdx = 0;
 
@@ -775,7 +776,6 @@
     const cloudSyncBadge = document.getElementById('cloudSyncBadge');
     const rssStatusBadge = document.getElementById('rssStatusBadge');
 
-    // 僅追蹤並更新「目前進入螢幕可視範圍內」的倒數計時器，螢幕外卡片每秒運算為 0
     const visibleTimerBoxes = new Set();
     const timerObserver = new IntersectionObserver(entries => {
       entries.forEach(entry => {
@@ -878,7 +878,6 @@
       }
     }
 
-    // 記住有效代理節點順序 + 4.5 秒快速逾時切換 + rss2json 備援
     async function fetchRssTextWithFallback(targetUrl) {
       const encoded = encodeURIComponent(targetUrl);
       const xmlProxies = [
@@ -1420,7 +1419,6 @@
       renderAll();
     });
 
-    // 220ms 輸入防抖，減少打字時頻繁重繪
     let searchDebounceTimer = null;
     searchInput.addEventListener('input', e => {
       const val = e.target.value.trim();
@@ -1560,7 +1558,7 @@
     async function handleAuthClick() {
       if (!fbAuth) {
         openSettingsModal();
-        showToast('目前為本機快取模式（尚未設定 Firebase 金鑰）');
+        showToast('Firebase SDK 載入失敗，目前為本機快取模式');
         return;
       }
       if (currentUser) {
