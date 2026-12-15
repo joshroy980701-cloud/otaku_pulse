@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
   <meta name="theme-color" content="#050a14" />
-  <title>Otaku Pulse｜動漫・J-POP・台灣 Cosplay 情報站</title>
+  <title>新聞速報｜動漫・J-POP・台灣 Cosplay 情報站</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -74,6 +74,42 @@
       word-break: normal;
       overflow-wrap: anywhere;
       text-wrap: balance;
+    }
+
+    /* 瀑布流進場動畫 */
+    @keyframes waterfallDrop {
+      0% {
+        opacity: 0;
+        transform: translateY(-20px) scale(0.97);
+      }
+      65% {
+        opacity: 1;
+        transform: translateY(3px) scale(1.005);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .card.waterfall-pending {
+      opacity: 0;
+      transform: translateY(-20px) scale(0.97);
+    }
+
+    .card.waterfall-enter {
+      animation: waterfallDrop 0.52s cubic-bezier(0.22, 1, 0.36, 1) var(--wf-delay, 0ms) both;
+      will-change: transform, opacity;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .card.waterfall-pending {
+        opacity: 1;
+        transform: none;
+      }
+      .card.waterfall-enter {
+        animation: none;
+      }
     }
 
     .circle-btn, .pill-btn, .cat-pill, .source-pill {
@@ -247,12 +283,13 @@
       gap: 10px;
       content-visibility: auto;
       contain-intrinsic-size: 0 210px;
-      transition: border-color 0.15s ease;
+      transition: border-color 0.15s ease, transform 0.2s var(--spring);
     }
 
     .card:hover {
       background: var(--glass-surface-hover);
       border-color: var(--border-outer-hover);
+      transform: translateY(-2px);
     }
 
     .card-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
@@ -642,6 +679,31 @@
     const clearSearchBtn = document.getElementById('clearSearchBtn');
     const cloudSyncBadge = document.getElementById('cloudSyncBadge');
 
+    // 瀑布流進場動畫觀察器
+    const waterfallObserver = new IntersectionObserver(entries => {
+      let staggerIdx = 0;
+      entries.forEach(entry => {
+        if (!entry.isIntersecting) return;
+        const card = entry.target;
+        waterfallObserver.unobserve(card);
+        card.style.setProperty('--wf-delay', (staggerIdx * 55) + 'ms');
+        card.classList.remove('waterfall-pending');
+        card.classList.add('waterfall-enter');
+        card.addEventListener('animationend', () => {
+          card.classList.remove('waterfall-enter');
+          card.style.removeProperty('--wf-delay');
+        }, { once: true });
+        staggerIdx++;
+      });
+    }, { rootMargin: '60px' });
+
+    function initWaterfallCards() {
+      waterfallObserver.disconnect();
+      document.querySelectorAll('#newsGrid .card.waterfall-pending').forEach(card => {
+        waterfallObserver.observe(card);
+      });
+    }
+
     function showToast(msg) {
       const toastEl = document.getElementById('topToast');
       document.getElementById('topToastText').textContent = msg;
@@ -874,7 +936,7 @@
       return { label: '動漫', cls: '' };
     }
 
-    function renderAll() {
+    function renderAll(animateWaterfall = true) {
       document.getElementById('bookmarkTabCount').textContent = savedBookmarks.length;
 
       const enabledFeeds = feeds.filter(f => f.enabled);
@@ -909,12 +971,13 @@
       const bookmarkSet = new Set(savedBookmarks.map(b => b.link));
       const pageItems = filtered.slice(0, state.visibleLimit);
       const remaining = filtered.length - pageItems.length;
+      const wfClass = animateWaterfall ? ' waterfall-pending' : '';
 
       const cardsHtml = pageItems.map(it => {
         const badge = getCatBadgeInfo(it.category);
         const isSaved = bookmarkSet.has(it.link);
         return (
-          '<article class="card">' +
+          '<article class="card' + wfClass + '">' +
             '<div class="card-top">' +
               '<div class="card-badge-group">' +
                 '<span class="cat-tag ' + badge.cls + '">' + badge.label + '</span>' +
@@ -941,6 +1004,7 @@
         : '';
 
       newsGrid.innerHTML = cardsHtml + loadMoreHtml;
+      if (animateWaterfall) initWaterfallCards();
     }
 
     function renderFeedList() {
@@ -976,7 +1040,7 @@
       btn.classList.add('active');
       state.category = btn.dataset.cat;
       state.visibleLimit = PAGE_STEP;
-      renderAll();
+      renderAll(true);
     });
 
     sourceFilterBar.addEventListener('click', e => {
@@ -984,7 +1048,7 @@
       if (!pill) return;
       state.sourceId = pill.dataset.src;
       state.visibleLimit = PAGE_STEP;
-      renderAll();
+      renderAll(true);
     });
 
     let searchDebounceTimer = null;
@@ -995,7 +1059,7 @@
       searchDebounceTimer = setTimeout(() => {
         state.query = val;
         state.visibleLimit = PAGE_STEP;
-        renderAll();
+        renderAll(true);
       }, 220);
     });
 
@@ -1003,7 +1067,7 @@
       clearTimeout(searchDebounceTimer);
       state.query = ''; searchInput.value = ''; state.visibleLimit = PAGE_STEP;
       clearSearchBtn.classList.remove('visible');
-      renderAll();
+      renderAll(true);
     });
 
     const toCountdownModal = document.getElementById('toCountdownModal');
@@ -1015,7 +1079,7 @@
     newsGrid.addEventListener('click', async e => {
       if (e.target.id === 'loadMoreBtn') {
         state.visibleLimit += PAGE_STEP;
-        renderAll();
+        renderAll(true);
         return;
       }
 
@@ -1034,7 +1098,7 @@
           savedBookmarks.unshift({ ...item, savedAt: new Date().toISOString() });
           showToast('★ 已加入收藏');
         }
-        renderAll();
+        renderAll(false);
         await persistAllData();
       } else if (btn.dataset.action === 'read') {
         document.getElementById('readerTitle').textContent = item.title;
@@ -1163,7 +1227,7 @@
       document.getElementById('newFeedUrl').value = '';
       await persistAllData();
       renderFeedList();
-      renderAll();
+      renderAll(true);
       await syncFeeds(false, true);
       renderFeedList();
     });
@@ -1185,7 +1249,7 @@
         feeds = feeds.filter(x => x.id !== delId);
         await persistAllData();
         renderFeedList();
-        renderAll();
+        renderAll(true);
         showToast('已刪除共享訂閱來源');
       }
     });
@@ -1201,7 +1265,7 @@
 
     (async () => {
       applySharedPrefs();
-      renderAll();
+      renderAll(true);
       await syncFeeds(false, false);
     })();
   </script>
