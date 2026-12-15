@@ -724,14 +724,14 @@
   </div>
 
   <script>
-    // 若要啟用跨裝置 Google 雲端同步，請在此填入你的 Firebase 專案設定
     const FIREBASE_CONFIG = {
-      apiKey: 'YOUR_API_KEY',
-      authDomain: 'YOUR_PROJECT.firebaseapp.com',
-      projectId: 'YOUR_PROJECT_ID',
-      storageBucket: 'YOUR_PROJECT.appspot.com',
-      messagingSenderId: 'YOUR_SENDER_ID',
-      appId: 'YOUR_APP_ID'
+      apiKey: 'AIzaSyADmsiPXV8K2pTch5_mO5VUFzYTu_210NM',
+      authDomain: 'otaku-pulse.firebaseapp.com',
+      projectId: 'otaku-pulse',
+      storageBucket: 'otaku-pulse.firebasestorage.app',
+      messagingSenderId: '444762943616',
+      appId: '1:444762943616:web:0e8e795c7f8e2edf553665',
+      measurementId: 'G-TWE8V2DN2Y'
     };
 
     const STORAGE_KEYS = {
@@ -743,7 +743,7 @@
       lastSyncAt: 'otaku_pulse_last_news_sync_v1'
     };
 
-    const SYNC_COOLDOWN_MS = 10 * 60 * 1000; // 10 分鐘冷卻，避免分頁切換重複耗電抓取
+    const SYNC_COOLDOWN_MS = 10 * 60 * 1000;
     const PAGE_STEP = 24;
     let preferredProxyIdx = 0;
 
@@ -799,7 +799,6 @@
       drawerOpen: false
     };
 
-    // Firebase 初始化（若未設定 apiKey 則平滑降級為純本機模式）
     let fbAuth = null;
     let fbDb = null;
     let currentUser = null;
@@ -931,7 +930,6 @@
       }
     }
 
-    // 記住有效代理節點順序 + 4.5 秒快速逾時切換 + rss2json 備援
     async function fetchRssTextWithFallback(targetUrl) {
       const encoded = encodeURIComponent(targetUrl);
       const xmlProxies = [
@@ -1306,7 +1304,6 @@
         return;
       }
 
-      // 僅渲染前 visibleLimit 筆，大幅降低 DOM 節點與記憶體開銷
       const bookmarkIdSet = new Set(savedBookmarks.map(b => b.id));
       const pageItems = filtered.slice(0, state.visibleLimit);
       const remaining = filtered.length - pageItems.length;
@@ -1412,7 +1409,6 @@
       renderAll();
     });
 
-    // 220ms 輸入防抖，減少打字時頻繁重繪
     let searchDebounceTimer = null;
     searchInput.addEventListener('input', e => {
       const val = e.target.value.trim();
