@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
   <meta name="theme-color" content="#050a14" />
-  <title>ACG倒數｜演唱會・動漫新番・台灣 Cosplay 場次倒數</title>
+  <title>News 倒數｜演唱會・動漫新番・台灣 Cosplay 場次倒數</title>
   <link rel="manifest" href="../manifest.json" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -76,15 +76,15 @@
       text-wrap: balance;
     }
 
-    /* 瀑布流進場動畫 */
-    @keyframes waterfallDrop {
+    /* 逆向浮升進場動畫（由下往上） */
+    @keyframes waterfallRise {
       0% {
         opacity: 0;
-        transform: translateY(-20px) scale(0.97);
+        transform: translateY(24px) scale(0.97);
       }
       65% {
         opacity: 1;
-        transform: translateY(3px) scale(1.005);
+        transform: translateY(-4px) scale(1.005);
       }
       100% {
         opacity: 1;
@@ -94,11 +94,11 @@
 
     .card.waterfall-pending {
       opacity: 0;
-      transform: translateY(-20px) scale(0.97);
+      transform: translateY(24px) scale(0.97);
     }
 
     .card.waterfall-enter {
-      animation: waterfallDrop 0.52s cubic-bezier(0.22, 1, 0.36, 1) var(--wf-delay, 0ms) both;
+      animation: waterfallRise 0.52s cubic-bezier(0.22, 1, 0.36, 1) var(--wf-delay, 0ms) both;
       will-change: transform, opacity;
     }
 
@@ -813,7 +813,7 @@
     const cloudSyncBadge = document.getElementById('cloudSyncBadge');
     const rssStatusBadge = document.getElementById('rssStatusBadge');
 
-    // 瀑布流進場動畫觀察器
+    // 逆向浮升進場動畫觀察器
     const waterfallObserver = new IntersectionObserver(entries => {
       let staggerIdx = 0;
       entries.forEach(entry => {
