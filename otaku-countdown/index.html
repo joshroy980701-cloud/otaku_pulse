@@ -76,7 +76,7 @@
       text-wrap: balance;
     }
 
-    /* 逆向浮升進場動畫（由下往上） */
+    /* 逆向浮升進場動畫（由下往上，僅執行一次） */
     @keyframes waterfallRise {
       0% {
         opacity: 0;
@@ -98,7 +98,7 @@
     }
 
     .card.waterfall-enter {
-      animation: waterfallRise 0.52s cubic-bezier(0.22, 1, 0.36, 1) var(--wf-delay, 0ms) both;
+      animation: waterfallRise 0.52s cubic-bezier(0.22, 1, 0.36, 1) var(--wf-delay, 0ms) forwards;
       will-change: transform, opacity;
     }
 
@@ -359,7 +359,7 @@
       flex-direction: column;
       gap: 11px;
       content-visibility: auto;
-      contain-intrinsic-size: 0 215px;
+      contain-intrinsic-size: auto 215px;
       transition: border-color 0.15s ease, transform 0.2s var(--spring);
     }
 
@@ -879,14 +879,20 @@
       }
     }
 
+    // 紀錄已播放過瀑布動畫的活動 ID，避免重複播放
+    const animatedEventIds = new Set();
+
     // 逆向浮升進場動畫觀察器
     const waterfallObserver = new IntersectionObserver(entries => {
       let staggerIdx = 0;
       entries.forEach(entry => {
         if (!entry.isIntersecting) return;
         const card = entry.target;
+        const evId = card.dataset.eventId;
+        if (evId) animatedEventIds.add(evId);
         waterfallObserver.unobserve(card);
-        card.style.setProperty('--wf-delay', (staggerIdx * 55) + 'ms');
+
+        card.style.setProperty('--wf-delay', Math.min(staggerIdx * 50, 350) + 'ms');
         card.classList.remove('waterfall-pending');
         card.classList.add('waterfall-enter');
         card.addEventListener('animationend', () => {
@@ -895,7 +901,7 @@
         }, { once: true });
         staggerIdx++;
       });
-    }, { rootMargin: '60px' });
+    }, { rootMargin: '20px' });
 
     function initWaterfallCards() {
       waterfallObserver.disconnect();
@@ -996,7 +1002,7 @@
           if (Array.isArray(data.feeds) && data.feeds.length) { feeds = data.feeds; saveJSON(STORAGE_KEYS.feeds, feeds); }
           if (Array.isArray(data.countdownEvents) && data.countdownEvents.length) { customEvents = data.countdownEvents; saveJSON(STORAGE_KEYS.countdownEvents, customEvents); }
           if (Array.isArray(data.countdownBookmarks)) { savedBookmarks = data.countdownBookmarks; saveJSON(STORAGE_KEYS.countdownBookmarks, savedBookmarks); }
-          renderAll(true);
+          renderAll(false);
         } else {
           await persistAllData();
         }
@@ -1339,6 +1345,8 @@
     }
 
     function mergeAndDeduplicateRssEvents(incomingList) {
+      const existingIds = new Set(rssEvents.map(ev => ev.id));
+      let addedCount = 0;
       const map = new Map();
       const titleDateSeen = new Set();
       [...incomingList, ...rssEvents].forEach(ev => {
@@ -1348,12 +1356,14 @@
         if (!map.has(ev.id) && !titleDateSeen.has(dedupKey)) {
           map.set(ev.id, ev);
           titleDateSeen.add(dedupKey);
+          if (!existingIds.has(ev.id)) addedCount++;
         }
       });
       rssEvents = Array.from(map.values())
         .filter(ev => new Date(ev.targetISO).getTime() >= Date.now() - 2 * 86400000)
         .slice(0, 180);
       saveJSON(STORAGE_KEYS.countdownRss, rssEvents);
+      return addedCount;
     }
 
     function shouldSkipAutoSync() {
@@ -1398,8 +1408,8 @@
       try {
         const extracted = await fetchEventsFromSingleFeed(feed);
         if (extracted.length > 0) {
-          mergeAndDeduplicateRssEvents(extracted);
-          renderAll(true);
+          const addedCount = mergeAndDeduplicateRssEvents(extracted);
+          renderAll(addedCount > 0);
           showToast('已從「' + feed.name + '」擷取 ' + extracted.length + ' 筆活動倒數');
         } else {
           showToast('「' + feed.name + '」已連線，目前無未來日期活動');
@@ -1417,7 +1427,10 @@
 
       state.isSyncing = true;
       document.getElementById('syncBtn').disabled = true;
-      if (manual) renderShimmerSkeleton(4);
+      if (manual) {
+        animatedEventIds.clear();
+        renderShimmerSkeleton(4);
+      }
 
       const activeFeeds = [...feeds.filter(f => f.enabled), ...BUILTIN_SCHEDULE_FEEDS];
       const fetchedEvents = [];
@@ -1431,8 +1444,9 @@
         }
       }));
 
+      let addedCount = 0;
       if (fetchedEvents.length > 0) {
-        mergeAndDeduplicateRssEvents(fetchedEvents);
+        addedCount = mergeAndDeduplicateRssEvents(fetchedEvents);
         try { localStorage.setItem(STORAGE_KEYS.lastSyncAt, String(Date.now())); } catch (e) {}
         if (manual) showToast('已擷取 ' + fetchedEvents.length + ' 筆活動倒數');
       } else if (manual) {
@@ -1441,7 +1455,11 @@
 
       state.isSyncing = false;
       document.getElementById('syncBtn').disabled = false;
-      renderAll(true);
+
+      // 只有在手動同步（清空骨架畫面）或有真正新活動進來時才重新渲染
+      if (manual || addedCount > 0) {
+        renderAll(true);
+      }
     }
 
     function getAllMergedEvents() {
@@ -1554,6 +1572,7 @@
         document.getElementById('emptyResetBtn')?.addEventListener('click', () => {
           state.category = 'all'; state.month = 'all'; state.sourceId = 'all'; state.onlyPinned = false; state.onlyRss = false; state.visibleLimit = PAGE_STEP;
           document.querySelectorAll('#categoryTabs .cat-pill').forEach(b => b.classList.toggle('active', b.dataset.cat === 'all'));
+          animatedEventIds.clear();
           renderAll(true);
         });
         return;
@@ -1564,7 +1583,6 @@
       const bookmarkIdSet = new Set(savedBookmarks.map(b => b.id));
       const pageItems = filtered.slice(0, state.visibleLimit);
       const remaining = filtered.length - pageItems.length;
-      const wfClass = animateWaterfall ? ' waterfall-pending' : '';
 
       const cardsHtml = pageItems.map(ev => {
         const badge = getCatBadgeInfo(ev.category);
@@ -1572,9 +1590,12 @@
         const diff = computeDiffFromMs(targetMs, nowMs);
         const isSaved = bookmarkIdSet.has(ev.id);
         const srcText = ev.isRss ? ('📡 ' + escapeHTML(ev.sourceName || 'RSS 情報')) : (ev.pinned ? '📌 置頂自訂' : '自訂倒數');
+        // 已經播放過動畫的卡片不再加上 waterfall-pending
+        const shouldAnimate = animateWaterfall && !animatedEventIds.has(ev.id);
+        const wfClass = shouldAnimate ? ' waterfall-pending' : '';
 
         return (
-          '<article class="card ' + (diff.ended ? 'ended' : '') + wfClass + '">' +
+          '<article class="card ' + (diff.ended ? 'ended' : '') + wfClass + '" data-event-id="' + escapeHTML(ev.id) + '">' +
             '<div class="card-top">' +
               '<div class="card-badge-group">' +
                 '<span class="cat-tag ' + badge.cls + '">' + badge.label + '</span>' +
@@ -1665,16 +1686,21 @@
       state.drawerOpen = false; filterDrawer.classList.remove('open'); renderAll(false);
     });
     document.getElementById('onlyPinnedBtn').addEventListener('click', e => {
-      state.onlyPinned = !state.onlyPinned; state.visibleLimit = PAGE_STEP; e.currentTarget.classList.toggle('sky', state.onlyPinned); renderAll(true);
+      state.onlyPinned = !state.onlyPinned; state.visibleLimit = PAGE_STEP; e.currentTarget.classList.toggle('sky', state.onlyPinned);
+      animatedEventIds.clear();
+      renderAll(true);
     });
     document.getElementById('onlyRssBtn').addEventListener('click', e => {
-      state.onlyRss = !state.onlyRss; state.visibleLimit = PAGE_STEP; e.currentTarget.classList.toggle('sky', state.onlyRss); renderAll(true);
+      state.onlyRss = !state.onlyRss; state.visibleLimit = PAGE_STEP; e.currentTarget.classList.toggle('sky', state.onlyRss);
+      animatedEventIds.clear();
+      renderAll(true);
     });
     document.getElementById('resetFiltersBtn').addEventListener('click', () => {
       state.category = 'all'; state.month = 'all'; state.sourceId = 'all'; state.onlyPinned = false; state.onlyRss = false; state.visibleLimit = PAGE_STEP;
       document.getElementById('onlyPinnedBtn').classList.remove('sky');
       document.getElementById('onlyRssBtn').classList.remove('sky');
       document.querySelectorAll('#categoryTabs .cat-pill').forEach(b => b.classList.toggle('active', b.dataset.cat === 'all'));
+      animatedEventIds.clear();
       renderAll(true);
       showToast('已重設篩選條件');
     });
@@ -1684,6 +1710,7 @@
       if (!pill) return;
       state.sourceId = pill.dataset.src;
       state.visibleLimit = PAGE_STEP;
+      animatedEventIds.clear();
       renderAll(true);
     });
 
@@ -1696,6 +1723,7 @@
       btn.classList.add('active');
       state.category = btn.dataset.cat;
       state.visibleLimit = PAGE_STEP;
+      animatedEventIds.clear();
       renderAll(true);
     });
 
@@ -1704,6 +1732,7 @@
       if (!pill) return;
       state.month = pill.dataset.month;
       state.visibleLimit = PAGE_STEP;
+      animatedEventIds.clear();
       renderAll(true);
     });
 
@@ -1715,13 +1744,16 @@
       searchDebounceTimer = setTimeout(() => {
         state.query = val;
         state.visibleLimit = PAGE_STEP;
+        animatedEventIds.clear();
         renderAll(true);
       }, 220);
     });
     clearSearchBtn.addEventListener('click', () => {
       clearTimeout(searchDebounceTimer);
       state.query = ''; searchInput.value = ''; state.visibleLimit = PAGE_STEP;
-      clearSearchBtn.classList.remove('visible'); renderAll(true);
+      clearSearchBtn.classList.remove('visible');
+      animatedEventIds.clear();
+      renderAll(true);
     });
 
     countdownGrid.addEventListener('click', async e => {
@@ -1770,7 +1802,8 @@
       } else if (btn.dataset.action === 'delete') {
         customEvents = customEvents.filter(x => x.id !== id);
         savedBookmarks = savedBookmarks.filter(b => b.id !== id);
-        renderAll(true);
+        animatedEventIds.delete(id);
+        renderAll(false);
         await persistAllData();
         showToast('已刪除該倒數項目');
       }
@@ -1912,7 +1945,7 @@
       document.getElementById('newFeedUrl').value = '';
       await persistAllData();
       renderFeedList();
-      renderAll(true);
+      renderAll(false);
       await syncSingleFeed(targetFeedId);
     });
 
@@ -1939,7 +1972,7 @@
         feeds = feeds.filter(x => x.id !== delBtn.dataset.delFeed);
         await persistAllData();
         renderFeedList();
-        renderAll(true);
+        renderAll(false);
         showToast('已刪除共享訂閱來源');
       }
     });
