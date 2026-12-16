@@ -76,7 +76,7 @@
       text-wrap: balance;
     }
 
-    /* 逆向浮升進場動畫（由下往上） */
+    /* 逆向浮升進場動畫（由下往上，僅執行一次） */
     @keyframes waterfallRise {
       0% {
         opacity: 0;
@@ -98,7 +98,7 @@
     }
 
     .card.waterfall-enter {
-      animation: waterfallRise 0.52s cubic-bezier(0.22, 1, 0.36, 1) var(--wf-delay, 0ms) both;
+      animation: waterfallRise 0.52s cubic-bezier(0.22, 1, 0.36, 1) var(--wf-delay, 0ms) forwards;
       will-change: transform, opacity;
     }
 
@@ -303,7 +303,7 @@
       flex-direction: column;
       gap: 10px;
       content-visibility: auto;
-      contain-intrinsic-size: 0 210px;
+      contain-intrinsic-size: auto 210px;
       transition: border-color 0.15s ease, transform 0.2s var(--spring);
     }
 
@@ -704,7 +704,6 @@
     const clearSearchBtn = document.getElementById('clearSearchBtn');
     const cloudSyncBadge = document.getElementById('cloudSyncBadge');
 
-    // 帳號頭像渲染（支援 Google photoURL 並防 403 與斷鏈備援）
     function setAvatarBox(el, photoURL, fallbackChar) {
       if (!el) return;
       el.innerHTML = '';
@@ -745,14 +744,19 @@
       }
     }
 
-    // 逆向浮升進場動畫觀察器
+    // 紀錄已播放過瀑布動畫的卡片連結，避免重複播放
+    const animatedLinks = new Set();
+
     const waterfallObserver = new IntersectionObserver(entries => {
       let staggerIdx = 0;
       entries.forEach(entry => {
         if (!entry.isIntersecting) return;
         const card = entry.target;
+        const link = card.dataset.link;
+        if (link) animatedLinks.add(link);
         waterfallObserver.unobserve(card);
-        card.style.setProperty('--wf-delay', (staggerIdx * 55) + 'ms');
+
+        card.style.setProperty('--wf-delay', Math.min(staggerIdx * 50, 350) + 'ms');
         card.classList.remove('waterfall-pending');
         card.classList.add('waterfall-enter');
         card.addEventListener('animationend', () => {
@@ -761,7 +765,7 @@
         }, { once: true });
         staggerIdx++;
       });
-    }, { rootMargin: '60px' });
+    }, { rootMargin: '20px' });
 
     function initWaterfallCards() {
       waterfallObserver.disconnect();
@@ -839,7 +843,7 @@
           if (Array.isArray(data.feeds) && data.feeds.length) { feeds = data.feeds; saveJSON(STORAGE_KEYS.feeds, feeds); }
           if (Array.isArray(data.newsBookmarks)) { savedBookmarks = data.newsBookmarks; saveJSON(STORAGE_KEYS.newsBookmarks, savedBookmarks); }
           if (Array.isArray(data.countdownEvents)) { countdownEvents = data.countdownEvents; saveJSON(STORAGE_KEYS.countdownEvents, countdownEvents); }
-          renderAll(true);
+          renderAll(false);
         } else {
           await persistAllData();
         }
@@ -849,7 +853,6 @@
       }
     }
 
-    // 強化版 RSS 抓取器：多節點並發競速 + JSON 轉換備援
     function buildRssStrategies(targetUrl) {
       const encoded = encodeURIComponent(targetUrl);
       const escXml = s => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -970,14 +973,12 @@
     async function fetchRssTextWithFallback(targetUrl) {
       const strategies = buildRssStrategies(targetUrl);
 
-      // 1. 優先嘗試上次最快的代理節點（快速通道 3.5 秒）
       if (preferredProxyIdx >= 0 && preferredProxyIdx < strategies.length) {
         try {
           return await runStrategyWithTimeout(strategies[preferredProxyIdx], 3500);
         } catch (e) {}
       }
 
-      // 2. 第一波並發競速（XML 代理群，5.2 秒）
       const wave1 = [0, 1, 2, 3].filter(i => i !== preferredProxyIdx);
       try {
         const res = await raceStrategies(strategies, wave1, 5200);
@@ -985,7 +986,6 @@
         return res.text;
       } catch (e) {}
 
-      // 3. 第二波並發競速（備援代理 + rss2json 轉換服務，6.5 秒）
       const wave2 = [4, 5].filter(i => i !== preferredProxyIdx);
       const res2 = await raceStrategies(strategies, wave2, 6500);
       preferredProxyIdx = res2.stratIdx;
@@ -1077,14 +1077,20 @@
     }
 
     function mergeArticles(incoming) {
+      const existingLinks = new Set(articles.map(a => a.link));
+      let addedCount = 0;
       const map = new Map();
       [...incoming, ...articles].forEach(it => {
-        if (it && it.link && !map.has(it.link)) map.set(it.link, it);
+        if (it && it.link && !map.has(it.link)) {
+          map.set(it.link, it);
+          if (!existingLinks.has(it.link)) addedCount++;
+        }
       });
       articles = Array.from(map.values())
         .sort((a, b) => new Date(b.pubDate) - new Date(a.pubDate))
         .slice(0, 260);
       saveJSON(STORAGE_KEYS.newsArticles, articles);
+      return addedCount;
     }
 
     async function syncSingleFeed(feedId) {
@@ -1116,7 +1122,10 @@
 
       state.isSyncing = true;
       document.getElementById('syncBtn').disabled = true;
-      if (manual) renderShimmerSkeleton(4);
+      if (manual) {
+        animatedLinks.clear();
+        renderShimmerSkeleton(4);
+      }
 
       const activeFeeds = feeds.filter(f => f.enabled);
       const collected = [];
@@ -1132,8 +1141,9 @@
         }
       }));
 
+      let addedCount = 0;
       if (collected.length > 0) {
-        mergeArticles(collected);
+        addedCount = mergeArticles(collected);
         try { localStorage.setItem(STORAGE_KEYS.lastNewsSyncAt, String(Date.now())); } catch (e) {}
         if (manual) showToast('已更新 ' + collected.length + ' 則最新情報');
       } else if (manual) {
@@ -1142,7 +1152,11 @@
 
       state.isSyncing = false;
       document.getElementById('syncBtn').disabled = false;
-      renderAll(true);
+
+      // 只有在手動同步（清空骨架畫面）或有真正新文章進來時才重新渲染
+      if (manual || addedCount > 0) {
+        renderAll(true);
+      }
     }
 
     function formatTimeAgo(iso) {
@@ -1196,13 +1210,16 @@
       const bookmarkSet = new Set(savedBookmarks.map(b => b.link));
       const pageItems = filtered.slice(0, state.visibleLimit);
       const remaining = filtered.length - pageItems.length;
-      const wfClass = animateWaterfall ? ' waterfall-pending' : '';
 
       const cardsHtml = pageItems.map(it => {
         const badge = getCatBadgeInfo(it.category);
         const isSaved = bookmarkSet.has(it.link);
+        // 已經播放過動畫的卡片不再加上 waterfall-pending
+        const shouldAnimate = animateWaterfall && !animatedLinks.has(it.link);
+        const wfClass = shouldAnimate ? ' waterfall-pending' : '';
+
         return (
-          '<article class="card' + wfClass + '">' +
+          '<article class="card' + wfClass + '" data-link="' + escapeHTML(it.link) + '">' +
             '<div class="card-top">' +
               '<div class="card-badge-group">' +
                 '<span class="cat-tag ' + badge.cls + '">' + badge.label + '</span>' +
@@ -1269,6 +1286,7 @@
       btn.classList.add('active');
       state.category = btn.dataset.cat;
       state.visibleLimit = PAGE_STEP;
+      animatedLinks.clear();
       renderAll(true);
     });
 
@@ -1277,6 +1295,7 @@
       if (!pill) return;
       state.sourceId = pill.dataset.src;
       state.visibleLimit = PAGE_STEP;
+      animatedLinks.clear();
       renderAll(true);
     });
 
@@ -1288,6 +1307,7 @@
       searchDebounceTimer = setTimeout(() => {
         state.query = val;
         state.visibleLimit = PAGE_STEP;
+        animatedLinks.clear();
         renderAll(true);
       }, 220);
     });
@@ -1296,6 +1316,7 @@
       clearTimeout(searchDebounceTimer);
       state.query = ''; searchInput.value = ''; state.visibleLimit = PAGE_STEP;
       clearSearchBtn.classList.remove('visible');
+      animatedLinks.clear();
       renderAll(true);
     });
 
@@ -1451,7 +1472,7 @@
       document.getElementById('newFeedUrl').value = '';
       await persistAllData();
       renderFeedList();
-      renderAll(true);
+      renderAll(false);
       await syncSingleFeed(targetFeedId);
     });
 
@@ -1478,7 +1499,7 @@
         feeds = feeds.filter(x => x.id !== delBtn.dataset.delFeed);
         await persistAllData();
         renderFeedList();
-        renderAll(true);
+        renderAll(false);
         showToast('已刪除共享訂閱來源');
       }
     });
