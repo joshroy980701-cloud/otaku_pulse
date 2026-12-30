@@ -1,8 +1,61 @@
 {
-  "updated_at": "2026-12-30T06:49:29.785655+00:00",
+  "updated_at": "2026-12-30T08:45:12.173473+00:00",
   "items": [
     {
-      "id": "gnn-acg--7416528072563928738",
+      "id": "gnn-acg-3650686564064434581",
+      "category": "anime",
+      "sourceName": "巴哈姆特 GNN 動漫",
+      "title": "ANI-ONE POP 玩轉動漫遊明日登場 集結《我英》《排少》等多部作品週邊",
+      "link": "https://gnn.gamer.com.tw/detail.php?sn=317699",
+      "summary": "羚邦旗下「Ani-One POP 玩轉動漫遊」明日起（31 日）起將於松山文創園區北向製菸工廠一樓展開，活動至 2027 年 3 月 16 日為止，時間橫跨 3 個半月。活動將推出羚邦旗下多部作品的周邊商品，從立牌、徽章、絨毛玩偶到長短袖 ",
+      "pubDate": 1798619741000,
+      "tags": []
+    },
+    {
+      "id": "gnn-acg-7830863456392691744",
+      "category": "anime",
+      "sourceName": "巴哈姆特 GNN 動漫",
+      "title": "動畫瘋 2027 冬季新番推出《狼與辛香料 第二季》《香格里拉·開拓異境 第三季》等作",
+      "link": "https://gnn.gamer.com.tw/detail.php?sn=317695",
+      "summary": "由巴哈姆特推出的正版線上動畫平台「動畫瘋」，正式發表了確定將與日本同期推出的 2027 年 1 月新番動畫。 &nbsp; &nbsp; 新作部分 （以下為首集預....",
+      "pubDate": 1798617601000,
+      "tags": [
+        "🔥 續作 / 動畫化公告",
+        "📺 新番情報"
+      ]
+    },
+    {
+      "id": "gnn-acg-4069422169029582763",
+      "category": "anime",
+      "sourceName": "巴哈姆特 GNN 動漫",
+      "title": "Steam 2026 年度暢銷排行榜揭曉 《赤血沙漠》《惡靈古堡 9：安魂曲》《影之刃 零》等新作上榜",
+      "link": "https://gnn.gamer.com.tw/detail.php?sn=317694",
+      "summary": "Valve 公布 Steam 2026 年度最佳年度排行榜，揭露 Steam 平台今年銷售總額最高百大暢銷遊戲，在暢銷遊戲排行榜中，許多長青作品紛紛登上前 12 名白金榜單上，包括《絕對武力 2》、《APEX 英雄》、《絕地求生》等作品，而",
+      "pubDate": 1798617114000,
+      "tags": []
+    },
+    {
+      "id": "gnn-acg--2803974011228841782",
+      "category": "anime",
+      "sourceName": "巴哈姆特 GNN 動漫",
+      "title": "【書訊】青文 1 月新書《異能投資者》《魔法革命・閃電擴張》等作",
+      "link": "https://gnn.gamer.com.tw/detail.php?sn=317691",
+      "summary": "GNN 新聞每月將刊登由各出版社所提供之新書情報，本篇為青文出版社 2027 年 1 月份的注目焦點漫畫、輕小說以及重點預定出版書目一覽。對於其他出版社 1 月份新書情報有興趣之讀者，可注意 GNN 整理各出版社之【書訊】報導： &nbsp",
+      "pubDate": 1798615627000,
+      "tags": []
+    },
+    {
+      "id": "gnn-acg--4398130143080996203",
+      "category": "anime",
+      "sourceName": "巴哈姆特 GNN 動漫",
+      "title": "劇情導向 RPG《戰鎚 40K：黑暗異端》發售日延期至 2027 年 2 月 25 日",
+      "link": "https://gnn.gamer.com.tw/detail.php?sn=317690",
+      "summary": "《戰鎚 40K：行商浪人》開發商 Owlcat Games 今日宣布，旗下 RPG 新作《戰鎚 40K：黑暗異端（Warhammer 40K: Dark Heresy）》發售日將延期至 2027 年 2 月 25 日發售。 &nbsp; 《",
+      "pubDate": 1798614376000,
+      "tags": []
+    },
+    {
+      "id": "gnn-acg--5431039908975264405",
       "category": "anime",
       "sourceName": "巴哈姆特 GNN 動漫",
       "title": "《倩女幽魂 II》全新版本「蝶海雲涯」1/7 上線 跨界在地聯動即將登場",
@@ -12,7 +65,7 @@
       "tags": []
     },
     {
-      "id": "ann-news--8405995001411553817",
+      "id": "ann-news-574947916497199469",
       "category": "anime",
       "sourceName": "Anime News Network",
       "title": "Kou Fumimura's Manga Lover Manga Ends",
@@ -22,7 +75,7 @@
       "tags": []
     },
     {
-      "id": "ann-news-1007086819938280135",
+      "id": "ann-news-8410547433142210343",
       "category": "anime",
       "sourceName": "Anime News Network",
       "title": "Voice-Acting Couple Yūki Kaji, Ayana Taketatsu Appear in Wedding Ad",
@@ -32,7 +85,7 @@
       "tags": []
     },
     {
-      "id": "gnn-acg--4663453114095347850",
+      "id": "gnn-acg-5746885707485877182",
       "category": "anime",
       "sourceName": "巴哈姆特 GNN 動漫",
       "title": "《棕色塵埃 2》角色遊戲卡帶「Pulse Liberty」與賽季活動「Rust &amp;amp; Resonance」將於明日登場",
@@ -42,7 +95,7 @@
       "tags": []
     },
     {
-      "id": "gnn-acg-1448619079895768369",
+      "id": "gnn-acg-4689512013398425839",
       "category": "anime",
       "sourceName": "巴哈姆特 GNN 動漫",
       "title": "《英雄聯盟》LCK 戰隊 DK 欠薪風波延燒 外媒報導韓國文化體育部將針對電競產業展開全面普查",
@@ -52,7 +105,7 @@
       "tags": []
     },
     {
-      "id": "ann-news--826144521345894921",
+      "id": "ann-news-5089806730231577947",
       "category": "anime",
       "sourceName": "Anime News Network",
       "title": "Piero Karasu, Shimazu's The Saint Teacher's Witchcraft Is Progressive! Manga Ends",
@@ -62,7 +115,7 @@
       "tags": []
     },
     {
-      "id": "gnn-acg--3270168220125674552",
+      "id": "gnn-acg--5546300197312295756",
       "category": "anime",
       "sourceName": "巴哈姆特 GNN 動漫",
       "title": "《明日方舟：終末地》將於 1 月 7 日推出 2.0 全面革新版本「蒼白的終結者」、「羅德島」再度登場",
@@ -72,7 +125,7 @@
       "tags": []
     },
     {
-      "id": "gnn-acg-1897259882777440212",
+      "id": "gnn-acg--3503876594986198201",
       "category": "anime",
       "sourceName": "巴哈姆特 GNN 動漫",
       "title": "《碧藍幻想》×《香格里拉・開拓異境》合作活動將於 2027 年 7 月登場 搶先公開「桑樂」插圖",
@@ -82,7 +135,7 @@
       "tags": []
     },
     {
-      "id": "gnn-acg-5436402095738963807",
+      "id": "gnn-acg--1587932464313280287",
       "category": "anime",
       "sourceName": "巴哈姆特 GNN 動漫",
       "title": "《超異域公主連結☆Re:Dive》將舉辦劇情活動「To be connected　虛擬世界的啟航」",
@@ -92,7 +145,7 @@
       "tags": []
     },
     {
-      "id": "gnn-acg-2805317432695901628",
+      "id": "gnn-acg-6851361613223635869",
       "category": "anime",
       "sourceName": "巴哈姆特 GNN 動漫",
       "title": "女性向懸疑戀愛 RPG《心跳陷落：戀愛妖妖靈》公開首支世界觀 PV　揭開森羅市異聞",
@@ -104,7 +157,7 @@
       ]
     },
     {
-      "id": "gnn-acg--8922939707851973480",
+      "id": "gnn-acg--419405964183061634",
       "category": "anime",
       "sourceName": "巴哈姆特 GNN 動漫",
       "title": "《魔力寶貝：重返法蘭》歡慶營運一週年 限定紀念好禮、全新奧義寵物及週年特別活動登場",
@@ -114,7 +167,7 @@
       "tags": []
     },
     {
-      "id": "ann-news--7159474784002634792",
+      "id": "ann-news--8671569004820994994",
       "category": "anime",
       "sourceName": "Anime News Network",
       "title": "Takuma Morishige's Ō ga Neko ni Natta Manga Ends",
@@ -124,7 +177,7 @@
       "tags": []
     },
     {
-      "id": "ann-news-7654816883454252153",
+      "id": "ann-news--1897870893881908955",
       "category": "anime",
       "sourceName": "Anime News Network",
       "title": "Chihiro Orihi, Mushihara's Jūji Tonbo wa Sora o Tobanai Manga Ends",
@@ -134,7 +187,7 @@
       "tags": []
     },
     {
-      "id": "ann-news--703276549500816937",
+      "id": "ann-news-3117362214962488433",
       "category": "anime",
       "sourceName": "Anime News Network",
       "title": "Before You Go Extinct Manga Duo Launch New Manga",
@@ -144,7 +197,7 @@
       "tags": []
     },
     {
-      "id": "ann-news-7869819004751893019",
+      "id": "ann-news-2104179855653700794",
       "category": "anime",
       "sourceName": "Anime News Network",
       "title": "Let Me Listen to Your Heartbeat Manga Ends",
@@ -154,7 +207,7 @@
       "tags": []
     },
     {
-      "id": "ann-news-5704671370484040876",
+      "id": "ann-news-8100822731375392861",
       "category": "anime",
       "sourceName": "Anime News Network",
       "title": "Fall in Love Like a Comic's Chitose Yagami Launches New Manga",
@@ -164,7 +217,7 @@
       "tags": []
     },
     {
-      "id": "ann-news--4100914009501827106",
+      "id": "ann-news--7461182145236245092",
       "category": "anime",
       "sourceName": "Anime News Network",
       "title": "Gundam Wing 0.5 Point Half Preventer-7 Manga Ends",
@@ -174,7 +227,7 @@
       "tags": []
     },
     {
-      "id": "ann-news-783542970044441207",
+      "id": "ann-news--4738938749343638317",
       "category": "anime",
       "sourceName": "Anime News Network",
       "title": "Toaru Anbu no Item Manga Ends",
@@ -184,7 +237,7 @@
       "tags": []
     },
     {
-      "id": "ann-news-3817981526158712215",
+      "id": "ann-news-2960354203413887932",
       "category": "anime",
       "sourceName": "Anime News Network",
       "title": "Ryōma Kitada Launches Yua-san wa (Kakko) Kawaii Manga",
@@ -194,7 +247,7 @@
       "tags": []
     },
     {
-      "id": "ann-news-387840700420652475",
+      "id": "ann-news--5391386571717673526",
       "category": "anime",
       "sourceName": "Anime News Network",
       "title": "Psyren ‒ Episode 10",
@@ -204,7 +257,7 @@
       "tags": []
     },
     {
-      "id": "ann-news-3035372589423987734",
+      "id": "ann-news-5931415387482714609",
       "category": "anime",
       "sourceName": "Anime News Network",
       "title": "Hideyoshico Launches New Seventh Sense Fantasy Manga",
@@ -214,7 +267,7 @@
       "tags": []
     },
     {
-      "id": "ann-news-1203217698763190669",
+      "id": "ann-news-202926532404327330",
       "category": "anime",
       "sourceName": "Anime News Network",
       "title": "Mihona Fujii Launches New Pappara-legal! Romantic Comedy Manga",
@@ -224,7 +277,7 @@
       "tags": []
     },
     {
-      "id": "ann-news-8165648115550893196",
+      "id": "ann-news-2627431531295054269",
       "category": "anime",
       "sourceName": "Anime News Network",
       "title": "Witch and Mercenary Volumes 5-6 Light Novel Review",
@@ -234,7 +287,7 @@
       "tags": []
     },
     {
-      "id": "gnn-acg--4946091894379456938",
+      "id": "gnn-acg--1523326658533738682",
       "category": "anime",
       "sourceName": "巴哈姆特 GNN 動漫",
       "title": "《Fate/EXTRA Record》公開競技區介紹影片 搶先一窺付費 DLC 髮型及服裝",
@@ -244,7 +297,7 @@
       "tags": []
     },
     {
-      "id": "gnn-acg-78861430939642479",
+      "id": "gnn-acg-8085155743954076018",
       "category": "anime",
       "sourceName": "巴哈姆特 GNN 動漫",
       "title": "用雨傘進行對決！免費網頁小遊戲《雨中對決》開放遊玩",
@@ -254,57 +307,7 @@
       "tags": []
     },
     {
-      "id": "gnn-acg--8507983339194681623",
-      "category": "anime",
-      "sourceName": "巴哈姆特 GNN 動漫",
-      "title": "為防範 AI 山寨搶先上架！繪畫吹牛派對新作《謊畫連篇》先登陸《ROBLOX》　明年 1/15 推 Steam 版",
-      "link": "https://gnn.gamer.com.tw/detail.php?sn=317665",
-      "summary": "現今不少遊戲開發業者面對難題，就是遊戲還沒推出，才分享試玩版或概念就可能被有心人士拿去用 AI 做成山寨作品。為了搶在抄襲者之前卡位，最近一個獨立遊戲開發者 Bluespy Studios 決定讓旗下新遊戲《謊畫連篇》（Draw a Lie",
-      "pubDate": 1798539597000,
-      "tags": []
-    },
-    {
-      "id": "gnn-acg-7746531780839281469",
-      "category": "anime",
-      "sourceName": "巴哈姆特 GNN 動漫",
-      "title": "《FGO》繁中版「復刻：昭和奇神計劃 嘮嘮叨叨龍馬千鈞一髮！ 消失的信首之謎 輕量版」開跑",
-      "link": "https://gnn.gamer.com.tw/detail.php?sn=317664",
-      "summary": "《Fate/Grand Order》繁中版（中文名：命運－冠位指定，以下簡稱《FGO》繁中版），於今（29）日限時舉辦「復刻：昭和奇神計劃 嘮嘮叨叨龍馬千鈞一髮！ 消失的信首之謎 輕量版」，並於 31 日將開放「2027新人御主應援紀念活動",
-      "pubDate": 1798539224000,
-      "tags": []
-    },
-    {
-      "id": "gnn-acg-8254661813761561841",
-      "category": "anime",
-      "sourceName": "巴哈姆特 GNN 動漫",
-      "title": "《勝利女神：妮姬》x 美國 Beard Papa’s 展開聯名合作 推出四款角色主題泡芙與限定周邊",
-      "link": "https://gnn.gamer.com.tw/detail.php?sn=317663",
-      "summary": "泡芙專賣店 Beard Papa&rsquo;s 宣布，將與 SHIFT UP 旗下射擊 RPG《勝利女神：妮姬》展開限時聯名合作，推出以遊戲角色為主題的限定口味泡芙、聯名周邊與粉絲活動。活動預計於 2027 年 1 月 8 日至 2 月 ",
-      "pubDate": 1798538297000,
-      "tags": []
-    },
-    {
-      "id": "gnn-acg--7550538736475800950",
-      "category": "anime",
-      "sourceName": "巴哈姆特 GNN 動漫",
-      "title": "全新抓鬼 RPG《百鬼夜：天師下山》正式上線",
-      "link": "https://gnn.gamer.com.tw/detail.php?sn=317662",
-      "summary": "全新抓鬼 RPG《百鬼夜：天師下山》今日正式上線。官方表示，本作主打經典東方志怪捉鬼題材，結合輕鬆休閒的放置掛機玩法，拋棄傳統放置遊戲的課金套路，以「永久送真儲、0 課暢玩降妖」的超良心機制，讓所有玩家都能零門檻暢享完整捉鬼修道樂趣，開啟專",
-      "pubDate": 1798536616000,
-      "tags": []
-    },
-    {
-      "id": "gnn-acg-2576655836443122143",
-      "category": "anime",
-      "sourceName": "巴哈姆特 GNN 動漫",
-      "title": "《無期迷途》深域迷廊「槍火、鉛灰與玫瑰」今日開啟 西區幫派首領「阿蘭恰」登場",
-      "link": "https://gnn.gamer.com.tw/detail.php?sn=317660",
-      "summary": "《無期迷途》宣布，深域迷廊活動「槍火、鉛灰與玫瑰」於今（29）日改版更新後正式開啟。槍綻烈火，金沉苦河一段來自狄斯西區的往事，正透過那座無人知曉來源的「死戀電台」重新播送，邀請局長意識深潛，走進槍火與玫瑰交織的幫派舊夢。 &nbsp; 本次",
-      "pubDate": 1798536400000,
-      "tags": []
-    },
-    {
-      "id": "jpop-tw--2204930232809878907",
+      "id": "jpop-tw--3158840183180830590",
       "category": "jpop",
       "sourceName": "J-POP 演唱會與新曲情報",
       "title": "尊重還是慣例？米津玄師演唱會沒翻譯掀議 兩派粉絲激烈論戰 - udn遊戲角落",
@@ -316,7 +319,7 @@
       ]
     },
     {
-      "id": "jpop-tw--2940021203802641702",
+      "id": "jpop-tw-4019845740511905633",
       "category": "jpop",
       "sourceName": "J-POP 演唱會與新曲情報",
       "title": "米津玄師巡演首站選在台北大巨蛋！成啟用以來首位舉辦個人演唱會的日本個人歌手| 中央社 | 新聞 - 風傳媒",
@@ -328,19 +331,19 @@
       ]
     },
     {
-      "id": "jpop-tw--7820011305936469883",
+      "id": "jpop-tw--945531182249989971",
       "category": "jpop",
       "sourceName": "J-POP 演唱會與新曲情報",
-      "title": "2027演唱會時間表》全台演唱會日期、搶票時間、票價一次看－活動旅遊全攻略 - 商周",
+      "title": "2027演唱會時間表》全台演唱會日期、搶票時間、票價一次看－活動旅遊全攻略｜商周 - 商業周刊",
       "link": "https://news.google.com/rss/articles/CBMiYkFVX3lxTE5HRkhMLWxjQ09NeElzN3BudXB5cTNxVm9DT3d6TUtNRnlIWjFoZHBTdUJJcVJITExCOTYyUlVad1l6S1l0TC1paGEwVTc2TkpkY3phYjNSYXVnWDVDb25nSkRR?oc=5",
-      "summary": "2027演唱會時間表》全台演唱會日期、搶票時間、票價一次看－活動旅遊全攻略&nbsp;&nbsp;商周",
+      "summary": "2027演唱會時間表》全台演唱會日期、搶票時間、票價一次看－活動旅遊全攻略｜商周&nbsp;&nbsp;商業周刊",
       "pubDate": 1798012800000,
       "tags": [
         "🎤 演唱會 / 巡演"
       ]
     },
     {
-      "id": "jpop-tw-5159953921555373461",
+      "id": "jpop-tw--8596450063012898474",
       "category": "jpop",
       "sourceName": "J-POP 演唱會與新曲情報",
       "title": "G PLANTS 新曲由STUTS操刀！謝辭點名降谷建志！ - JUKSY 街星",
@@ -352,7 +355,7 @@
       ]
     },
     {
-      "id": "tw-cosplay-2812958729953284071",
+      "id": "tw-cosplay--5577499975281639336",
       "category": "cosplay",
       "sourceName": "台灣 Cosplay 場次速報",
       "title": "CWT-74台灣同人誌販售會週六登場！台大3樓層逛到爽、門票200元起 | 動漫 | 電玩 - NOWnews今日新聞",
@@ -366,7 +369,7 @@
       ]
     },
     {
-      "id": "jpop-tw-6705945359063904191",
+      "id": "jpop-tw--7843192903440099523",
       "category": "jpop",
       "sourceName": "J-POP 演唱會與新曲情報",
       "title": "2027年11個日本藝人來台情報 : YOASOBI、GLAY、星街彗星、藍井艾露、AiNA THE END - 日本娛樂觀星台",
@@ -376,7 +379,7 @@
       "tags": []
     },
     {
-      "id": "jpop-tw-201170420024016944",
+      "id": "jpop-tw--5324045592158198241",
       "category": "jpop",
       "sourceName": "J-POP 演唱會與新曲情報",
       "title": "日媒指港府施壓禁Clockenflap邀日本藝人 發展局否認發相關指令 - 香港01",
@@ -386,7 +389,7 @@
       "tags": []
     },
     {
-      "id": "jpop-tw--1876636101362245638",
+      "id": "jpop-tw--1563461645271199577",
       "category": "jpop",
       "sourceName": "J-POP 演唱會與新曲情報",
       "title": "2026年69個日本藝人來台情報 : 米津玄師、木村拓哉、Vaundy台灣演唱會資訊整理 - 日本娛樂觀星台",
@@ -398,7 +401,7 @@
       ]
     },
     {
-      "id": "jpop-tw--4836276620379498013",
+      "id": "jpop-tw--2336570799898511519",
       "category": "jpop",
       "sourceName": "J-POP 演唱會與新曲情報",
       "title": "人已來台但演出取消！日本歌手宣布「表演影片免費看」 - 噓！星聞",
@@ -408,7 +411,7 @@
       "tags": []
     },
     {
-      "id": "jpop-tw--5369167787789291389",
+      "id": "jpop-tw--1122816777830634546",
       "category": "jpop",
       "sourceName": "J-POP 演唱會與新曲情報",
       "title": "米津玄師創紀錄！世巡首場年末來台，史上第1位唱進臺北大巨蛋的日本個人歌手 - Japaholic",
@@ -420,7 +423,7 @@
       ]
     },
     {
-      "id": "jpop-tw--6748561745131807354",
+      "id": "jpop-tw--2317634458150352468",
       "category": "jpop",
       "sourceName": "J-POP 演唱會與新曲情報",
       "title": "【GQ歌單】米津玄師演唱會來了！認識 8 首「神曲故事」，痛苦之後都會迎來春雷 - GQ Taiwan",
@@ -432,7 +435,7 @@
       ]
     },
     {
-      "id": "jpop-tw--3402346918487911909",
+      "id": "jpop-tw-8572086845977560509",
       "category": "jpop",
       "sourceName": "J-POP 演唱會與新曲情報",
       "title": "米津玄師年底唱進大巨蛋創日本歌手首例 雙日演唱會搶票日期出爐 - 鏡週刊Mirror Media",
@@ -444,7 +447,7 @@
       ]
     },
     {
-      "id": "jpop-tw-205464531498410394",
+      "id": "jpop-tw--6393517947886353267",
       "category": "jpop",
       "sourceName": "J-POP 演唱會與新曲情報",
       "title": "曾8度來台灣演出！日本歌手失控嗆聲：滾回自己國家去 - 自由娛樂",
@@ -454,7 +457,7 @@
       "tags": []
     },
     {
-      "id": "jpop-tw-149483908552387701",
+      "id": "jpop-tw-6529942517384654110",
       "category": "jpop",
       "sourceName": "J-POP 演唱會與新曲情報",
       "title": "日本新世代創作歌手「乃紫 noa」首度來台開唱 12/20 登陸 Legacy Taipei - GNN 新聞網",
@@ -464,7 +467,7 @@
       "tags": []
     },
     {
-      "id": "tw-cosplay--571674770816194777",
+      "id": "tw-cosplay--310256116201418475",
       "category": "cosplay",
       "sourceName": "台灣 Cosplay 場次速報",
       "title": "Fancy Frontier 開拓動漫祭 47 次日 Cosplay 照片集錦 - GNN 新聞網",
@@ -478,7 +481,7 @@
       ]
     },
     {
-      "id": "tw-cosplay--4714108917538314974",
+      "id": "tw-cosplay--6696286538710295673",
       "category": "cosplay",
       "sourceName": "台灣 Cosplay 場次速報",
       "title": "開拓動漫祭 FF47 週末登場 ASCA、月海つくね來台共襄盛舉 - GNN 新聞網",
@@ -492,7 +495,7 @@
       ]
     },
     {
-      "id": "jpop-tw--1361463481633317034",
+      "id": "jpop-tw--8497740958887294563",
       "category": "jpop",
       "sourceName": "J-POP 演唱會與新曲情報",
       "title": "日本歌手小野麗莎將在台灣舉辦演唱會 - hkcna.hk",
@@ -504,7 +507,7 @@
       ]
     },
     {
-      "id": "jpop-tw--6638507160796112032",
+      "id": "jpop-tw--5964366878737220399",
       "category": "jpop",
       "sourceName": "J-POP 演唱會與新曲情報",
       "title": "2026 J-pop在台演唱會盤點：藤井風海外首場獻給台灣！（不斷更新） - Bella.tw儂儂",
@@ -516,7 +519,7 @@
       ]
     },
     {
-      "id": "tw-cosplay--8131096523718124781",
+      "id": "tw-cosplay-7956698019392082339",
       "category": "cosplay",
       "sourceName": "台灣 Cosplay 場次速報",
       "title": "2026「acosta! @台北」Cosplay 及現場活動照片集錦 - GNN 新聞網",
@@ -529,7 +532,7 @@
       ]
     },
     {
-      "id": "tw-cosplay--4169294349392975503",
+      "id": "tw-cosplay-2881397953911015405",
       "category": "cosplay",
       "sourceName": "台灣 Cosplay 場次速報",
       "title": "「2026 WCS TAIWAN」5/9、10南港登場　雙緯包下大展區 - 立報傳媒",
@@ -542,7 +545,7 @@
       ]
     },
     {
-      "id": "tw-cosplay--3936519438623558320",
+      "id": "tw-cosplay-1211486443383235862",
       "category": "cosplay",
       "sourceName": "台灣 Cosplay 場次速報",
       "title": "2026 WCS TAIWAN 下週末登場 雙緯企業進駐展區打造大型動漫主題場域 - GNN 新聞網",
@@ -555,7 +558,7 @@
       ]
     },
     {
-      "id": "tw-cosplay--8784247457146884224",
+      "id": "tw-cosplay-6803821402356013187",
       "category": "cosplay",
       "sourceName": "台灣 Cosplay 場次速報",
       "title": "世界 Cosplay 大賽 2026 WCS TAIWAN 報名倒數 邀聲優小澤亞李、緒方恵美來台舉辦見面會 - GNN 新聞網",
@@ -568,7 +571,7 @@
       ]
     },
     {
-      "id": "tw-cosplay-2096837147444727620",
+      "id": "tw-cosplay-2686387084474071177",
       "category": "cosplay",
       "sourceName": "台灣 Cosplay 場次速報",
       "title": "Fancy Frontier 開拓動漫祭 45 首日 Cosplay 照片集錦 - GNN 新聞網",
@@ -582,7 +585,7 @@
       ]
     },
     {
-      "id": "tw-cosplay--8503021398914904770",
+      "id": "tw-cosplay-7541196421873286420",
       "category": "cosplay",
       "sourceName": "台灣 Cosplay 場次速報",
       "title": "Fancy Frontier 開拓動漫祭 45 次日 Cosplay 照片集錦 - GNN 新聞網",
@@ -596,7 +599,7 @@
       ]
     },
     {
-      "id": "tw-cosplay-1463735272738245368",
+      "id": "tw-cosplay-3676604571793787721",
       "category": "cosplay",
       "sourceName": "台灣 Cosplay 場次速報",
       "title": "Fancy Frontier 開拓動漫祭 45 最終日 Cosplay 照片集錦 - GNN 新聞網",
@@ -610,7 +613,7 @@
       ]
     },
     {
-      "id": "tw-cosplay-6679860746492489012",
+      "id": "tw-cosplay--873538349587426190",
       "category": "cosplay",
       "sourceName": "台灣 Cosplay 場次速報",
       "title": "Fancy Frontier 開拓動漫祭 40 會場 Cosplay 照片集錦 - GNN 新聞網",
@@ -624,7 +627,7 @@
       ]
     },
     {
-      "id": "tw-cosplay-2261407249863664311",
+      "id": "tw-cosplay--9116121899204506998",
       "category": "cosplay",
       "sourceName": "台灣 Cosplay 場次速報",
       "title": "CWT 台灣同人誌販售會 20 周年場次本週末將於台北世貿登場 - GNN 新聞網",
@@ -638,7 +641,7 @@
       ]
     },
     {
-      "id": "tw-cosplay-5587189932806863478",
+      "id": "tw-cosplay-4821983171033991368",
       "category": "cosplay",
       "sourceName": "台灣 Cosplay 場次速報",
       "title": "開拓動漫祭公告最新展出社團及 Cosplay 社團參加須知 - GNN 新聞網",
@@ -651,7 +654,7 @@
       ]
     },
     {
-      "id": "tw-cosplay--3103380298249721760",
+      "id": "tw-cosplay--1192243513083938865",
       "category": "cosplay",
       "sourceName": "台灣 Cosplay 場次速報",
       "title": "CWT55 台灣同人誌販售會兩日活動會場 Cosplay 照片集錦 - GNN 新聞網",
@@ -665,7 +668,7 @@
       ]
     },
     {
-      "id": "tw-cosplay--1649433544306301327",
+      "id": "tw-cosplay--7728780851233157583",
       "category": "cosplay",
       "sourceName": "台灣 Cosplay 場次速報",
       "title": "CWT 40 台大同人誌販售會週日會場 Cosplay 集錦 - GNN 新聞網",
